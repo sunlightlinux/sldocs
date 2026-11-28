@@ -1,14 +1,37 @@
 # sldocs
 
-Documentation for [Sunlight Linux](https://github.com/sunlightlinux) —
-what the system is required to do, how it is specified, what is planned,
-the configuration known to work, and what has been learned from things
-going wrong.
+**Documentation for [Sunlight Linux](https://github.com/sunlightlinux):
+what the system must do, how it is specified, what is planned, the
+configuration known to work, and what was learned when things went
+wrong.**
 
-Checked out at `docs/` by the [repo
-manifest](https://github.com/sunlightlinux/slmanifests), in a default
-`repo sync`: these documents are meant to be read beside the code they
-describe.
+Plain Markdown with no code, build or tests, checked out at `docs/` by the
+[repo manifest](https://github.com/sunlightlinux/slmanifests) in a default
+`repo sync`, so the documents sit beside the code they describe.
+
+| Project | Details |
+|---------|---------|
+| Covers | slinit v4.1.0 / v4.0.6, slpam v1.11.0, slinstaller v2.3.1, slkernel `nf5`, as of 2026-11-28 (first content written that day) |
+| Contents | Six document kinds, one directory each: requirements, specs, plans, config, ai, findings (see [Layout](#layout)) |
+| Checks | [check-docs](.github/workflows/check-docs.yml) CI: template sections, status lines, relative links, pinned links and no typographic quotes, offline on every push to `main`; the same plus a fetch of every `github.com/sunlightlinux` link on pull requests and weekly |
+| Not checked | Whether a claim is true: the script checks form, links and pinning, the reviewer reads the evidence |
+| Requires | Nothing to read it; `bash` to run `.github/scripts/check-docs.sh` |
+| License | Apache 2.0 ([LICENSE](LICENSE)) |
+
+Each document states its own status in its first lines; this page does not
+repeat them, so it cannot disagree with them. Large parts of the system are
+not yet documented here. Where a document could not establish something (the
+kernel `.config`, any install-and-boot of a 2.x installer, display-manager
+logins), it says so rather than guessing.
+
+**Deliberately out of scope:** a mirror of code comments (explanations that
+belong beside the code stay there), a changelog (`git log` holds that), and
+findings about defects that have not yet shipped a fix.
+
+> **New here?** Start with the [Index](#index) and pick your project's row:
+> its **specs** entry says how the thing works, its **requirements** entries
+> say what it must do. Read the [Conventions](#conventions) before trusting a
+> citation marked *(working notes)*.
 
 ## Layout
 
@@ -20,48 +43,6 @@ describe.
 | `config/` | The known-good distribution configuration — kernel config, package sets, service trees, and the reasoning behind the choices. |
 | `ai/` | How AI agents are used on this codebase: what they are given, what they are trusted to do alone, and what they must not do. |
 | `findings/` | One document per investigation: the bug, the fix, and what was learned. |
-
-## Why `findings/` is one directory and not three
-
-An earlier layout had separate directories for bugs, fixes and
-discoveries. They are not separate things.
-
-The soft-reboot state-loss defect is the example. One cause — injected
-flags appended where argument parsing never reached them — produced four
-symptoms, took four wrong hypotheses to find, and the most valuable
-output was neither the bug nor the patch but a set of transferable
-lessons: that the development VM was the only environment where the
-defect could not appear, and that `quiet` on the kernel command line
-silences the diagnostics you would reach for.
-
-Split across three directories, that is three stubs and two
-cross-references. As one document it is a thing someone can read.
-
-Splitting later is a `git mv` if this turns out wrong.
-
-## Conventions
-
-- **Markdown, one topic per file**, named for the topic rather than a
-  date or a ticket number.
-- **Working notes** are private notes kept by the maintainer and by
-  agents. They are not public and cannot be checked by a reader.
-  Documents cite them only where nothing public records the fact, and
-  mark each such claim *(working notes)*.
-- Everything else a document must do — checkable claims, an honest
-  status, evidence beside each number, one source per fact — is in
-  [CONTRIBUTING.md](CONTRIBUTING.md#what-makes-a-document-worth-having).
-
-## Status
-
-First content written on 2026-11-28, against slinit v4.1.0 / v4.0.6,
-slpam v1.11.0, slinstaller v2.3.1 and slkernel `nf5`. Each document
-states its own status in its first lines; this index does not repeat
-them, so it cannot disagree with them.
-
-Large parts of the system are not yet documented here. Where a
-document could not establish something (the kernel `.config`, any
-install-and-boot of a 2.x installer, display-manager logins), it says
-so rather than guessing.
 
 ## Index
 
@@ -105,3 +86,46 @@ fix is in a released tag, named in its header.
 Across projects: [open work](plans/project-open-work.md);
 [how agents work here](ai/agents-practice.md) and
 [what went wrong](ai/agents-lessons.md).
+
+## Why `findings/` is one directory and not three
+
+An earlier layout had separate directories for bugs, fixes and
+discoveries. They are not separate things.
+
+The soft-reboot state-loss defect is the example. One cause — injected
+flags appended where argument parsing never reached them — produced four
+symptoms, took four wrong hypotheses to find, and the most valuable
+output was neither the bug nor the patch but a set of transferable
+lessons: that the development VM was the only environment where the
+defect could not appear, and that `quiet` on the kernel command line
+silences the diagnostics you would reach for.
+
+Split across three directories, that is three stubs and two
+cross-references. As one document it is a thing someone can read.
+
+Splitting later is a `git mv` if this turns out wrong.
+
+## Conventions
+
+- **Markdown, one topic per file**, named for the topic rather than a
+  date or a ticket number.
+- **Working notes** are private notes kept by the maintainer and by
+  agents. They are not public and cannot be checked by a reader.
+  Documents cite them only where nothing public records the fact, and
+  mark each such claim *(working notes)*.
+- Everything else a document must do — checkable claims, an honest
+  status, evidence beside each number, one source per fact — is in
+  [CONTRIBUTING.md](CONTRIBUTING.md#what-makes-a-document-worth-having).
+
+## Contributing
+
+Contributions are Markdown. [CONTRIBUTING.md](CONTRIBUTING.md) says where a
+document goes and what makes one worth having; run
+`.github/scripts/check-docs.sh` (add `--external` to fetch every GitHub link)
+before opening a pull request. Vulnerabilities in the system itself go to the
+repository that holds the code; see [SECURITY.md](SECURITY.md).
+LLM-assisted work follows [CLAUDE.md](CLAUDE.md).
+
+## License
+
+Apache License 2.0; see [LICENSE](LICENSE).
