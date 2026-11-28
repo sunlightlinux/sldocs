@@ -1,10 +1,18 @@
 # The installer turns a blank UEFI disk into a system that boots slinit
 
-**Status:** partially met. The install path is implemented and its
-logic is tested through every stage, but no 2.x release (2.0.0 to
-2.3.1) has been verified by an actual install that was then booted.
-Each recent changelog says so in its own words (see "How it is
+**Status:** met, by manual installs the maintainer reports: VM
+installs under UEFI are made routinely, including with 2.3.x, and an
+Intel NUC7i5BNH was installed on bare metal from a USB stick with
+v2.1.0 on 2026-11-21 and boots slinit as PID 1. No automated test
+covers it and no install is recorded per release (see "How it is
 verified").
+
+**Correction (2026-11-28).** The first version of this document said
+"partially met" because no 2.x release had been verified by an install
+that was then booted. That was inferred from what the repositories
+record (each recent changelog says no VM install was made before the
+cut) and it was wrong: the installs were made, they were not
+recorded.
 
 ## What is required
 
@@ -81,14 +89,21 @@ with real mounts and stand-in tools
 partition and mount stages on real loop devices. None of them runs
 GRUB, a real `xbps-install` or a first boot.
 
-No end-to-end install from the Sunlight ISO that then booted slinit as
-PID 1 is recorded in any public repository. Whether the binary on the
-current ISO is 2.3.1 is also not verified: the ISO build is not in a
-public repository.
+Manual installs, reported by the maintainer on 2026-11-28 and not
+recorded in any public repository:
 
-To close this requirement: an install of the current release from the
-current ISO in a VM under OVMF, the installed disk booted alone, and
-the three checks above recorded with the release.
+- **In a VM under UEFI**, routinely, including with 2.3.x.
+- **On bare metal**: an Intel NUC7i5BNH installed from a USB stick with
+  v2.1.0 on 2026-11-21. It runs slinit as PID 1.
+
+The changelog quotations above describe what was verified before each
+release was cut; installs of a release made after its cut do not
+appear in them. Whether the binary on the current ISO is 2.3.1 is not
+verified: the ISO build is not in a public repository.
+
+What is still missing is the record, not the install: the three checks
+above, run on the installed system and written down with each
+release, and ideally an automated install-and-boot test.
 
 ## Related
 

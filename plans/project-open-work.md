@@ -22,22 +22,13 @@ and an init whose known gaps are written down.
 
 | # | Item | Status |
 |---|------|--------|
-| 1 | [slinstaller: install in a VM](#1-slinstaller-install-in-a-vm) | open |
 | 2 | [slinstaller on the ISO as a package](#2-slinstaller-on-the-iso-as-a-package) | open |
 | 4 | [Drop the elogind package](#4-drop-the-elogind-package) | blocked |
 | 5 | [slpam on real logins](#5-slpam-on-real-logins) | open |
 | 6 | [slinit's own open items](#6-slinits-own-open-items) | open |
 
-Item 3 is closed; see [Closed](#closed). Numbers are kept stable so
+Items 1 and 3 are closed; see [Closed](#closed). Numbers are kept stable so
 that a reference to "item 4" elsewhere stays correct.
-
-### 1. slinstaller: install in a VM
-
-**Open.** No install in a VM was made for 2.2.0 or 2.3.0, and 2.3.1
-changed only the Go toolchain. slinstaller's own CLAUDE.md calls a VM
-install under OVMF "the only honest test" of its partitioning and
-bootloader steps. Evidence:
-[requirement, "How it is verified"](../requirements/slinstaller-installed-system-boots-slinit.md#how-it-is-verified).
 
 ### 2. slinstaller on the ISO as a package
 
@@ -91,6 +82,13 @@ Source:
 
 ### Closed
 
+- **1. slinstaller: install in a VM.** Listed as open because the
+  changelogs of 2.2.0 and 2.3.0 say no VM install was made before the
+  cut. That was wrong about what had been done: the maintainer makes VM
+  installs routinely, including with 2.3.x, and installed an Intel NUC
+  on bare metal with v2.1.0 on 2026-11-21 (reported 2026-11-28). What
+  remains is recording each install with its release; see
+  [the requirement](../requirements/slinstaller-installed-system-boots-slinit.md#how-it-is-verified).
 - **3. Installed systems update from the Sunlight mirror.** slinstaller
   writes the mirror into the target's `/etc/xbps.d/10-sunlight.conf`,
   so an installed system no longer sees only Void's repository. Done in
@@ -103,10 +101,8 @@ Source:
 
 ## Order of work, and why that order
 
-1 comes before 2. Making the ISO install slinstaller from a package
-changes what is on the medium, and that change wants the VM install
-from item 1 to check it. Item 1 is also the slinstaller project's own
-condition for its partitioning and bootloader code.
+Item 2 changes what is on the medium, so it wants a VM install of the
+resulting ISO to check it, as item 1's manual installs do today.
 
 4 depends on slpkgs carrying the Sunlight packages at all. Until then
 there is no tree in which to change the elogind dependency. Item 5 can

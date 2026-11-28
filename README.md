@@ -21,8 +21,7 @@ Plain Markdown with no code, build or tests, checked out at `docs/` by the
 Each document states its own status in its first lines; this page does not
 repeat them, so it cannot disagree with them. Large parts of the system are
 not yet documented here. Where a document could not establish something (the
-kernel `.config`, any install-and-boot of a 2.x installer, display-manager
-logins), it says so rather than guessing.
+kernel `.config`, display-manager logins), it says so rather than guessing.
 
 **Deliberately out of scope:** a mirror of code comments (explanations that
 belong beside the code stay there), a changelog (`git log` holds that), and

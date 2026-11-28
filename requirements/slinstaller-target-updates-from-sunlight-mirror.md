@@ -1,8 +1,8 @@
 # An installed system updates from the Sunlight mirror, not from Void alone
 
 **Status:** partially met. Since slinstaller v2.2.0 the code does what
-is required, and unit and namespace tests check it, but it has not been
-checked on a system actually installed by a 2.x release, and one of the
+is required, and unit and namespace tests check it, but no run of the
+check list below on an installed system is recorded, and one of the
 guards that makes it hold is not pinned by any test (see "How it is
 verified"). Systems installed by v2.0.0 or earlier do not have it at
 all; nothing in the installer can fix those after the fact.
@@ -61,10 +61,12 @@ only in the CI workflow, CHANGELOG and tests/README), Go 1.27.4:
   only nearby test checks the opposite case (a resume past
   base-install must *not* wait for the mirror). The helper itself,
   `network.WaitForConnectivity`, is unit-tested.
-- **Not verified on an installed system.** The check list under
-  "What is required" has not been run on a system installed by 2.2.0
-  or later; no install in a VM was made for those releases (see
-  [the boot requirement, "How it is verified"](slinstaller-installed-system-boots-slinit.md#how-it-is-verified)).
+- **Not recorded on an installed system.** Systems are installed with
+  2.2.0 and later (VM installs with 2.3.x, per the maintainer; see
+  [the boot requirement, "How it is verified"](slinstaller-installed-system-boots-slinit.md#how-it-is-verified)),
+  but no run of the check list under "What is required" on one of them
+  is recorded. An earlier version of this document said no such
+  system existed; that was wrong.
 
 To move this to "met": an install of the current release, then the two
 checks above and an `xbps-install -Sun` on the installed system showing

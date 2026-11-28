@@ -2,9 +2,10 @@
 
 **Status:** implemented (v2.3.1). The stages, their order and the
 safety gates below are what the code does and what its tests check.
-What happens past the mount (bootloader, first boot) is tested with
-recorded commands and in a user namespace, not by booting the result;
-see
+What happens past the mount (bootloader, first boot) is tested
+automatically only with recorded commands and in a user namespace; the
+result is booted in manual VM and bare-metal installs, which are not
+recorded per release; see
 [requirements/slinstaller-installed-system-boots-slinit.md](../requirements/slinstaller-installed-system-boots-slinit.md).
 
 ## Scope
