@@ -1,0 +1,252 @@
+# Login sessions: pam_slinit.so and slinit-logind over login1
+
+**Status:** partial. Sessions are registered, tracked and released
+end to end. Two things are missing. Resource limits are sent by the
+module but slinit-logind does nothing with them. No automated test
+covers a display manager or a console login on a real VT. As of slpam
+v1.11.0 and slinit v4.1.0 / v4.0.6 (2026-11-28).
+
+## Scope
+
+This document covers the path that turns a login into a session:
+`pam_slinit.so`, loaded by `login`, `sshd`, `su` or a display manager,
+calls `org.freedesktop.login1` on the system bus, and slinit-logind
+records the session, places its leader in a cgroup and creates the
+runtime directory. It also covers which side owns which responsibility.
+
+It does not cover the rest of login1 (seats, activity, device access,
+sleep, inhibitor rules, who may call what). Those are in
+[slinit-logind(8)](https://github.com/sunlightlinux/slinit/blob/v4.1.0/doc/man/slinit-logind.8.md).
+It does not cover authentication: the module has only session hooks. It
+does not cover the libelogind clients (polkit, gdm, mutter, ...) that
+read session state afterwards.
+
+The module's own behaviour is documented in its repository. This page
+links there and does not repeat it:
+
+| What | Where |
+|------|-------|
+| Why the module exists, its decisions, every rule it applies, where it differs from `pam_systemd` | [slpam README](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md) |
+| Source layout, what is kept between open and close | [docs/ARCHITECTURE.md](https://github.com/sunlightlinux/slpam/blob/v1.11.0/docs/ARCHITECTURE.md) |
+| Moving a system from `pam_elogind.so`, and back | [docs/MIGRATING.md](https://github.com/sunlightlinux/slpam/blob/v1.11.0/docs/MIGRATING.md) |
+| Every log message | [docs/TROUBLESHOOTING.md](https://github.com/sunlightlinux/slpam/blob/v1.11.0/docs/TROUBLESHOOTING.md) |
+| Arguments, variables, return values | [pam_slinit(8)](https://github.com/sunlightlinux/slpam/blob/v1.11.0/man/pam_slinit.8), [slpam-audit(8)](https://github.com/sunlightlinux/slpam/blob/v1.11.0/man/slpam-audit.8) |
+| The daemon's side of sessions | [slinit-logind(8), SESSION LIFETIME](https://github.com/sunlightlinux/slinit/blob/v4.1.0/doc/man/slinit-logind.8.md#session-lifetime) |
+
+## The specification
+
+### Components
+
+- **pam_slinit.so** (repository slpam, `src/pam` in the manifest). This
+  is a C shared object with two exported functions, linked against
+  libpam, libdbus-1 and libc only. `make check` in slpam asserts that
+  symbol set and that library set.
+- **slinit-logind** (repository slinit, `cmd/slinit-logind`). This is a
+  Go daemon that owns `org.freedesktop.login1`. It runs as an ordinary
+  slinit service, not inside PID 1.
+- **The system bus.** The module never reads `DBUS_SYSTEM_BUS_ADDRESS`;
+  the bus address is fixed at build time
+  ([README, "What the module does not trust"](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#what-the-module-does-not-trust)).
+
+### The calls
+
+| Call | Made by the module | slinit-logind |
+|------|--------------------|---------------|
+| `CreateSessionWithPIDFD` | First choice at open. The leader is given as a pidfd. | Since 3.16.0. Root only (since 3.15.0). `flags` must be 0. |
+| `CreateSession` | Used only when the call above fails with `UnknownMethod`. | Root only. Same signature and same return tuple as systemd's. |
+| `ReleaseSession` | At close, and only for a session this PAM handle created. | Allowed from inside the session it names, or from root. |
+| `Inhibit` | Only with `inhibit=` or `XDG_SESSION_INHIBIT`. | Rules in slinit-logind(8), "Who may call what". |
+
+Sources: the module's calls are in
+[`src/login1.c`](https://github.com/sunlightlinux/slpam/blob/v1.11.0/src/login1.c).
+The daemon's methods are in
+[`cmd/slinit-logind/session.go`](https://github.com/sunlightlinux/slinit/blob/v4.1.0/cmd/slinit-logind/session.go)
+(`CreateSessionWithPIDFD`, `CreateSession`, `ReleaseSession`). The
+authorization rules are in the man page linked above.
+
+### Who owns session lifetime
+
+The contract is systemd's since v258. A session ends when its leader
+exits, which slinit-logind watches through a pidfd. It also ends when
+`ReleaseSession` is called. The file descriptor that `CreateSession`
+returns plays no part in it:
+
+- slinit-logind (3.16.0 and later) returns a placeholder there. It is
+  one eventfd shared by all sessions
+  ([`syscalls_linux.go`, `sessionFD`](https://github.com/sunlightlinux/slinit/blob/v4.1.0/cmd/slinit-logind/syscalls_linux.go)).
+- The module closes a placeholder at once. A FIFO is kept until close,
+  because a logind older than v258, elogind included, ends the session
+  as soon as its FIFO closes. The module talks to whichever daemon owns
+  the bus name, and on a half-migrated system that can still be
+  elogind. For how this was got wrong in slpam v1.10.x, see
+  [the finding](../findings/slpam-closed-fifo-ended-elogind-sessions.md).
+
+So the session's end is decided by the daemon, through the pidfd. The
+module's release is an earlier end, used when the login finishes before
+the leader exits. The difference matters for a display manager's
+worker.
+
+This was not always the design. When slpam was first committed,
+[`TODO.md` section 4](https://github.com/sunlightlinux/slpam/blob/fbd45bedd4ed28f9f6d9f2e7b4a74b841b76eaf7/TODO.md)
+left the FIFO question open. The option it preferred was for
+slinit-logind to start watching the FIFO ("Phase C"), with the module
+holding it open. That option was dropped when slinit-logind 3.16.0
+adopted the v258 pidfd contract instead
+([slinit CHANGELOG, 3.16.0](https://github.com/sunlightlinux/slinit/blob/v4.1.0/CHANGELOG.md#3160--2026-11-13);
+slpam commit
+[`c199141`](https://github.com/sunlightlinux/slpam/commit/c199141e0308693b19a6b3d15636da7297484b0c)
+records it as closed: "systemd v258 ends a session with its leader's
+pidfd and returns a placeholder fd; slinit-logind 3.16 does the same").
+Phase C would have built the daemon around a contract systemd itself
+had just left.
+
+### Seat, VT and nesting
+
+These decide whether a session counts as "active and local", which is
+what polkit-style `allow_active` rules reward. Both sides check them:
+
+- **The module** takes seat and VT from `XDG_SEAT` and `XDG_VTNR`. For a
+  tty login it leaves both unset. For an X display without `XDG_VTNR` it
+  asks the X server for its VT, and accepts the answer only when the
+  server's peer is root or the user logging in. The reason is that any
+  user can bind the abstract socket name of an unserved display
+  ([README, "What the module sends"](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#what-the-module-sends)).
+- **slinit-logind** (3.16.0 and later):
+  - It puts a virtual-console tty or `console` on `seat0` and reads the
+    VT number from the tty. It refuses a contradicting seat or VT with
+    `InvalidArgs`.
+  - It refuses with `SessionBusy` when the leader is already inside a
+    session (`su` or `sudo` run from a session), or when a session that
+    is not a greeter already holds the VT on `seat0`. The functions are
+    `seatFromTTY` and `busyReason` in
+    [`session.go`](https://github.com/sunlightlinux/slinit/blob/v4.1.0/cmd/slinit-logind/session.go#L133).
+  - The two `SessionBusy` messages are word for word systemd's.
+    Verified by comparing `busyReason` with
+    [systemd v262 `logind-dbus.c`](https://github.com/systemd/systemd/blob/v262/src/login/logind-dbus.c#L1236).
+- **The module treats `SessionBusy` as success** with nothing to open,
+  as `pam_systemd` does.
+
+The module cannot tell a display manager's `XDG_*` value from one the
+user set. Keeping user-controlled input out of those variables is
+therefore the job of the PAM stack and `sshd_config`. `slpam-audit`
+checks for this
+([README, "The environment is input, so guard it"](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#the-environment-is-input-so-guard-it)).
+
+### Cgroups and runtime directory
+
+slinit-logind places the session leader, and the ancestors of the
+calling process, in `/sys/fs/cgroup/c<N>`, where `c<N>` is the session
+id. This is elogind's flat layout, not systemd's
+`user.slice/.../session-<id>.scope`. See the divergences below. It
+creates `/run/user/<uid>` itself.
+
+A scope that is still in use at `ReleaseSession` is removed once it has
+emptied. That fix shipped in slinit v4.0.6 and is **not in v4.1.0**,
+which was cut earlier the same day. On slinit main it is commit
+`0bc90bb`, unreleased as of 2026-11-28. Checked with
+`git tag --contains 094d99a` (lts/v4.0: `v4.0.6` only) and
+`git show v4.1.0:cmd/slinit-logind/scopereaper.go` (absent). Before
+the fix, every logout through either PAM module leaked one empty
+cgroup. The slinit documentation records the defect itself
+([v4.0.6 CHANGELOG](https://github.com/sunlightlinux/slinit/blob/v4.0.6/CHANGELOG.md)).
+
+### Resource limits
+
+The module sends `MemoryMax`/`MemoryMaxScale`, `TasksMax`, `CPUWeight`,
+`IOWeight` and `RuntimeMaxUSec` as `CreateSession` properties. They come
+from `pam_set_data()` under `systemd.*`, as with `pam_systemd`.
+**slinit-logind accepts the array and ignores it** at v4.0.6, at v4.1.0
+and on main `0bc90bb`. Method:
+`git grep -n properties <ref> -- cmd/slinit-logind/session.go` gives
+five lines at each ref. All are the type comment, the two signatures
+and the pass-through from `CreateSessionWithPIDFD` to `CreateSession`.
+None of them reads the values. A limit set this way therefore does not
+hold on Sunlight today. The module says so too
+([README](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#where-it-still-differs-from-pam_systemd)).
+
+### What is inherited, and from where
+
+| Behaviour | Source |
+|-----------|--------|
+| Method signatures, return tuple, `CreateSessionWithPIDFD` | systemd `logind-dbus.c` (v262 checked) |
+| `SessionBusy` for nesting and an occupied VT, seat/VT from the tty | systemd `logind-dbus.c`, `manager_create_session_by_bus` (v262) |
+| Session ends with leader pidfd; placeholder fd | systemd v258 |
+| Keep the fd only if it is a FIFO | `pam_systemd` after systemd commit [`49f7149947`](https://github.com/systemd/systemd/commit/49f7149947e963a94d15c51e4505d2ddd24b872d) (first tag containing it: v260-rc1, per `git tag --contains` in a systemd clone) |
+| What a session is registered as (type, class, cron/ssh ttys, X displays) | `pam_systemd.c` (v262), via slpam's `src/context.c` |
+| Session id shape `c<N>`, flat cgroup, `/run/systemd/sessions` records | elogind, because the libelogind clients read them |
+
+systemd and elogind are LGPL, and slpam and slinit are Apache-2.0. They
+were used as references for behaviour; their code was not copied. slpam
+commit
+[`c199141`](https://github.com/sunlightlinux/slpam/commit/c199141e0308693b19a6b3d15636da7297484b0c)
+says this ("read for behaviour, not copied").
+
+## Deliberate divergences
+
+These are the ones that cross the boundary between module and daemon.
+The module's own list is in
+[README, "Where it still differs from `pam_systemd`"](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#where-it-still-differs-from-pam_systemd).
+
+- **The module is in C, not Go.** A PAM module is loaded with `dlopen`
+  into `login`, `sshd`, `gdm` and `su`. A Go shared object would put the
+  Go runtime, with its threads and garbage collector, into every one of
+  those processes, and they fork. The decision is recorded in the
+  [manifest](https://github.com/sunlightlinux/slmanifests/blob/b0ffa0b914abb71df8d1013b50d8835e3142ef67/default.xml)
+  comment on `slpam`. The measurement behind it (1.9 MB against 17 kB,
+  and a process going from one thread to two) is in the
+  [slpam README, "C, not Go"](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#c-not-go).
+- **libdbus-1, not sd-bus.** sd-bus comes from libsystemd or libelogind,
+  which is what the module exists to remove (same README).
+- **Flat cgroup layout.** Void's libelogind, linked by polkit,
+  gnome-shell and others, takes the first path component as the session
+  id. A nested systemd layout would make `sd_pid_get_session()` fail for
+  every session process. This is recorded in the comment above "Session
+  scope layout" in `session.go` at
+  [v4.1.0](https://github.com/sunlightlinux/slinit/blob/v4.1.0/cmd/slinit-logind/session.go#L292).
+  It follows from serving clients Sunlight does not build itself, and
+  should be revisited once those clients are rebuilt.
+- **The module releases only a session it created.** `pam_systemd`
+  releases whatever `XDG_SESSION_ID` names. slinit-logind lets root
+  release any session, so a module running as root must not release
+  someone else's.
+- **A refused properties array does not refuse the login.** The module
+  retries once without the properties. `pam_systemd` fails the login
+  instead. elogind 252 refuses any non-empty array with `EBUSY`, so a
+  stack that set `systemd.tasks_max` would otherwise lock every user out
+  on a half-migrated system. slpam commit
+  [`dc594b2`](https://github.com/sunlightlinux/slpam/commit/dc594b2ed1d547746e7355a0519f2191e1f159b9)
+  found and fixed this in testing, before any release shipped the
+  limits.
+- **No polkit in the daemon.** slinit-logind checks callers by uid,
+  using the rules systemd-logind applies when built without polkit
+  (slinit-logind(8), "Who may call what").
+
+## Open questions
+
+- **Who enforces session limits, and on which cgroup?** The module
+  already sends them, so this is daemon work. The flat `c<N>` layout
+  decides where `memory.max` and similar files would be written. That
+  makes it a responsibility question as much as an implementation one.
+  No plan for it is recorded in slinit's
+  [roadmap](https://github.com/sunlightlinux/slinit/blob/v4.1.0/doc/roadmap.md)
+  as of v4.1.0.
+- **How much input validation belongs in the daemon?** In
+  `manager_create_session_by_bus`, systemd v262 checks four things
+  before it creates a session. slinit-logind at v4.1.0 checks none of
+  them:
+  - session type against its enum;
+  - session class against its enum, refusing `none`;
+  - `desktop` for unsafe characters;
+  - that a named seat exists, and the VT number's range on a seat with
+    VTs.
+
+  It stores type and class as given. `CreateSession` is root-only, so
+  the input comes from a PAM module running as root. But `class=greeter`
+  is what allows a session to share a VT, and the module takes the class
+  from the environment. This document records the gap. Whether it is
+  acceptable has not been decided anywhere.
+- **The display-manager path is untested.** slpam's suites cover
+  `login(1)` and `sshd` against the real daemon in a container, and the
+  module through a mock. Nothing automated covers a greeter handing its
+  VT to a user session
+  ([slpam README, "Testing"](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#testing)).
