@@ -31,7 +31,7 @@ exit status 2, about 12 ms after start. v4.0.3 passed the same case.
 `cf61810` made slinit create GOMAXPROCS+16 OS threads at start-up and
 let them idle. The reason was sound: under task exhaustion (a fork bomb,
 `RLIMIT_NPROC`, a cgroup's `pids.max`) the Go runtime creates threads
-lazily, and one requested after the limit was hit aborts the process --
+lazily, and one requested after the limit was hit aborts the process —
 a kernel panic for PID 1. With a reserve of parked threads the runtime
 never needs a new one. Its own harness showed the reserve working
 (runs dying under a tight `RLIMIT_NPROC`: 13/30 before, 0/20 after).
@@ -43,8 +43,8 @@ reserve was itself the task exhaustion it was meant to survive.
 The fix caps the reserve by what the limits leave: at most a quarter of
 the tasks the pids cgroup still allows (v2, or the v1 controller), and
 where `RLIMIT_NPROC` binds, an eighth of it or a quarter of what it
-leaves the uid. GOMAXPROCS is lowered with it. Where no limit can be
-read outside PID 1 of a machine, the reserve is a small fixed 8. The
+leaves the uid. GOMAXPROCS is lowered with it. Outside PID 1 of a
+machine, where no limit can be read, the reserve is a fixed 8. The
 [v4.0.5 CHANGELOG entry](https://github.com/sunlightlinux/slinit/blob/v4.0.5/CHANGELOG.md)
 gives the full rule; a limit set above the container's cgroup namespace
 (Kubernetes `podPidsLimit`) is not visible and cannot be honoured.
@@ -53,20 +53,21 @@ gives the full rule; a limit set above the container's cgroup namespace
 
 - **The validation that cleared `cf61810` never ran the container
   suite** (`705063f`: "Found by running tests/container, which last
-  night's validation did not"). Per the investigation notes it ran the
-  full unit suite, about 50 QEMU functional cases, a `-race` stress
-  run and the fuzzers, and all passed. None runs slinit
-  under a small pids limit with many CPUs visible.
+  night's validation did not"). Per the
+  [working notes](../README.md#conventions) it ran the full unit
+  suite, about 50 QEMU functional cases, a `-race` stress run and the
+  fuzzers, and all passed. None runs slinit under a small pids limit
+  with many CPUs visible.
 - **CI does not run the container suite.**
   [`tests.yml`](https://github.com/sunlightlinux/slinit/blob/v4.1.0/.github/workflows/tests.yml)
   says so in its header: the acceptance, container and k8s tiers "need
   a live target" and are "run downstream". The nightly soak runs
   `tests/container/soak.sh`, not the numbered cases.
 - **The release was cut while the testing was still going on.** v4.0.4
-  was cut at 10:33 on 2026-11-27; `705063f` was written at 11:31 the
-  same day on a testing branch (author date; its committer date, 21:39,
-  is from a later rebase). The fix existed within the hour and did not
-  make it into the cut.
+  was cut at 10:33 on 2026-11-27, before the container suite had been
+  run on the reserve. The first sizing fix was written 58 minutes later
+  (`705063f`, author date 11:31; its committer date, 21:39, is from a
+  later rebase).
 - **The harness that proved the reserve measured the case it was built
   for.** It set `RLIMIT_NPROC` generously above the uid's task count
   (margins of 100 and 800), which a CPU-sized reserve fits under. The
@@ -97,7 +98,7 @@ threads, reaping, signals or argv. Guards that exist now:
   [`18-pids-limit`](https://github.com/sunlightlinux/slinit/blob/v4.1.0/tests/container/cases/18-pids-limit.sh)
   and
   [`26-pids-limit-cgroup-hidden`](https://github.com/sunlightlinux/slinit/blob/v4.1.0/tests/container/cases/26-pids-limit-cgroup-hidden.sh)
-  (the limit applies but slinit cannot read it). **Not in CI** --
+  (the limit applies but slinit cannot read it). **Not in CI** —
   this is still the gap that let the regression ship. See
   [the requirement](../requirements/slinit-pid1-survives-task-limits.md).
 

@@ -5,7 +5,10 @@ directive, option, control-protocol command or reply (measured below).
 But two of its six patch releases, v4.0.3 and v4.0.4, carry behaviour
 changes a working setup could notice — 23 and 13 `Changed` entries by
 their own CHANGELOG headers — released as declared exceptions to the
-rule. No automated check enforces the rule; it is kept by review.
+rule. Counting `Changed` headings misses behaviour changes filed under
+*Fixed*: v4.0.6's `before:` fix changes start order (804884f's message
+says so), so the count of releases that changed behaviour is a lower
+bound. No automated check enforces the rule; it is kept by review.
 
 ## What is required
 
@@ -29,7 +32,7 @@ down — each with a `Compat` note.
 
 ## Who needs it, and why
 
-Distributions and image builders who pin a version — Sunlight first --
+Distributions and image builders who pin a version — Sunlight first —
 and need upgrades within the line to be safe without re-reading every
 service file. The trade-off it decides: a real bug whose fix changes
 visible behaviour waits for 4.1, unless it is a security or
@@ -58,7 +61,14 @@ parsed (`pkg/config/parser.go`, matched before the directive switch)
 and documented, but which the discovery tool could not see until a 4.0.x
 fix made it find them (CHANGELOG, v4.0.3 Fixed). Found by diffing the
 discovered names of the two tags. The service-options change from
-v3.22.1 to v4.0.0 (13 to 14) was **not investigated**.
+v3.22.1 to v4.0.0 (13 to 14) is not a new option either: `stops-last`
+was accepted by the parser from 3.22.0 but missing from the
+hand-maintained table in `pkg/features/provenance.go` that
+`tools/stats` counts. v4.0.0
+([`e593d8f`](https://github.com/sunlightlinux/slinit/commit/e593d8f6e6f6881708b41dc9739cf34027a37b4f))
+added it there, with the guard test
+`TestEveryParserOptionIsInTheFeatureTable`; the 4.0.0 CHANGELOG
+records the correction under *Fixed*.
 
 **Behaviour changes** — section headings of the CHANGELOG at
 [v4.0.6](https://github.com/sunlightlinux/slinit/blob/v4.0.6/CHANGELOG.md):
@@ -71,8 +81,9 @@ v3.22.1 to v4.0.0 (13 to 14) was **not investigated**.
 | 4.0.5 | 2026-11-27 | Fixed |
 | 4.0.6 | 2026-11-28 | Fixed |
 
-The 4.0.3 and 4.0.4 entries open by calling themselves "a deliberate
-exception to its own rule": the changes "remove real bugs from the line
+The 4.0.3 entry opens by calling itself "a deliberate exception to its
+own rule", and 4.0.4 "the same deliberate exception as 4.0.3": the
+changes "remove real bugs from the line
 people run", each with a `Compat` note. Two examples of what changed:
 `""` in a command became an empty argument (as in dinit), and start
 hooks of a `run-as` service stopped running as root, with systemd's `+`

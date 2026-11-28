@@ -32,8 +32,9 @@ Checked against the repository:
   invariant the packaging relies on: the template's `_kernver` must equal
   it, or the installed modules directory does not match the kernel.
 - `n<N>` and `nf<N>` are independent counters on independent branches.
-  `n2` and `nf2` happen to share a number and a date; `n2` and `nf5` do
-  not correspond to anything. As of this date `next` has been tagged twice
+  `n1`/`nf1` and `n2`/`nf2` share a number and a date (2026-11-15,
+  2026-11-22), and `nf3`–`nf5` were also tagged on 2026-11-22; the
+  numbers still do not correspond. As of this date `next` has been tagged twice
   and `next-full` five times. An `nf` tag is not "n plus the full
   patches": the two branches merge different upstream branches
   (`android-mainline` versus `android-mainline-desktop`).
@@ -60,9 +61,9 @@ example (the tag series has never changed prefix) cannot show it.
 
 ## Deliberate divergences
 
-None recorded. The scheme departs from linux-next's own tagging only in
-that `setlocalversion` here is patched so the suffix is not followed by
-`+` (see the versioning table in [PATCHES.md][patches]). Note that
+One, recorded in [PATCHES.md][patches] (the versioning table):
+`setlocalversion` is patched so the suffix is not followed by `+`.
+Note that
 upstream `setlocalversion` looks for an *annotated* tag matching the
 `localversion` contents; these tags are lightweight, so that lookup does
 not apply and the suffix comes from the file alone.

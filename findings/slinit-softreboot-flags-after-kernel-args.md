@@ -1,4 +1,4 @@
-# Soft reboot lost all operator state: its flags landed after the kernel's words
+# Soft reboot lost all operator state: its flags were appended after the kernel command-line words, where `flag.Parse` stops
 
 **Found:** 2026-10-21, on an installed test VM running slinit v3.4.2,
 by comparing it with the development VM · **Fixed in:**
@@ -14,7 +14,7 @@ In the order it was seen on the installed VM, after one or more
   was gone after it, as were manual activations, pins and triggers.
   Services came back only because they are in the boot graph;
 - `slinitctl boot-time` reported 696 s and then 743 s of "kernel" time.
-  That is the machine's uptime, growing by one generation each time --
+  That is the machine's uptime, growing by one generation each time —
   an impossible figure for a kernel boot, and the first real signal;
 - the "Soft reboot #N" line never appeared;
 - `/run` and `/proc` collected one extra mount per generation (six
@@ -32,10 +32,20 @@ the first non-flag argument, so both injected flags ended up in
 `flag.Args()` and were never read: `restore-from-snapshot` parsed as
 `""` and `run-mode` as its default `mount`.
 
-That one cause gives all four symptoms: no snapshot restore (state,
-soft-reboot counter and original kernel boot time all lost), `/run`
-re-staged as a fresh tmpfs (the mount growth), and silence, because the
-code that would have logged "No snapshot at ..." was never reached.
+That one cause explains every symptom above except the `/proc` mounts:
+no snapshot restore (state, soft-reboot counter and original kernel
+boot time all lost), `/run` re-staged as a fresh tmpfs (the `/run`
+mount growth), and silence, because the code that would have logged
+"No snapshot at ..." was never reached.
+
+The `/proc` half of the mount growth was a separate defect. At boot,
+and so on every soft reboot, `mountEarlyFS` mounted a procfs on `/proc`
+whether or not one was already there, flags or no flags. It was fixed
+only in v4.0.3
+([`6580a92`](https://github.com/sunlightlinux/slinit/commit/6580a929ef5825e3efbcbfa42ab3d24520034eb9)).
+The fix for this finding, `697009a`, attributes the six stacked mounts
+on "/run and /proc" to the flag bug in its message; for `/proc` that
+attribution was wrong.
 
 The fix inserts the flags at index 1, directly after `argv[0]`, and
 drops a stale copy from the previous generation instead of rewriting
@@ -46,7 +56,7 @@ word not starting with `-` may be the value of the preceding flag
 ## Why it was not caught earlier
 
 - **The development VM was the one environment where it could not
-  happen.** The demo boots slinit with no positional arguments at all,
+  happen.** The development VM boots slinit with no positional arguments at all,
   so the flags were parsed there. Only an installed system, with a real
   bootloader command line, put words in front of them.
 - **Two unit tests pinned the broken layout.** One was named
@@ -67,8 +77,8 @@ word not starting with `-` may be the value of the preceding flag
 
 ## Wrong hypotheses along the way
 
-Recorded in the investigation notes; none of them survived a
-measurement:
+Recorded in the [working notes](../README.md#conventions); none of
+them survived a measurement:
 
 1. The shutdown hook was at fault — it was not involved.
 2. A missing `mountpoint` binary broke the `/run` handling.
@@ -92,8 +102,9 @@ not grow, not its absolute value.
   `TestSoftRebootArgvDoesNotDuplicateFlags` in
   [`pkg/shutdown/shutdown_test.go`](https://github.com/sunlightlinux/slinit/blob/v4.1.0/pkg/shutdown/shutdown_test.go))
   parse the result the way `cmd/slinit` does, across three argv shapes
-  including the hardware one; restoring the append makes them fail with
-  exactly the `""` / `mount` seen on the VM.
+  including an installed system's bootloader command line; restoring
+  the append makes them fail with exactly the `""` / `mount` seen on
+  the VM.
 - A differential between the environment where it works and the one
   where it does not. That comparison is what cracked it.
 

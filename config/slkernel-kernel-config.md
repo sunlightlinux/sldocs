@@ -31,10 +31,10 @@ What can be checked today:
 git -C pkgs ls-tree -r --name-only <ref> | grep srcpkgs/linux-next
 ```
 
-returned nothing for every ref in the local slpkgs checkout
-(`main`, `mainline-check`, `import/dev-sunlight`,
-`sunlight/templates-20261128`, `dev/slinstaller-template`), and
-`git log --all -- srcpkgs/linux-next srcpkgs/linux-next-full` is empty.
+returned nothing for both branches slpkgs has on GitHub (`main` at
+`99cb146`, `mainline-check` at `6dcf0aa`), and for three local branches
+that have not been pushed; `git log --all -- srcpkgs/linux-next
+srcpkgs/linux-next-full` is empty as well.
 The only config in slpkgs that can be read is the Void original,
 `srcpkgs/linux6.18/files/x86_64-dotconfig`. Whether the linux-next
 templates sit uncommitted in a build tree, or were committed and not
@@ -72,12 +72,15 @@ The README says the profile is `CONFIG_PREEMPT=y` with
 `PREEMPT_DYNAMIC`. The config it says it started from says otherwise:
 
 ```
-git -C pkgs show slgh/mainline-check:srcpkgs/linux6.18/files/x86_64-dotconfig \
-  | grep -E '^(# )?CONFIG_(PREEMPT|HZ)(_VOLUNTARY|_1000)?[= ]'
+git -C pkgs show 6dcf0aa:srcpkgs/linux6.18/files/x86_64-dotconfig \
+  | grep -E '^(# )?CONFIG_(PREEMPT|HZ)(_VOLUNTARY|_DYNAMIC)?[= ]'
 ```
 
 gives `CONFIG_PREEMPT_VOLUNTARY=y`, `# CONFIG_PREEMPT is not set`,
-`CONFIG_PREEMPT_DYNAMIC=y` and `CONFIG_HZ=1000`. A voluntary-preemption
+`CONFIG_PREEMPT_DYNAMIC=y` and `CONFIG_HZ=1000` (`6dcf0aa` is the tip of
+slpkgs' `mainline-check` on GitHub at the time of writing;
+[the file at that commit](https://github.com/sunlightlinux/slpkgs/blob/6dcf0aa0ff33fc01cda56d3520b68561876d75e9/srcpkgs/linux6.18/files/x86_64-dotconfig)).
+A voluntary-preemption
 dynamic kernel boots voluntary and can be switched to full with
 `preempt=full`; it is not `CONFIG_PREEMPT=y`. So either the linux-next
 dotconfig was edited to set `PREEMPT`, in which case the README is right

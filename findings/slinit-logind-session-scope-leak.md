@@ -15,8 +15,9 @@ of the same test belongs to slpam.
 Every logout through `ReleaseSession`, and every `TerminateSession`,
 left the session's cgroup `/sys/fs/cgroup/c<N>` behind, empty, for the
 life of the machine. Only sessions ended by their leader's exit were
-cleaned up. Present through v4.0.5; slinit-logind's code was the same
-on `main` and the LTS line.
+cleaned up. Present through v4.0.5 on the LTS line, and in v4.1.0
+(the fix reached `main` after that tag); slinit-logind's code was the
+same on both lines.
 
 ## Cause
 
@@ -77,7 +78,8 @@ in the code once looked for.
   covers removal once emptied, a scope that stays populated, one that
   empties before the watch is armed, the start-up sweep, and the path
   check. The commit reports the change verified in a privileged
-  container on a real cgroupfs (three `ReleaseSession` logouts leave no
-  scope; three before) — not re-run for this document.
+  container on a real cgroupfs (after three `ReleaseSession` logouts no
+  scope remains; before the fix, all three did) — not re-run for this
+  document.
 - A habit: a comment that names a mechanism ("the reaper", "the
   watcher") is a claim worth one grep.
