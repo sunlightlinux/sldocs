@@ -1,0 +1,195 @@
+# slinstaller's install pipeline
+
+**Status:** implemented (v2.3.1). The stages, their order and the
+safety gates below are what the code does and what its tests check.
+What happens past the mount (bootloader, first boot) is tested with
+recorded commands and in a user namespace, not by booting the result;
+see
+[requirements/slinstaller-installed-system-boots-slinit.md](../requirements/slinstaller-installed-system-boots-slinit.md).
+
+## Scope
+
+Covers: the order of the install stages, which of them can be resumed
+or stopped at, the gates that stand between a config and a wiped disk,
+and the decisions that make the target a Sunlight system (slinit as
+init, the mirror in its xbps.d).
+
+Does not cover, and links instead to slinstaller's own documents:
+
+- the config format, field by field, and the validation rules:
+  [README, "The config" and "Validation rules"](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/README.md#the-config),
+  and the keys beyond clr-installer's format in
+  ["Beyond clr-installer's format"](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/README.md#beyond-clr-installers-format);
+- the package structure and the front-end/core boundary:
+  [doc/architecture.md](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/doc/architecture.md);
+- what is ported from clr-installer, package by package:
+  [doc/port-status.md](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/doc/port-status.md);
+- what the live ISO must carry:
+  [doc/packaging.md](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/doc/packaging.md);
+- kernel command-line profiles:
+  [README, "Kernel settings"](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/README.md#kernel-settings).
+
+slinstaller has no man page; `slinstaller --help` and the README are
+the reference for flags.
+
+## The specification
+
+### One document, three producers, one consumer
+
+Every install is driven by one config (YAML, clr-installer's schema).
+Three front-ends produce it - a config file, the full-screen wizard,
+the plain prompt flow for serial consoles - and `controller.Install`
+consumes it. A front-end performs no install step. This boundary is
+stated in doc/architecture.md and is what makes the interactive and
+unattended paths the same path.
+
+### Before any stage: the gates
+
+In this order, in `cmd/slinstaller/main.go` and `config.Plan`:
+
+1. **Load, Validate, Plan.** Validate refuses a config that would fail
+   after the wipe or install an unbootable system. `skipValidationAll`
+   (clr-installer's switch) turns Validate off, but since v2.2.0 the
+   checks that keep the plan on the disks it names, and that keep
+   config values out of shell and config-file syntax, live in `Plan`
+   and in the file writers, which no switch skips (see the
+   [finding](../findings/slinstaller-skipvalidationall-widened-destruction.md)).
+2. **Dry run by default.** Without `--apply` the plan is printed and
+   nothing is touched. The printed plan is the partition stage's
+   command list, `controller.PartitionCommands`; a test checks the
+   stage runs that list and nothing else. A dry run also says whether
+   `--apply` would refuse.
+3. **Preflight.** Tools present on the live system, disks exist and are
+   not in use or shared with a disk outside the plan, the main
+   repository and every Sunlight mirror reachable (one minute each),
+   and the package set resolved by an `xbps-install` dry run against
+   them. A failure here refuses before the wipe.
+4. **Confirmation.** `--apply` needs root and the operator retypes the
+   target disk path; the prompt shows size and model and defaults to
+   Cancel.
+5. **Re-check at the partition stage.** The disk listing the checks ran
+   on is passed in (`Options.Confirmed`); the partition stage refuses a
+   disk whose serial, WWN, model or size changed since the
+   confirmation (v2.3.0,
+   [19e0c1c](https://github.com/sunlightlinux/slinstaller/commit/19e0c1c3295099c4fa3e844035ebd9284d1a197f)).
+
+### The stages
+
+From `allStages()` in
+[pkg/controller/controller.go](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/pkg/controller/controller.go);
+names are the ones `--through` and `--resume-from` take.
+
+| # | Stage | What it leaves behind | Resumable at |
+|---|-------|-----------------------|--------------|
+| 0 | `pre-install` | config's pre-install hooks run | no |
+| 1 | `partition` | GPT + ESP via `parted`; LUKS, mdadm, LVM; `mkfs.*`/`mkswap` | no |
+| 2 | `mount` | target mounted under `--root` (default `/mnt`), parent first; resume mark `/.slinstaller-in-progress` written | always re-run |
+| 3 | `meta-fs` | `/proc`, `/sys`, `/dev` bound for chroot | always re-run |
+| 4 | `base-install` | packages via `xbps-install` (or an image unpacked); mirror recorded in `/etc/xbps.d/10-sunlight.conf`; optional `system-upgrade` | yes |
+| 5 | `fstab` | `/etc/fstab` by UUID, `/etc/crypttab` | yes |
+| 6 | `swapfile` | swap file if `swapFileSize` | yes |
+| 7 | `bootloader` | `grub-install` (EFI, registers the firmware entry) + `grub-mkconfig`; kernel command line incl. `init=` | yes |
+| 8 | `first-boot` | hostname, machine-id, timezone, keymap, locale, accounts, slinit services | yes |
+| 9 | `network` | `dhcpcd` configuration | yes |
+| 10 | `save-config` | the effective config saved as the target's `/root/slinstaller.yaml` (mode 0600) | yes |
+| 11 | `post-install` | config's post-install hooks run | yes |
+
+After the last stage a full run unmounts the target (`finish`); a run
+staged with `--through` leaves it mounted for inspection. After each
+stage the config's `stage-hooks` for that stage run.
+
+Control transitions:
+
+- **Failure** in any stage: best-effort cleanup (the target's own
+  `resolv.conf` put back, mounts released), then the error names the
+  stage.
+- **Stop** (`Options.Stop`, wired to Ctrl+C/SIGTERM in the text path):
+  the running stage finishes - a half-run `mkfs` or `xbps` leaves worse
+  than one allowed to finish - then cleanup, and the error says which
+  stage it can resume from. Since v2.3.0 a shrink's `resize2fs`,
+  `ntfsresize`, btrfs resize and `sfdisk` run under `setsid -w`, so a
+  terminal Ctrl+C does not kill them mid-move
+  ([4fa002a](https://github.com/sunlightlinux/slinstaller/commit/4fa002a9154455af4fbf42fb4d2d10ac5b6a6844)).
+- **Resume** (`--resume`, `--resume-from <stage>`): needs the mark
+  written at `mount`; runs `mount` and `meta-fs` again, then continues
+  from the named stage. `partition` and earlier are never resumed.
+
+### The two decisions that make it Sunlight
+
+- **slinit as PID 1.** The default package set is
+  `sunlight-base,grub-x86_64-efi,slpam` (`defaultPackages` in
+  `cmd/slinstaller/main.go`). The bootloader stage appends
+  `init=/usr/bin/slinit` when the target has a regular
+  `/usr/bin/slinit` **and** a slinit `boot` service in one of
+  `usr/lib/slinit.d`, `etc/slinit.d`, `lib/slinit.d`,
+  `usr/local/lib/slinit.d` (`bootsSlinit`), unless the config lists
+  that argument under `kernel-arguments: remove` or adds an `init=` of
+  its own (the kernel takes the last `init=`).
+- **The Sunlight mirror** is layered ahead of Void for the install and
+  recorded in the target; see
+  [requirements/slinstaller-target-updates-from-sunlight-mirror.md](../requirements/slinstaller-target-updates-from-sunlight-mirror.md).
+
+### How to test against this
+
+- `slinstaller config.yaml` (no `--apply`) prints the partition stage's
+  commands; they must be exactly what `--apply` runs.
+- `--apply --through <stage>` stops after that stage with the target
+  mounted.
+- In the repository: `go test ./...` (includes the user-namespace
+  install through every stage, `pkg/controller/e2e_ns_test.go`);
+  `sudo tests/loop/run.sh ./slinstaller` for the storage stages on
+  loop devices; `demo/vm` for a whole install under OVMF. See
+  [tests/README.md](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/tests/README.md).
+
+## Deliberate divergences
+
+**From clr-installer: same config format, independent code.**
+clr-installer is GPL-3.0 (GitHub reports `GPL-3.0`, checked
+2026-11-28 with `gh api repos/clearlinux/clr-installer`; the repository
+is archived). slinstaller is Apache-2.0. A GPL-3.0 work cannot be
+relicensed by rewriting it with the source open, so clr-installer is
+read as a design reference and its config schema is implemented, but
+its code is not used: the first commit
+([b54aac8](https://github.com/sunlightlinux/slinstaller/commit/b54aac8fe80e91c2ac7214e5f49112808b70a576))
+states the rule ("GPL-3.0-only and is a design reference only").
+Checked 2026-11-28 on `main`: no `clearlinux` module in `go.mod`/
+`go.sum`, and no "Intel Corporation" or GPL SPDX line in any `.go` or
+module file (`grep -rln`). Whether every line was in fact written with
+the reference closed cannot be checked from the repository and is not
+claimed here.
+
+The slinstaller docs call the core "a port" (README,
+doc/architecture.md); they mean the mechanisms and semantics, and say
+"reimplemented (not copied)". Its CLAUDE.md, however, tells
+contributors to check clr-installer "for both *behavior* and
+*structure*", which sits uneasily with the clean-room rule above; that
+inconsistency is reported to the slinstaller repository, not settled
+here.
+
+Other divergences, each recorded in doc/port-status.md: `xbps` replaces
+`swupd`; telemetry, the GTK GUI and ISO generation are not ported;
+`dhcpcd` replaces systemd-networkd; UEFI only (no BIOS/MBR); slinit,
+not systemd, on the target.
+
+**Toward safety, against clr-installer's literal behaviour:** a config
+that clr-installer would install but that fails after the wipe or
+cannot boot may be refused before the wipe. STABILITY.md permits this.
+
+## Open questions
+
+- **xbps `bestmatching`.** The mirror pins every package it carries,
+  Void's security updates included, until it republishes. Setting
+  `bestmatching=true` would let a newer Void version win and bring
+  back version skew. *Responsibility:* whoever runs the mirror owns
+  keeping it current; that is a commitment, not a code change.
+- **Two definitions of "a slinit system".** `bootsSlinit` (bootloader)
+  looks for a `boot` service in four directories;
+  `system.IsSlinitSystem` (first-boot, network) looks only in
+  `/usr/lib/slinit.d`. A target with its boot service only under
+  `/etc/slinit.d` gets `init=/usr/bin/slinit`, but the network stage
+  treats it as a runit system (links via `rc.local`, no `sshd` or
+  update service enabled). Not verified whether any shipped base produces
+  that case.
+- **No automated install-and-boot test.** Nothing in CI boots an
+  installed disk. *Responsibility:* deciding which release gate
+  requires a VM install is a release-process decision.
