@@ -55,4 +55,25 @@ Splitting later is a `git mv` if this turns out wrong.
 
 ## Status
 
-Freshly seeded. The structure is settled; the content is not written.
+First content written on 2026-11-28, against slinit v4.1.0 / v4.0.6,
+slpam v1.11.0, slinstaller v2.3.1 and slkernel `nf5`. Each document
+states its own status in its first lines; this index does not repeat
+them, so it cannot disagree with them.
+
+Large parts of the system are not yet documented here. Where a
+document could not establish something (the kernel `.config`, any
+install-and-boot of a 2.x installer, display-manager logins), it says
+so rather than guessing.
+
+## Index
+
+| | requirements | specs | plans | config | findings |
+|---|---|---|---|---|---|
+| **slinit** | [task limits](requirements/slinit-pid1-survives-task-limits.md), [signals](requirements/slinit-pid1-survives-signals.md), [LTS fixes only](requirements/slinit-lts-fixes-only.md) | [service manager](specs/slinit-service-manager.md) | [4.0 LTS and 4.1](plans/release-slinit-4x-lts.md) | | 9: `findings/slinit-*` |
+| **slpam** | [login without elogind](requirements/slpam-login-without-elogind.md) | [login sessions over login1](specs/slpam-login-session-architecture.md) | [dropping elogind](plans/slpam-dropping-the-elogind-package.md) | | 3: `findings/slpam-*` |
+| **slinstaller** | [boots slinit](requirements/slinstaller-installed-system-boots-slinit.md), [Sunlight mirror](requirements/slinstaller-target-updates-from-sunlight-mirror.md) | [install pipeline](specs/slinstaller-install-pipeline.md) | | | 4: `findings/slinstaller-*` |
+| **slkernel** | | [release tags](specs/slkernel-release-tags.md) | | [kernel config](config/slkernel-kernel-config.md) | |
+
+Across projects: [open work](plans/project-open-work.md);
+[how agents work here](ai/agents-practice.md) and
+[what went wrong](ai/agents-lessons.md).
