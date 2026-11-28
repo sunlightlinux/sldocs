@@ -1,0 +1,81 @@
+# slkernel release tags: what a tag promises a packager
+
+**Status:** implemented
+
+## Scope
+
+The branch model, the sync workflows and the build steps are written up
+in the kernel README ([pinned][readme]); this document does not repeat
+them. It records only the contract a packager can rely on when handed a
+tag, as checked against the repository on 2026-11-28, and the ways the
+naming can mislead.
+
+It does not cover the kernel configuration (see
+[../config/slkernel-kernel-config.md](../config/slkernel-kernel-config.md))
+or the contents of the patches ([PATCHES.md][patches]).
+
+## The specification
+
+Tags are `7.3.0-lowlatency-sunlight-n<N>` on `next` (package
+`linux-next`) and `...-nf<N>` on `next-full` (package `linux-next-full`).
+Checked against the repository:
+
+- All seven tags (`n1`, `n2`, `nf1`..`nf5`) are lightweight
+  (`git cat-file -t <tag>` prints `commit`), each on the commit that
+  writes the `localversion` file, and each is reachable from the matching
+  branch (`git branch -r --contains <tag>`).
+- At every tag, `git show <tag>:localversion` is
+  `-lowlatency-sunlight-<n|nf><N>` and the top of `Makefile` says
+  `7.3.0` (`VERSION = 7`, `PATCHLEVEL = 3`, `SUBLEVEL = 0`). The leading
+  `7.3.0` of the tag name is the kernel version *of that tree*.
+- So `uname -r` of a kernel built from a tag is the tag name. That is the
+  invariant the packaging relies on: the template's `_kernver` must equal
+  it, or the installed modules directory does not match the kernel.
+- `n<N>` and `nf<N>` are independent counters on independent branches.
+  `n2` and `nf2` happen to share a number and a date; `n2` and `nf5` do
+  not correspond to anything. As of this date `next` has been tagged twice
+  and `next-full` five times. An `nf` tag is not "n plus the full
+  patches": the two branches merge different upstream branches
+  (`android-mainline` versus `android-mainline-desktop`).
+- What `nf` stands for is not written down anywhere in the repository.
+  "next-full" is the reading the README's branch table supports; treat it
+  as that, not as a definition.
+
+### Tags are the only stable name
+
+`next` and `next-full` move on their own: the sync workflows merge
+upstream into them twice a day. At the time of writing `next-full` is 8
+commits past `nf5`, none carrying a new tag. The branch tip is therefore
+not reproducible and not a release; the README builds the source tarball
+with `git archive` from the tag for that reason. Anything that records
+"the kernel we shipped" should record the tag, not a branch.
+
+### A tag names a Linux version that will go stale
+
+The tag prefix is `7.3.0` because that was the version of the tree when
+the scheme began. Upstream keeps moving; a later release will carry
+whatever version the tree has then. Nothing in the repository says how
+the prefix is advanced across a Linux release, and the single existing
+example (the tag series has never changed prefix) cannot show it.
+
+## Deliberate divergences
+
+None recorded. The scheme departs from linux-next's own tagging only in
+that `setlocalversion` here is patched so the suffix is not followed by
+`+` (see the versioning table in [PATCHES.md][patches]). Note that
+upstream `setlocalversion` looks for an *annotated* tag matching the
+`localversion` contents; these tags are lightweight, so that lookup does
+not apply and the suffix comes from the file alone.
+
+## Open questions
+
+- What the number in `n<N>`/`nf<N>` increments on is a convention (one
+  per release cut by the maintainer), not enforced: nothing checks that
+  a new tag has a new `localversion`, or that the packaging revision
+  follows `<N>` as the README says. The slpkgs templates are not in any
+  pushed slpkgs branch, so the second part is **not verified**.
+- Responsibility, not implementation: who decides when `7.3.0` becomes
+  the next Linux version, and whether old tags are kept installable.
+
+[readme]: https://github.com/sunlightlinux/slkernel/blob/199ffbb2262230be3186607e14f647cd2af80b06/README.md
+[patches]: https://github.com/sunlightlinux/slkernel/blob/199ffbb2262230be3186607e14f647cd2af80b06/PATCHES.md
