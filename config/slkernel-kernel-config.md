@@ -1,52 +1,63 @@
 # slkernel (linux-next, linux-next-full) — kernel configuration
 
 **Applies to:** `7.3.0-lowlatency-sunlight-n1` .. `n2` (linux-next) and
-`nf1` .. `nf5` (linux-next-full) · **Verified on:** not verified — see
-"How it was verified"
+`nf1` .. `nf5` (linux-next-full) · **Verified on:** the configuration
+step only, run on 2026-11-28 against tags `n2` and `nf5` with the
+slpkgs file at `21a8fc3`; no built kernel was booted for this document
+— see "How it was verified"
 
-**Status: this document cannot give you the configuration.** The kernel
-`.config` is not in the kernel repository and, as of 2026-11-28, the
-template that carries it is not in any pushed branch of slpkgs either.
-What follows records where the configuration is said to live, what the
-kernel repository claims about it, and one claim that checking turned
-into a question.
+**Status: this document gives the configuration's source, not a copy of
+it.** The `.config` is a file in slpkgs, published on its `next` branch
+on 2026-11-28; until then it was on no public branch, and the first
+version of this document (also 2026-11-28) could say only where it was
+said to live. What the build makes of that file differs from the file
+in one respect that matters, preemption; see below.
 
 ## The configuration
 
-There is no copy-pasteable configuration here, on purpose. Copying one
-into this repository would create a second source for something whose
-first source cannot currently be read.
+The source is one file,
+[`srcpkgs/linux-next/files/x86_64-dotconfig`][dotconfig] on slpkgs'
+`next` branch. `linux-next-full` carries a byte-identical copy
+(`diff` of the two files at `21a8fc3` is empty). No copy is made here:
+that would be a second source for a file a reader can now open.
 
-Where it is, according to the kernel README
-([pinned][readme-config]): slpkgs,
-`srcpkgs/linux-next*/files/x86_64-dotconfig`, started from
-void-packages' `linux6.18` config and brought up to the tree's version
-with `make olddefconfig` at build time. The kernel branches do not carry
-a `.config`; `next-full` has no config file at the tree top, only
-`localversion` (checked with `git ls-tree` on `next-full` at tag nf5).
+The file is the input, not the kernel's configuration. Both templates'
+`do_configure` copy it to `.config` and run `make olddefconfig` in the
+tag's tree, so the kernel gets what `olddefconfig` makes of the file
+for Linux 7.3.0. The values that matter, before and after:
 
-What can be checked today:
+| Symbol | In the file | After `olddefconfig` on `n2` and `nf5` |
+|---|---|---|
+| `CONFIG_PREEMPT_VOLUNTARY` | `y` | absent (not selectable) |
+| `CONFIG_PREEMPT` | `# ... is not set` | `y` |
+| `CONFIG_PREEMPT_LAZY` | absent | `# ... is not set` |
+| `CONFIG_PREEMPT_DYNAMIC` | `y` | `y` |
+| `CONFIG_HZ` | `1000` | `1000` |
+| `CONFIG_LOCALVERSION` | `""` | `""` |
+| `CONFIG_EFI`, `CONFIG_EFI_STUB`, `CONFIG_EFIVAR_FS` | `y` | `y` |
+| `CONFIG_EXT4_FS`, `CONFIG_SATA_AHCI` | `m` | `m` |
+| `CONFIG_BLK_DEV_NVME` | `y` | `y` |
 
-```
-git -C pkgs ls-tree -r --name-only <ref> | grep srcpkgs/linux-next
-```
-
-returned nothing for both branches slpkgs has on GitHub (`main` at
-`99cb146`, `mainline-check` at `6dcf0aa`), and for three local branches
-that have not been pushed; `git log --all -- srcpkgs/linux-next
-srcpkgs/linux-next-full` is empty as well.
-The only config in slpkgs that can be read is the Void original,
-`srcpkgs/linux6.18/files/x86_64-dotconfig`. Whether the linux-next
-templates sit uncommitted in a build tree, or were committed and not
-pushed, is not something the repositories can say.
+The file's origin can be pinned exactly: it is Void's
+`srcpkgs/linux6.18/files/x86_64-dotconfig` as of void-packages commit
+`c1c64954f37` ("linux6.18: update to 6.18.32", 2026-05-17, an ancestor
+of slpkgs' `mainline-check`), with one line changed,
+`CONFIG_LOCALVERSION="_1"` to `""`. Its header still reads
+"Linux/x86_64 6.18.32 Kernel Configuration".
 
 ## Why these values
 
-The kernel README states a profile ([pinned][readme-config]); each item
-is a claim of the README, not something this document re-measured:
+The kernel README states the intent ([pinned][readme-config]). Against
+the file and the `olddefconfig` result above:
 
-- **Low latency:** full preemption selectable at runtime
-  (`PREEMPT_DYNAMIC`) and `CONFIG_HZ=1000`.
+- **Low latency:** full preemption by default, `CONFIG_HZ=1000`. In the
+  7.3.0 tree `PREEMPT_VOLUNTARY` depends on `!ARCH_HAS_PREEMPT_LAZY`,
+  and `arch/x86/Kconfig` selects `ARCH_HAS_PREEMPT_LAZY`, so the file's
+  voluntary setting cannot survive `olddefconfig`; the choice resolves
+  to `CONFIG_PREEMPT=y`. With `PREEMPT_DYNAMIC`, `preempt_dynamic_init()`
+  in `kernel/sched/core.c` then starts in full mode ("Dynamic Preempt:
+  full"), and `preempt=` accepts only `full` and `lazy`
+  (`sched_dynamic_mode()`).
 - **Modular storage:** disk controllers and filesystems are modules, so
   an initramfs is mandatory. Sunlight's base reaches dracut through
   `linux-base`.
@@ -57,54 +68,71 @@ is a claim of the README, not something this document re-measured:
   support).
 - **`CONFIG_LOCALVERSION=""`:** the release suffix comes from the
   tracked `localversion` file, so `uname -r` equals the tag. Void's
-  dotconfig has `CONFIG_LOCALVERSION="_1"` (checked below); leaving it
-  would produce `7.3.0_1-lowlatency-sunlight-n1`, and the template's
-  `_kernver` would stop matching the installed modules directory.
+  `"_1"` would produce `7.3.0_1-lowlatency-sunlight-n1`, and the
+  template's `_kernver` would stop matching the installed modules
+  directory. This is the file's only change from Void's.
 
 The patches the Sunlight kernel carries, and why, are in
 [PATCHES.md][patches]. None of them is a configuration change. Two of
 them change a *default* that a sysctl or a per-service setting can
 override (socket buffers, timer slack); PATCHES.md says which.
 
-### One claim that does not match its stated origin
+### Correction (2026-11-28): the preemption question
 
-The README says the profile is `CONFIG_PREEMPT=y` with
-`PREEMPT_DYNAMIC`. The config it says it started from says otherwise:
+The first version of this document (sldocs `e87265b`) recorded the
+README's `CONFIG_PREEMPT=y` as not matching its stated origin, because
+Void's file sets `CONFIG_PREEMPT_VOLUNTARY=y`, and offered two
+explanations: the linux-next file was edited to set `PREEMPT`, or the
+README overstated. Neither was right. The linux-next file was not
+edited (it differs from Void's only in `CONFIG_LOCALVERSION`), and the
+README was right about the kernel: `olddefconfig` turns the file's
+voluntary setting into `CONFIG_PREEMPT=y` on this tree.
 
-```
-git -C pkgs show 6dcf0aa:srcpkgs/linux6.18/files/x86_64-dotconfig \
-  | grep -E '^(# )?CONFIG_(PREEMPT|HZ)(_VOLUNTARY|_DYNAMIC)?[= ]'
-```
+That version also said a voluntary-preemption dynamic kernel "boots
+voluntary and can be switched to full with `preempt=full`". That is not
+true of these kernels: on x86 in the 7.3.0 tree voluntary is not a
+selectable model at all, and `preempt=` takes only `full` or `lazy`.
 
-gives `CONFIG_PREEMPT_VOLUNTARY=y`, `# CONFIG_PREEMPT is not set`,
-`CONFIG_PREEMPT_DYNAMIC=y` and `CONFIG_HZ=1000` (`6dcf0aa` is the tip of
-slpkgs' `mainline-check` on GitHub at the time of writing;
-[the file at that commit](https://github.com/sunlightlinux/slpkgs/blob/6dcf0aa0ff33fc01cda56d3520b68561876d75e9/srcpkgs/linux6.18/files/x86_64-dotconfig)).
-A voluntary-preemption
-dynamic kernel boots voluntary and can be switched to full with
-`preempt=full`; it is not `CONFIG_PREEMPT=y`. So either the linux-next
-dotconfig was edited to set `PREEMPT`, in which case the README is right
-and the delta from Void's config is undocumented, or the README
-overstates. A running linux-next kernel answers it: `zcat
-/proc/config.gz | grep -E 'CONFIG_PREEMPT[=_]'`, or the `PREEMPT` /
-`PREEMPT_DYNAMIC` words in `uname -v`. That was not done for this
-document. **Not verified.**
+Consequence for anyone editing the file: setting or clearing
+`CONFIG_PREEMPT_VOLUNTARY` there changes nothing on these kernels.
+Check a symbol in the `olddefconfig` result, not in the file.
 
 ## What was tried and rejected
 
 Nothing about the kernel configuration is recorded in the repositories.
 The README ends with "A dedicated Sunlight config, in place of the
 adapted Void one, is still to come", which makes the present
-configuration a stopgap by the project's own account.
+configuration a stopgap by the project's own account; that it is
+Void's 6.18.32 file with one line changed (above) agrees.
 
 ## How it was verified
 
-The repositories record no boot test of a built linux-next or
-linux-next-full kernel, no `make olddefconfig` diff, and no recorded
-`/proc/config.gz`. The README's instruction is to boot every new kernel
-in QEMU with OVMF before publishing; whether that was done for each tag
-is **not verified** by anything in git. Any statement that a given tag
-"boots" must be sourced to a run someone can repeat, not to this file.
+- **Source and identity:** `git show 21a8fc3:srcpkgs/linux-next/files/x86_64-dotconfig`,
+  `diff` against the `linux-next-full` copy (empty), and `grep` for the
+  symbols in the table. `21a8fc3` is the tip of slpkgs' `next` on
+  GitHub (`git ls-remote`).
+- **Origin:** for every commit touching Void's
+  `srcpkgs/linux6.18/files/x86_64-dotconfig` whose header names 6.18.31
+  to 6.18.33, `diff` against the linux-next file; at `c1c64954f37` the
+  only difference is the `CONFIG_LOCALVERSION` line.
+- **After `olddefconfig`:** `git archive` of tags
+  `7.3.0-lowlatency-sunlight-n2` and `-nf5` from the kernel repository,
+  the file copied to `.config`, `make ARCH=x86_64 olddefconfig` (exit
+  0, as the template runs it), then the same `grep`. Both tags gave the
+  values in the table; `n1` and `nf1` .. `nf4` were not run. The host compiler (GCC 16.2) is not the build
+  chroot's; no symbol in the table depends on the compiler.
+- **The Kconfig reasons:** `kernel/Kconfig.preempt`, `arch/x86/Kconfig`
+  and `kernel/sched/core.c` read at both tags.
+
+Not done: no built linux-next or linux-next-full kernel was booted, and
+no `/proc/config.gz` was read, for this document. On a running kernel,
+`zcat /proc/config.gz | grep -E 'CONFIG_PREEMPT[=_ ]'` and the
+`Dynamic Preempt:` line in `dmesg` confirm the result. The README's
+instruction is to boot every new kernel in QEMU with OVMF before
+publishing; whether that was done for each tag is **not verified** by
+anything in git. Any statement that a given tag "boots" must be sourced
+to a run someone can repeat, not to this file.
 
 [readme-config]: https://github.com/sunlightlinux/slkernel/blob/199ffbb2262230be3186607e14f647cd2af80b06/README.md#configuration
 [patches]: https://github.com/sunlightlinux/slkernel/blob/199ffbb2262230be3186607e14f647cd2af80b06/PATCHES.md
+[dotconfig]: https://github.com/sunlightlinux/slpkgs/blob/21a8fc38ba87061cb9328e69643749ba6e5f66a6/srcpkgs/linux-next/files/x86_64-dotconfig

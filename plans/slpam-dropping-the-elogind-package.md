@@ -30,18 +30,24 @@ It adds no new commitment.
    `pam_elogind.so`, with the services that use it
    ([MIGRATING.md](https://github.com/sunlightlinux/slpam/blob/v1.11.0/docs/MIGRATING.md)).
    State:
-   - `pam-base` `system-login`: done in Sunlight's package delta (slpam
-     README, Status). That delta is not on a pushed slpkgs branch yet;
-     the pushed `mainline-check` still carries Void's stack with
-     `pam_elogind.so`
-     ([`pam-base/files/system-login`](https://github.com/sunlightlinux/slpkgs/blob/6dcf0aa0ff33fc01cda56d3520b68561876d75e9/srcpkgs/pam-base/files/system-login)).
+   - `pam-base` `system-login`: done. Until 2026-11-28 this was only
+     in Sunlight's unpublished package delta; it is now on slpkgs'
+     `next` branch: `pam-base` 0.4_5 names `pam_slinit.so` and drops
+     both `pam_elogind.so` and the `pam_dumb_runtime_dir.so` line that
      slpam's
      [TODO.md, section 5](https://github.com/sunlightlinux/slpam/blob/v1.11.0/TODO.md)
-     records a second pam-base item: a `pam_dumb_runtime_dir.so` line
-     after the module, which undoes an area's runtime directory where
-     that module is installed.
-   - `sddm-greeter`: changed in a local, unpushed sddm package revision.
-     slpam's TODO still lists it as open on the demo machine.
+     records as undoing an area's runtime directory
+     ([`pam-base/files/system-login`](https://github.com/sunlightlinux/slpkgs/blob/21a8fc38ba87061cb9328e69643749ba6e5f66a6/srcpkgs/pam-base/files/system-login)).
+     `mainline-check` still carries Void's stack with `pam_elogind.so`
+     ([at `6dcf0aa`](https://github.com/sunlightlinux/slpkgs/blob/6dcf0aa0ff33fc01cda56d3520b68561876d75e9/srcpkgs/pam-base/files/system-login)).
+   - `sddm-greeter`: done on slpkgs' `next` (sddm 0.21.0_3). The
+     template rewrites the generated `session optional pam_elogind.so`
+     line to `-session optional pam_slinit.so`
+     ([`sddm/template`](https://github.com/sunlightlinux/slpkgs/blob/21a8fc38ba87061cb9328e69643749ba6e5f66a6/srcpkgs/sddm/template), `post_install`). The
+     pattern was checked to match the line sddm v0.21.0's
+     `services/sddm-greeter.pam.in` produces with `USE_ELOGIND`; it was
+     not checked in a built package or on a machine. slpam's TODO at
+     v1.11.0 still lists it as open on the demo machine.
    - gdm: not done. The template rewrites its stacks to
      `pam_elogind.so`
      ([`gdm/template`](https://github.com/sunlightlinux/slpkgs/blob/6dcf0aa0ff33fc01cda56d3520b68561876d75e9/srcpkgs/gdm/template)).
@@ -52,8 +58,9 @@ It adds no new commitment.
      `srcpkgs/lightdm/patches/pam-modules.patch`). Whether Sunlight ships them at all has not
      been checked.
 
-   Pushing the slpkgs delta comes first within this step. Until it is
-   pushed, none of this step is reviewable.
+   Publishing the slpkgs delta came first within this step; it was
+   pushed as slpkgs' `next` branch on 2026-11-28, so the done items
+   above can now be reviewed there.
 
 2. **Replace what else the `elogind` package provides that a Sunlight
    system uses.** The package is everything elogind builds except what
@@ -116,9 +123,12 @@ It adds no new commitment.
   Sunlight's changes to `pam-base` and `sddm` are a delta on top of
   Void's templates. A Void change to the line that the delta rewrites
   could quietly undo the migration. `slpam-audit` on a freshly built
-  image is the check that would catch it. Whether the sddm template's
-  `vsed` fails the build when its pattern no longer matches has not
-  been checked.
+  image is the check that would catch it. The sddm template's `vsed`
+  does **not** fail the build when its pattern no longer matches:
+  xbps-src's `vsed` (`common/environment/setup/vsed.sh`) only warns
+  that the file did not change, unless `XBPS_STRICT` is set. So a Void
+  change to that line would ship a greeter back on `pam_elogind.so`
+  with only a build warning.
 - **Half-migrated systems.** While elogind is installed, its daemon can
   own `org.freedesktop.login1` if slinit-logind does not. The module
   now behaves correctly against elogind

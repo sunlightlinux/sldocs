@@ -75,8 +75,18 @@ not apply and the suffix comes from the file alone.
   a new tag has a new `localversion`, or that the packaging revision
   follows `<N>` as the README says. The slpkgs templates are not in any
   pushed slpkgs branch, so the second part is **not verified**.
+  *Update 2026-11-28:* the templates are now on slpkgs' `next` branch
+  ([`linux-next`][tpl-next], [`linux-next-full`][tpl-next-full]). At
+  `21a8fc3`, `linux-next` has `revision=2`, distfile `...-n2.tar.gz` and
+  `_kernver="7.3.0-lowlatency-sunlight-n2"`; `linux-next-full` has
+  `revision=5`, `...-nf5.tar.gz` and `_kernver` equal to the `nf5` tag.
+  So the current revisions follow `<N>`. Whether earlier revisions did
+  cannot be checked: both templates arrived in slpkgs as one commit,
+  with no history of `n1` or `nf1` .. `nf4`. Nothing enforces the match.
 - Responsibility, not implementation: who decides when `7.3.0` becomes
   the next Linux version, and whether old tags are kept installable.
 
 [readme]: https://github.com/sunlightlinux/slkernel/blob/199ffbb2262230be3186607e14f647cd2af80b06/README.md
 [patches]: https://github.com/sunlightlinux/slkernel/blob/199ffbb2262230be3186607e14f647cd2af80b06/PATCHES.md
+[tpl-next]: https://github.com/sunlightlinux/slpkgs/blob/21a8fc38ba87061cb9328e69643749ba6e5f66a6/srcpkgs/linux-next/template
+[tpl-next-full]: https://github.com/sunlightlinux/slpkgs/blob/21a8fc38ba87061cb9328e69643749ba6e5f66a6/srcpkgs/linux-next-full/template

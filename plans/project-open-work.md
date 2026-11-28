@@ -23,7 +23,7 @@ and an init whose known gaps are written down.
 | # | Item | Status |
 |---|------|--------|
 | 2 | [slinstaller on the ISO as a package](#2-slinstaller-on-the-iso-as-a-package) | open |
-| 4 | [Drop the elogind package](#4-drop-the-elogind-package) | blocked |
+| 4 | [Drop the elogind package](#4-drop-the-elogind-package) | open |
 | 5 | [slpam on real logins](#5-slpam-on-real-logins) | open |
 | 6 | [slinit's own open items](#6-slinits-own-open-items) | open |
 
@@ -32,11 +32,15 @@ that a reference to "item 4" elsewhere stays correct.
 
 ### 2. slinstaller on the ISO as a package
 
-**Open; template not published.** The packaging guide still has the
-binary built by hand with `go build` and dropped into the ISO. No
-`srcpkgs/slinstaller` exists on either pushed slpkgs branch, `main`
-(`99cb146`) or `mainline-check` (`6dcf0aa`). The ISO script the guide
-names is not in a public repository.
+**Open; template published, ISO not switched.** The packaging guide
+still has the binary built by hand with `go build` and dropped into the
+ISO. Until 2026-11-28 no `srcpkgs/slinstaller` existed on a pushed
+slpkgs branch (`main` at `99cb146`, `mainline-check` at `6dcf0aa`);
+since then slpkgs' `next` branch has
+[`srcpkgs/slinstaller`](https://github.com/sunlightlinux/slpkgs/blob/21a8fc38ba87061cb9328e69643749ba6e5f66a6/srcpkgs/slinstaller/template) (2.3.1_1, `build_style=go`,
+`CGO_ENABLED=0`). What remains is the ISO build using that package. The
+ISO script the guide names is not in a public repository, so whether it
+does cannot be checked.
 
 Source:
 [doc/packaging.md @ v2.3.1](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/doc/packaging.md),
@@ -44,8 +48,9 @@ section 1.
 
 ### 4. Drop the elogind package
 
-**Blocked** on distro-side packaging work that no pushed slpkgs ref
-contains yet (slpkgs README: "early bootstrap"). How far the login path
+**Open.** Listed as blocked until 2026-11-28, because no pushed slpkgs
+ref carried the Sunlight packages; slpkgs' `next` branch now does, so
+the plan's steps have a tree to land in. How far the login path
 is off elogind today is in
 [the requirement](../requirements/slpam-login-without-elogind.md); the
 packages that still depend on elogind, and the order of work, are in
@@ -104,8 +109,9 @@ Source:
 Item 2 changes what is on the medium, so it wants a VM install of the
 resulting ISO to check it, as item 1's manual installs do today.
 
-4 depends on slpkgs carrying the Sunlight packages at all. Until then
-there is no tree in which to change the elogind dependency. Item 5 can
+4 depended on slpkgs carrying the Sunlight packages at all; since
+2026-11-28 its `next` branch does, and the elogind dependency changes
+there. Item 5 can
 run in parallel; it is about the module, not the package.
 
 ## What is deliberately not in scope

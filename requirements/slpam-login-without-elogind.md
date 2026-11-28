@@ -1,13 +1,16 @@
 # Logging in on Sunlight does not depend on elogind
 
-**Status:** partially met. According to the slpam README, Sunlight's
-`pam-base` 0.4 puts `pam_slinit.so` on the console and ssh login path,
-so those logins register with slinit-logind and no elogind code runs;
-that package change is not yet in a public slpkgs branch and was not
-re-checked on a running machine. No public package tree moves a
-display-manager greeter off `pam_elogind.so` yet. The elogind *package*
-is still installed and still required. As of slpam v1.11.0 and slinit
-v4.1.0 / v4.0.6 (2026-11-28).
+**Status:** partially met. Sunlight's `pam-base` 0.4_5 puts
+`pam_slinit.so` on the console and ssh login path
+([`system-login`](https://github.com/sunlightlinux/slpkgs/blob/21a8fc38ba87061cb9328e69643749ba6e5f66a6/srcpkgs/pam-base/files/system-login)), so those logins
+register with slinit-logind and no elogind code runs; sddm 0.21.0_3
+does the same for its greeter
+([`sddm/template`](https://github.com/sunlightlinux/slpkgs/blob/21a8fc38ba87061cb9328e69643749ba6e5f66a6/srcpkgs/sddm/template)). Both are on slpkgs' `next`
+branch since 2026-11-28 (until then this line said the change was on
+no public branch, which was true); neither was re-checked on a running
+machine. The gdm and lightdm greeters still use `pam_elogind.so`. The
+elogind *package* is still installed and still required. As of slpam
+v1.11.0 and slinit v4.1.0 / v4.0.6 (2026-11-28).
 
 ## What is required
 
@@ -71,13 +74,17 @@ The check is the one in
 Run `grep -rl pam_elogind /etc/pam.d` to find any stack still naming
 the old module.
 
-What is known about installed systems rests on one public statement:
-slpam's README
+What is known about installed systems rests on the packages, not on
+a running machine. slpam's README
 [Status](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#status)
-says that Sunlight's `pam-base` 0.4 names `pam_slinit.so` in
-`system-login`, so console and ssh logins go through it. That package
-change is not on a pushed slpkgs branch, and it was not re-checked on a
-running machine for this document. The per-stack state, greeters
+says that Sunlight's `pam-base` names `pam_slinit.so` in
+`system-login`, so console and ssh logins go through it. Since
+2026-11-28 the package change can be read: `pam-base` 0.4_5 on slpkgs'
+`next` has `-session optional pam_slinit.so` in
+[`system-login`](https://github.com/sunlightlinux/slpkgs/blob/21a8fc38ba87061cb9328e69643749ba6e5f66a6/srcpkgs/pam-base/files/system-login) and no
+`pam_elogind.so` or `pam_dumb_runtime_dir.so` line (`git show` of the
+file at `21a8fc3`). It was not re-checked on a running machine for
+this document. The per-stack state, greeters
 included, with sources, is in
 [the plan, step 1](../plans/slpam-dropping-the-elogind-package.md#order-of-work-and-why-that-order).
 
