@@ -1,0 +1,45 @@
+# Checks what can be checked in a repository with no build.
+#
+# Why this exists: nothing in sldocs fails loudly. A broken link, a
+# missing "why it was not caught earlier" section or a status line that
+# says nothing is invisible until somebody acts on the document. The
+# pull-request checklist asked authors to confirm these by hand; this
+# makes the mechanical half of that checklist a job.
+#
+# What is deliberately NOT here: whether a claim is true. The script
+# checks form, links and pinning; the evidence beside each claim is
+# still for the reviewer to read.
+#
+# The external job fetches every github.com/sunlightlinux link. It runs
+# on pull requests, so a new citation is proved to exist on GitHub, and
+# weekly, because a commit orphaned by a rebase is served until GitHub
+# garbage-collects it and then disappears from under the document.
+name: check docs
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: templates, links, pinning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: .github/scripts/check-docs.sh
+
+  external:
+    name: links exist on GitHub
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: .github/scripts/check-docs.sh --external

@@ -39,7 +39,9 @@ changelog entry.
 1. Fork the repository
 2. Create a branch (`git checkout -b docs/boot-requirements`)
 3. Write the document, following the directory's template
-4. Check your links resolve
+4. Run `.github/scripts/check-docs.sh` (add `--external` to fetch
+   every GitHub link); it checks the template sections, the status
+   line, links and pinning — not whether a claim is true
 5. Commit, push, open a Pull Request
 
 ## Updating an existing document

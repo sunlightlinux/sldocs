@@ -18,7 +18,8 @@ What this document says, or what changed in it.
 - [ ] Claims are checkable, or explicitly flagged as not
 - [ ] Measurements carry the command or method that produced them
 - [ ] Facts are linked rather than copied from another document
-- [ ] Links resolve
+- [ ] Links resolve, and `.github/scripts/check-docs.sh` passes (CI
+      runs it; it checks form and links, not whether a claim is true)
 
 ## If this corrects a recorded measurement
 
