@@ -1,6 +1,6 @@
 # slinit stays up as PID 1 when tasks run out
 
-**Status:** met as of v4.0.5 and v4.1.0, by the cases below -- but the
+**Status:** met as of v4.0.5 and v4.1.0, by the cases below — but the
 cases that caught the one shipped regression are **not run by CI**, so
 a regression of the same kind can again ship unnoticed. v4.0.4 did not
 meet it.
@@ -9,7 +9,7 @@ meet it.
 
 Running as PID 1 of a machine or a container, or as a user instance,
 slinit does not exit when the task limit that applies to it is reached
--- a cgroup `pids.max` (including Docker's `--pids-limit`), an
+— a cgroup `pids.max` (including Docker's `--pids-limit`), an
 `RLIMIT_NPROC`, or a fork bomb in one of its services. It keeps
 supervising what it can, and it still shuts down cleanly when asked.
 
@@ -29,7 +29,7 @@ lazily, and a thread it cannot create aborts the process.
 
 It conflicts with start-up cost: the mitigation (a reserve of idle
 threads made at start) costs threads, and sized wrongly it is itself
-the failure -- see the finding below.
+the failure — see the finding below.
 
 ## How it is verified
 
@@ -60,9 +60,9 @@ account.
 ## Related
 
 - [Finding: v4.0.4 died at start as container PID 1](../findings/slinit-thread-reserve-killed-container-pid1.md)
-  -- the one release that did not meet this.
+  — the one release that did not meet this.
 - [Finding: concurrent setenv killed PID 1](../findings/slinit-setenv-map-race-killed-pid1.md)
   and [signals claimed late](../findings/slinit-pid1-signals-claimed-late.md)
-  -- other ways PID 1 exited.
+  — other ways PID 1 exited.
 - [slinit(8)](https://github.com/sunlightlinux/slinit/blob/v4.1.0/doc/man/slinit.8.md)
   documents the task-limit behaviour.

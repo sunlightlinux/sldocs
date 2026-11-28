@@ -148,7 +148,9 @@ which was cut earlier the same day. On slinit main it is commit
 `git show v4.1.0:cmd/slinit-logind/scopereaper.go` (absent). Before
 the fix, every logout through either PAM module leaked one empty
 cgroup. The slinit documentation records the defect itself
-([v4.0.6 CHANGELOG](https://github.com/sunlightlinux/slinit/blob/v4.0.6/CHANGELOG.md)).
+([v4.0.6 CHANGELOG](https://github.com/sunlightlinux/slinit/blob/v4.0.6/CHANGELOG.md)),
+and [the finding](../findings/slinit-logind-session-scope-leak.md)
+records why it was not caught earlier.
 
 ### Resource limits
 

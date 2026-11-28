@@ -76,7 +76,7 @@ gives the full rule; a limit set above the container's cgroup namespace
 ## Wrong hypotheses along the way
 
 None recorded for the regression itself: case 18's error message named
-the cause directly. The wrong assumption was upstream of it -- that a
+the cause directly. The wrong assumption was upstream of it — that a
 change making PID 1 *more* robust under task limits could not make it
 *less* robust under one.
 

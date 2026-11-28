@@ -78,6 +78,6 @@ in the code once looked for.
   empties before the watch is armed, the start-up sweep, and the path
   check. The commit reports the change verified in a privileged
   container on a real cgroupfs (three `ReleaseSession` logouts leave no
-  scope; three before) -- not re-run for this document.
+  scope; three before) — not re-run for this document.
 - A habit: a comment that names a mechanism ("the reaper", "the
   watcher") is a claim worth one grep.

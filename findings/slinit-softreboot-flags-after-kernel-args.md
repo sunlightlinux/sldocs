@@ -70,7 +70,7 @@ word not starting with `-` may be the value of the preceding flag
 Recorded in the investigation notes; none of them survived a
 measurement:
 
-1. The shutdown hook was at fault -- it was not involved.
+1. The shutdown hook was at fault — it was not involved.
 2. A missing `mountpoint` binary broke the `/run` handling.
 3. slinit was mounting `/run` itself in the wrong place.
 4. The new tmpfs was shadowing a correctly written snapshot. Half

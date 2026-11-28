@@ -20,9 +20,9 @@ was missing at once, and the service had started.
 
 ## Cause
 
-`cmd/slinit-runner` -- the exec wrapper that applies a service's
+`cmd/slinit-runner` — the exec wrapper that applies a service's
 seccomp filter, no-new-privs, capability bounding set, ambient caps,
-securebits, personality and `setgroups` before `exec` -- never called
+securebits, personality and `setgroups` before `exec` — never called
 `runtime.LockOSThread`. All of those are **per-thread** kernel state
 (the seccomp filter is installed without TSYNC; `unix.Setgroups` is a
 raw syscall, unlike `x/sys`'s `Setresuid`, which goes through the
@@ -43,7 +43,7 @@ no hardening.
 
 - **Every error path was correct.** Each seccomp install path returns an
   error that stops the service, and a missing runner fails closed. The
-  code looked fail-closed because it was -- for every failure it could
+  code looked fail-closed because it was — for every failure it could
   see. The thread migration produced no failure to see.
 - **The rate was about 1 in 600 under stress, lower without.** That is a
   flake, and the first occurrence was on a commit with no Go changes, so
@@ -53,7 +53,7 @@ no hardening.
   took an empty stderr from `hostname` as proof the filter worked
   ([`d3bf154`](https://github.com/sunlightlinux/slinit/commit/d3bf1547ea3a08ed56affcf8fbf150ec77b34ec5)).
   The deny action is SIGSYS, so a blocked `hostname` is killed and
-  prints nothing -- indistinguishable from success by stderr.
+  prints nothing — indistinguishable from success by stderr.
 - **The instrumentation was in the wrong case.** After the first
   occurrence, `81-hardening` learned to record its own `Seccomp:` and
   `NoNewPrivs:` from inside the service
@@ -64,15 +64,15 @@ no hardening.
 
 Ruled out, per the commits and the investigation notes:
 
-1. A regression from the adjacent ad-hoc exec change -- CI passed on
+1. A regression from the adjacent ad-hoc exec change — CI passed on
    that exact commit.
 2. Hardening fail-open (the runner not being used for these
-   directives) -- `protect-clock` and `protect-hostname` were already
+   directives) — `protect-clock` and `protect-hostname` were already
    in the set that forces the runner, and the runner exits on any
    hardening error.
-3. A stale VM image -- the harness rebuilds when anything under `cmd/`,
+3. A stale VM image — the harness rebuilds when anything under `cmd/`,
    `pkg/` or `lib/` is newer.
-4. "`protect-control-groups` was never tested" -- from a grep for
+4. "`protect-control-groups` was never tested" — from a grep for
    `cgroup|cgroup2|tmpfs` in mountinfo; the real entry is
    `sysfs ro,relatime`. Caught before it was reported.
 

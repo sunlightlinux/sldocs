@@ -14,7 +14,7 @@ diagnosis:
 
 - `220-nosystemd-dep-failure`: a `type = scripted` service running
   `/bin/false` was sometimes reported **STARTED**. Its dependents then
-  started and `slinitctl start` on them exited 0 -- a failing
+  started and `slinitctl start` on them exited 0 — a failing
   dependency stopped blocking anything. The case's diagnostic showed
   `State: STARTED, Target: start, Exit: -1` against a green baseline of
   `STOPPED/stop`.
@@ -25,21 +25,21 @@ diagnosis:
 
 One cause. As PID 1 (or in container mode) slinit reaps orphans on
 SIGCHLD with `Wait4(-1, WNOHANG)` in a loop, which collects *any*
-zombie -- including a child some other goroutine is about to wait for.
+zombie — including a child some other goroutine is about to wait for.
 
 - For service processes, the pid was registered with the exit router
   just *after* `cmd.Start()` (there is no pid before the fork; the
   router's own doc claimed "registers its pid before fork", which was
   never possible). A child that exited at once could be reaped in that
   gap. `Route` found no entry and discarded the status; `cmd.Wait()`
-  returned ECHILD, which was flattened to a zero status -- "exited
+  returned ECHILD, which was flattened to a zero status — "exited
   cleanly". Fix: the router holds an unclaimed status for one second
   (with a hard cap), and a late `Register` collects it. An expired entry
   is never replayed: pids are reused and a stale exit is worse than a
   lost one.
-- Every other `exec.Command` in the daemon -- env-generator,
+- Every other `exec.Command` in the daemon — env-generator,
   ready-check, health-check, cron, hooks, exec-conditions, rc.local,
-  ifup and more, about 25 sites -- used plain `cmd.Run()` / `Output()` /
+  ifup and more, about 25 sites — used plain `cmd.Run()` / `Output()` /
   `Wait()` with no router at all. A stolen child gave ECHILD for a
   command that succeeded. The env-generator then discarded the stdout it
   already had, so the service came up without its variables. Fix: the

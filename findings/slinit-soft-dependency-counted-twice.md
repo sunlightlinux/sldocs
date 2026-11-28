@@ -22,7 +22,7 @@ orders them).
 1. boot's propagation requires gdm and polkitd. gdm starts and queues
    its own propagation.
 2. polkitd starts. Its `doStart` re-attaches soft dependents that are
-   still STARTING -- gdm -- and takes that hold: `requiredBy` = 2.
+   still STARTING — gdm — and takes that hold: `requiredBy` = 2.
 3. gdm's queued propagation then ran `Require()` on polkitd
    unconditionally: `requiredBy` = 3, for two dependents.
 
@@ -34,12 +34,12 @@ never right, whatever the order.
 **dinit has the same `do_start` / `do_propagation` logic and is not
 affected.** Its `prop_queue` and `stop_queue` are an `slist` whose
 `insert` puts an element at the front and whose processing takes
-`pop_front` -- last in, first out
+`pop_front` — last in, first out
 ([`dinit-ll.h`](https://github.com/davmac314/dinit/blob/26a689c6aeab39be18e75365f8588db9c351cc4b/src/includes/dinit-ll.h),
 [`service.h` `process_queues`](https://github.com/davmac314/dinit/blob/26a689c6aeab39be18e75365f8588db9c351cc4b/src/includes/service.h)).
 So in dinit gdm's require runs before polkitd starts and step 2 finds
 the hold already taken. slinit's `propQueue` and `stopQueue`
-(`pkg/service/set.go`) append and are drained from the front -- first
+(`pkg/service/set.go`) append and are drained from the front — first
 in, first out. A fresh build of upstream dinit stops the same graph
 cleanly (per the commit message).
 

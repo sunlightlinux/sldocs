@@ -8,9 +8,9 @@ ran.
 ## What is required
 
 From the first instruction of `main` onwards, every signal a local
-root or the keyboard can send to slinit as PID 1 -- in particular
+root or the keyboard can send to slinit as PID 1 — in particular
 SIGINT from Ctrl+Alt+Del, SIGTERM, SIGQUIT, SIGUSR1/2, SIGHUP, SIGPIPE
--- has a deliberate meaning (an orderly shutdown or reboot, a socket
+— has a deliberate meaning (an orderly shutdown or reboot, a socket
 reopen, or nothing) and never makes PID 1 exit. This includes the
 windows in which the event loop is not running: early boot, and the
 load-failure and collapse recovery prompts, where Ctrl+Alt+Del
@@ -47,8 +47,8 @@ in CI on every push to `main`, `lts/**` and `release/**`.
 ## Related
 
 - [Finding: Ctrl+Alt+Del killed PID 1](../findings/slinit-pid1-signals-claimed-late.md)
-  -- how this was not met before v2.3.6.
+  — how this was not met before v2.3.6.
 - [Requirement: survives task limits](slinit-pid1-survives-task-limits.md)
-  -- the other way a Go PID 1 exits.
+  — the other way a Go PID 1 exits.
 - [slinit(8)](https://github.com/sunlightlinux/slinit/blob/v4.1.0/doc/man/slinit.8.md)
   documents what each signal does.

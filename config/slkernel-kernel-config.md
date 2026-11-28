@@ -1,7 +1,7 @@
-# slkernel (linux-next, linux-next-full) -- kernel configuration
+# slkernel (linux-next, linux-next-full) — kernel configuration
 
 **Applies to:** `7.3.0-lowlatency-sunlight-n1` .. `n2` (linux-next) and
-`nf1` .. `nf5` (linux-next-full) · **Verified on:** not verified -- see
+`nf1` .. `nf5` (linux-next-full) · **Verified on:** not verified — see
 "How it was verified"
 
 **Status: this document cannot give you the configuration.** The kernel

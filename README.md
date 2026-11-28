@@ -69,10 +69,40 @@ so rather than guessing.
 
 | | requirements | specs | plans | config | findings |
 |---|---|---|---|---|---|
-| **slinit** | [task limits](requirements/slinit-pid1-survives-task-limits.md), [signals](requirements/slinit-pid1-survives-signals.md), [LTS fixes only](requirements/slinit-lts-fixes-only.md) | [service manager](specs/slinit-service-manager.md) | [4.0 LTS and 4.1](plans/release-slinit-4x-lts.md) | | 9: `findings/slinit-*` |
-| **slpam** | [login without elogind](requirements/slpam-login-without-elogind.md) | [login sessions over login1](specs/slpam-login-session-architecture.md) | [dropping elogind](plans/slpam-dropping-the-elogind-package.md) | | 3: `findings/slpam-*` |
-| **slinstaller** | [boots slinit](requirements/slinstaller-installed-system-boots-slinit.md), [Sunlight mirror](requirements/slinstaller-target-updates-from-sunlight-mirror.md) | [install pipeline](specs/slinstaller-install-pipeline.md) | | | 4: `findings/slinstaller-*` |
+| **slinit** | [task limits](requirements/slinit-pid1-survives-task-limits.md), [signals](requirements/slinit-pid1-survives-signals.md), [LTS fixes only](requirements/slinit-lts-fixes-only.md) | [service manager](specs/slinit-service-manager.md) | [4.0 LTS and 4.1](plans/release-slinit-4x-lts.md) | | [9 findings](#findings) |
+| **slpam** | [login without elogind](requirements/slpam-login-without-elogind.md) | [login sessions over login1](specs/slpam-login-session-architecture.md) | [dropping elogind](plans/slpam-dropping-the-elogind-package.md) | | [3 findings](#findings) |
+| **slinstaller** | [boots slinit](requirements/slinstaller-installed-system-boots-slinit.md), [Sunlight mirror](requirements/slinstaller-target-updates-from-sunlight-mirror.md) | [install pipeline](specs/slinstaller-install-pipeline.md) | | | [4 findings](#findings) |
 | **slkernel** | | [release tags](specs/slkernel-release-tags.md) | | [kernel config](config/slkernel-kernel-config.md) | |
+
+### Findings
+
+Each finding records why the defect was not caught earlier; the
+fix is in a released tag, named in its header.
+
+**slinit**
+
+- [slinit-logind leaked one session cgroup per logout: the rmdir ran from inside the session](findings/slinit-logind-session-scope-leak.md)
+- [Ctrl+Alt+Del killed PID 1: the shutdown signals were claimed 1600 lines into main](findings/slinit-pid1-signals-claimed-late.md)
+- [protect-proc changed the host's /proc: procfs options belong to the superblock](findings/slinit-protect-proc-remounted-host-proc.md)
+- [PID 1's reaper took children before their waiters did: lost exit codes and a failing service reported STARTED](findings/slinit-reaper-stole-exit-statuses.md)
+- [Hardening silently missing: slinit-runner set per-thread state and exec'd from another thread](findings/slinit-runner-exec-thread-not-locked.md)
+- [Concurrent setenv killed PID 1, and the suite that would have run it stopped halfway, silently](findings/slinit-setenv-map-race-killed-pid1.md)
+- [90-second shutdown: a soft dependency counted twice, because slinit's queue is FIFO and dinit's is LIFO](findings/slinit-soft-dependency-counted-twice.md)
+- [Soft reboot lost all operator state: its flags landed after the kernel's words](findings/slinit-softreboot-flags-after-kernel-args.md)
+- [v4.0.4 died at start as container PID 1: a thread reserve sized by CPUs alone](findings/slinit-thread-reserve-killed-container-pid1.md)
+
+**slpam**
+
+- [pam_slinit.so closed the session FIFO, so elogind ended every session at once](findings/slpam-closed-fifo-ended-elogind-sessions.md)
+- [pam_slinit.so trusted strings and a bus address it should not have](findings/slpam-untrusted-strings-and-bus-address.md)
+- [A dbus-daemon that stopped answering hung every login, root's included](findings/slpam-wedged-dbus-hung-every-login.md)
+
+**slinstaller**
+
+- [slinstaller 2.3.0 was built and tested with the Go its go.mod named, 1.25.0](findings/slinstaller-built-with-vulnerable-go.md)
+- [The Sunlight mirror could vanish from an install without a word](findings/slinstaller-mirror-silently-dropped.md)
+- [skipValidationAll switched off the checks that bound what gets destroyed](findings/slinstaller-skipvalidationall-widened-destruction.md)
+- [A terminal query before main stalled the installer for five seconds](findings/slinstaller-terminal-query-stall.md)
 
 Across projects: [open work](plans/project-open-work.md);
 [how agents work here](ai/agents-practice.md) and

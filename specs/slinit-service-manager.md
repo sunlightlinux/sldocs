@@ -1,6 +1,6 @@
 # slinit: a dinit-compatible service manager and init
 
-**Status:** implemented -- current releases v4.1.0 (feature line) and
+**Status:** implemented — current releases v4.1.0 (feature line) and
 v4.0.6 (long-term-support line), both tagged 2026-11-28. This document
 is an overview: it says what slinit inherits, from where, and where it
 deliberately differs. The reference for every directive, option and
@@ -14,19 +14,19 @@ and `slinitctl`, in terms of what is compatible with what.
 
 Does **not** cover:
 
-- the directive, option and command lists -- see
+- the directive, option and command lists — see
   [slinit-service(5)](https://github.com/sunlightlinux/slinit/blob/v4.1.0/doc/man/slinit-service.5.md),
   [slinit(8)](https://github.com/sunlightlinux/slinit/blob/v4.1.0/doc/man/slinit.8.md),
   [slinitctl(8)](https://github.com/sunlightlinux/slinit/blob/v4.1.0/doc/man/slinitctl.8.md)
   and the generated
   [doc/features.md](https://github.com/sunlightlinux/slinit/blob/v4.1.0/doc/features.md);
-- the compatibility promises between slinit versions -- see
+- the compatibility promises between slinit versions — see
   [STABILITY.md](https://github.com/sunlightlinux/slinit/blob/v4.1.0/STABILITY.md)
   and the requirement
   [slinit-lts-fixes-only](../requirements/slinit-lts-fixes-only.md);
 - the companion daemons (slinit-logind, slinit-journald, the
   `timedate1` / `hostname1` / `locale1` daemons) and the converters,
-  beyond naming them -- see
+  beyond naming them — see
   [doc/tools.md](https://github.com/sunlightlinux/slinit/blob/v4.1.0/doc/tools.md);
 - how Sunlight's own service tree is configured (that belongs in
   `config/`).
@@ -82,7 +82,7 @@ of dinit's master branch (2026-11-24).
   active"; one started because a dependent needs it stops when no
   longer needed. `slinitctl enable` adds a `waits-for` edge **and
   starts** the dependency, and `reload` re-reads a service description
-  -- both as in
+  — both as in
   [dinitctl(8)](https://github.com/davmac314/dinit/blob/26a689c6aeab39be18e75365f8588db9c351cc4b/doc/manpages/dinitctl.8.m4).
 - **Control-protocol numbering.** Commands 0-28 and replies 50-79 keep
   the numbers of dinit's `cp_cmd` / `cp_rply` enums
@@ -138,7 +138,7 @@ reasons recorded there or in the README:
 - **`reload` and `enable` mean what they mean in dinit**, not systemd:
   `reload` re-reads the description (`reload-signal` signals the
   daemon), and `enable` also starts. Inherited, see above.
-- **No separate `.socket` / `.timer` / `.path` objects** -- these are
+- **No separate `.socket` / `.timer` / `.path` objects** — these are
   directives on the service. "One file per service, always."
 - **Runlevels, where present, are aliases over the dependency graph.**
   slinit "does not carry a second state machine or config format to
@@ -161,7 +161,7 @@ and are not listed above.
 - **Should the FIFO/LIFO queue difference be documented in the manual
   and audited?** It hid one real bug; whether other order-dependent
   bookkeeping hides more is not recorded as checked. This is a
-  responsibility question -- who owns dinit-parity audits now that
+  responsibility question — who owns dinit-parity audits now that
   upstream syncs are periodic rather than continuous.
 - **The framing divergence has no recorded reason.** If the reason is
   lost, a future "make it wire-compatible" change cannot be judged.

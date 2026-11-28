@@ -50,7 +50,7 @@ its own channel for the two windows where the loop is not running; and
 an empty service set in rescue mode is no longer a collapse. SIGCHLD is
 deliberately not claimed early: with no reader before `Run`, orphan
 reaping would fill os/signal's buffer during boot, and a full buffer
-drops sends -- including the Ctrl+Alt+Del this exists to catch.
+drops sends — including the Ctrl+Alt+Del this exists to catch.
 
 ## Why it was not caught earlier
 
@@ -70,17 +70,17 @@ drops sends -- including the Ctrl+Alt+Del this exists to catch.
 From the investigation notes, each disproved by a fuller look at
 evidence already in hand:
 
-1. "PID 1 installs no signal handlers" -- from a grep piped through
+1. "PID 1 installs no signal handlers" — from a grep piped through
    `head`, where `cmd/` sorted before `pkg/` and
    `pkg/eventloop/signals.go` was the line cut off.
-2. "There is no bug" -- built on that truncated grep.
+2. "There is no bug" — built on that truncated grep.
 3. The correct boot-failure explanation was dropped because it should
    have printed something and the reporter had said nothing appeared.
    The text was there; it had not yet been scrolled to.
 4. A pasted recovery menu was read as rescue mode, although its own
-   option ("[c] continue -- retry loading boot") identified the
+   option ("[c] continue — retry loading boot") identified the
    load-failure path.
-5. "One press stalls, a second escalates" -- a single press had not
+5. "One press stalls, a second escalates" — a single press had not
    yet been tried. It reboots in about two seconds.
 
 The pattern in all five is a partial observation treated as complete.

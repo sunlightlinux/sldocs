@@ -8,8 +8,8 @@ released in v2.4.3 (2026-09-25)
 
 ## Symptom
 
-Performance case `470-concurrent-setenv-8` killed PID 1 -- a kernel
-panic -- the first time it ever ran. It had been in the suite before
+Performance case `470-concurrent-setenv-8` killed PID 1 — a kernel
+panic — the first time it ever ran. It had been in the suite before
 that; it had simply never executed.
 
 ## Cause
@@ -55,7 +55,7 @@ Two further reasons:
 ## Wrong hypotheses along the way
 
 None recorded: the panic and the code path were unambiguous once the
-case ran. The wrong belief was about the suite -- that a run that ended
+case ran. The wrong belief was about the suite — that a run that ended
 without an error message had run everything.
 
 ## What would have found it faster

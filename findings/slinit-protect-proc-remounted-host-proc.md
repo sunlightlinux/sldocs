@@ -36,7 +36,7 @@ remount (EINVAL), so these settings did not work there at all.
   reads as "cannot affect the host"; that is true for the mount tree
   and false for anything stored on a shared superblock.
 - **The damage accumulated only on a long-lived target.** It showed on
-  a VM that had run the performance suite more than once -- one more
+  a VM that had run the performance suite more than once — one more
   procfs layer per run, gone only at reboot.
 
 ## Wrong hypotheses along the way
@@ -52,7 +52,7 @@ settled it: the old runner produced the same stacked
 `hidepid=invisible,subset=pid` mount on the host.
 
 A side observation that is **not** this bug: the VM had two procfs
-mounts on `/proc` (and two tmpfs on `/run`) at boot -- one from the
+mounts on `/proc` (and two tmpfs on `/run`) at boot — one from the
 initramfs, one from slinit. That is separate; slinit stopped stacking
 `/proc` and `/sys` at boot in
 [`6580a92`](https://github.com/sunlightlinux/slinit/commit/6580a929ef5825e3efbcbfa42ab3d24520034eb9)
