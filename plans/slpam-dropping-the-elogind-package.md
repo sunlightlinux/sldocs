@@ -1,8 +1,7 @@
 # Dropping the elogind package from Sunlight
 
-**Status:** active, not scheduled. No release or date is recorded for
-it in any repository. Step 1 is partly done. · **Horizon:** none
-recorded.
+**Status:** active; step 1 partly done · **Horizon:** none. No release
+or date is recorded for it in any repository.
 
 ## Goal
 
@@ -32,16 +31,25 @@ It adds no new commitment.
    ([MIGRATING.md](https://github.com/sunlightlinux/slpam/blob/v1.11.0/docs/MIGRATING.md)).
    State:
    - `pam-base` `system-login`: done in Sunlight's package delta (slpam
-     README, Status). That delta is not on a pushed slpkgs branch yet.
+     README, Status). That delta is not on a pushed slpkgs branch yet;
+     the pushed `mainline-check` still carries Void's stack with
+     `pam_elogind.so`
+     ([`pam-base/files/system-login`](https://github.com/sunlightlinux/slpkgs/blob/6dcf0aa0ff33fc01cda56d3520b68561876d75e9/srcpkgs/pam-base/files/system-login)).
+     slpam's
+     [TODO.md, section 5](https://github.com/sunlightlinux/slpam/blob/v1.11.0/TODO.md)
+     records a second pam-base item: a `pam_dumb_runtime_dir.so` line
+     after the module, which undoes an area's runtime directory where
+     that module is installed.
    - `sddm-greeter`: changed in a local, unpushed sddm package revision.
      slpam's TODO still lists it as open on the demo machine.
    - gdm: not done. The template rewrites its stacks to
      `pam_elogind.so`
      ([`gdm/template`](https://github.com/sunlightlinux/slpkgs/blob/6dcf0aa0ff33fc01cda56d3520b68561876d75e9/srcpkgs/gdm/template)).
-   - lightdm, xdm, slim, mate-screensaver: their stacks or templates on
-     the pushed tree name `pam_elogind.so`
+   - lightdm, xdm, slim, mate-screensaver: their stacks, patches or
+     templates on the pushed tree name `pam_elogind.so`
      (`git grep -l pam_elogind 6dcf0aa -- 'srcpkgs/*/files/*'
-     'srcpkgs/*/template'`). Whether Sunlight ships them at all has not
+     'srcpkgs/*/patches/*' 'srcpkgs/*/template'`; lightdm's comes from
+     `srcpkgs/lightdm/patches/pam-modules.patch`). Whether Sunlight ships them at all has not
      been checked.
 
    Pushing the slpkgs delta comes first within this step. Until it is
@@ -103,7 +111,8 @@ It adds no new commitment.
 - **The display-manager path is untested by anything automated.** A
   greeter that gets no session fails visibly, but only on a machine
   running that display manager.
-- **The package delta is reapplied on every void-packages import.**
+- **The package delta is reapplied each time Sunlight re-imports
+  Void's void-packages tree.**
   Sunlight's changes to `pam-base` and `sddm` are a delta on top of
   Void's templates. A Void change to the line that the delta rewrites
   could quietly undo the migration. `slpam-audit` on a freshly built

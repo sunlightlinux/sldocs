@@ -37,8 +37,8 @@ the reference for flags.
 ### One document, three producers, one consumer
 
 Every install is driven by one config (YAML, clr-installer's schema).
-Three front-ends produce it - a config file, the full-screen wizard,
-the plain prompt flow for serial consoles - and `controller.Install`
+Three front-ends produce it — a config file, the full-screen wizard,
+the plain prompt flow for serial consoles — and `controller.Install`
 consumes it. A front-end performs no install step. This boundary is
 stated in doc/architecture.md and is what makes the interactive and
 unattended paths the same path.
@@ -104,8 +104,8 @@ Control transitions:
   `resolv.conf` put back, mounts released), then the error names the
   stage.
 - **Stop** (`Options.Stop`, wired to Ctrl+C/SIGTERM in the text path):
-  the running stage finishes - a half-run `mkfs` or `xbps` leaves worse
-  than one allowed to finish - then cleanup, and the error says which
+  the running stage finishes — a half-run `mkfs` or `xbps` leaves worse
+  than one allowed to finish — then cleanup, and the error says which
   stage it can resume from. Since v2.3.0 a shrink's `resize2fs`,
   `ntfsresize`, btrfs resize and `sfdisk` run under `setsid -w`, so a
   terminal Ctrl+C does not kill them mid-move
@@ -126,8 +126,21 @@ Control transitions:
   that argument under `kernel-arguments: remove` or adds an `init=` of
   its own (the kernel takes the last `init=`).
 - **The Sunlight mirror** is layered ahead of Void for the install and
-  recorded in the target; see
-  [requirements/slinstaller-target-updates-from-sunlight-mirror.md](../requirements/slinstaller-target-updates-from-sunlight-mirror.md).
+  recorded in the target, for the reasons in
+  [the requirement](../requirements/slinstaller-target-updates-from-sunlight-mirror.md).
+  The code is `writeTargetRepos` in
+  [pkg/controller/controller.go](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/pkg/controller/controller.go)
+  and the reachability loop in
+  [cmd/slinstaller/main.go](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/cmd/slinstaller/main.go)
+  (search for "the Sunlight mirror is needed"). It arrived in steps:
+
+| Since | What | Commit |
+|-------|------|--------|
+| v2.1.0 | the mirror is layered over Void for the install (`--extra-repo`, on by default, its signing key built in and seeded into the target) | [764e78d](https://github.com/sunlightlinux/slinstaller/commit/764e78d44f8ba33f1cf5d9d36830a28d656b20a5) |
+| v2.1.0 | `/etc/xbps.d/10-sunlight.conf` is written into the target | [8b2a18f](https://github.com/sunlightlinux/slinstaller/commit/8b2a18fafdea448451cc9722976fb1bcd5986724) |
+| v2.2.0 | written **before** `system-upgrade` runs, not after | [619efb9](https://github.com/sunlightlinux/slinstaller/commit/619efb964a2c74a07f7bd7aaca4727cf9cba014e) |
+| v2.2.0 | the mirror is checked to be reachable before the wipe, and its default URL is https | [010f697](https://github.com/sunlightlinux/slinstaller/commit/010f69725132e622f037b417bc764bf30cc0f27c) |
+| v2.2.0 | offline and image installs record the mirror too | [43f1468](https://github.com/sunlightlinux/slinstaller/commit/43f14687003decfc1edb015ecbb556c6fbc62202) |
 
 ### How to test against this
 
@@ -163,8 +176,8 @@ doc/architecture.md); they mean the mechanisms and semantics, and say
 "reimplemented (not copied)". Its CLAUDE.md, however, tells
 contributors to check clr-installer "for both *behavior* and
 *structure*", which sits uneasily with the clean-room rule above; that
-inconsistency is reported to the slinstaller repository, not settled
-here.
+inconsistency has not yet been raised in the slinstaller repository,
+and is not settled here.
 
 Other divergences, each recorded in doc/port-status.md: `xbps` replaces
 `swupd`; telemetry, the GTK GUI and ISO generation are not ported;

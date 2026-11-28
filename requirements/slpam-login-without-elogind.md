@@ -1,10 +1,13 @@
 # Logging in on Sunlight does not depend on elogind
 
-**Status:** partially met. Console and ssh logins register their
-sessions through `pam_slinit.so` and slinit-logind, with no elogind code
-running. Display-manager greeter stacks are only partly migrated, and
-the elogind *package* is still installed and still required. As of slpam
-v1.11.0 and slinit v4.1.0 / v4.0.6 (2026-11-28).
+**Status:** partially met. According to the slpam README, Sunlight's
+`pam-base` 0.4 puts `pam_slinit.so` on the console and ssh login path,
+so those logins register with slinit-logind and no elogind code runs;
+that package change is not yet in a public slpkgs branch and was not
+re-checked on a running machine. No public package tree moves a
+display-manager greeter off `pam_elogind.so` yet. The elogind *package*
+is still installed and still required. As of slpam v1.11.0 and slinit
+v4.1.0 / v4.0.6 (2026-11-28).
 
 ## What is required
 
@@ -68,36 +71,22 @@ The check is the one in
 Run `grep -rl pam_elogind /etc/pam.d` to find any stack still naming
 the old module.
 
-What is known about the state of installed systems:
-
-- **Console and ssh.** slpam's README
-  [Status](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#status)
-  says that Sunlight's `pam-base` 0.4 names `pam_slinit.so` in
-  `system-login`, so console and ssh logins go through it. The Sunlight
-  package change that does this is not yet on a pushed branch of
-  [slpkgs](https://github.com/sunlightlinux/slpkgs), so it cannot be
-  linked. The pushed `mainline-check` branch still carries Void's stack
-  with `pam_elogind.so`
-  ([`pam-base/files/system-login`](https://github.com/sunlightlinux/slpkgs/blob/6dcf0aa0ff33fc01cda56d3520b68561876d75e9/srcpkgs/pam-base/files/system-login)).
-  This was not re-checked on a running machine for this document.
-- **Greeters.** Void's greeter stacks name `pam_elogind.so` directly
-  (MIGRATING.md lists `gdm-launch-environment`, `lightdm`,
-  `lightdm-greeter` and `sddm-greeter`). On the pushed tree, gdm's
-  template rewrites `pam_systemd.so` to `pam_elogind.so`
-  ([`gdm/template`](https://github.com/sunlightlinux/slpkgs/blob/6dcf0aa0ff33fc01cda56d3520b68561876d75e9/srcpkgs/gdm/template)).
-  slpam's README Status and TODO record `sddm-greeter` as still naming
-  `pam_elogind.so` on the demo machine. A local, unpushed Sunlight
-  change to the sddm package moves its greeter to `pam_slinit.so`. It
-  is not yet verifiable from a public source.
+What is known about installed systems rests on one public statement:
+slpam's README
+[Status](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#status)
+says that Sunlight's `pam-base` 0.4 names `pam_slinit.so` in
+`system-login`, so console and ssh logins go through it. That package
+change is not on a pushed slpkgs branch, and it was not re-checked on a
+running machine for this document. The per-stack state, greeters
+included, with sources, is in
+[the plan, step 1](../plans/slpam-dropping-the-elogind-package.md#order-of-work-and-why-that-order).
 
 ### Level 2
 
 Level 2 is not met, and no check exists beyond trying to remove the
-package. On the pushed slpkgs tree, `gnome-shell`, `xfce4` and
-`kde-plasma` list `elogind` in `depends`, so removing it takes the
-desktop with it. Verify with
-`grep -n elogind srcpkgs/{gnome-shell,xfce4,kde-plasma}/template` at
-[`6dcf0aa`](https://github.com/sunlightlinux/slpkgs/tree/6dcf0aa0ff33fc01cda56d3520b68561876d75e9/srcpkgs).
+package. The desktop packages whose `depends` block it, with the
+command that lists them, are in
+[the plan, step 3](../plans/slpam-dropping-the-elogind-package.md#order-of-work-and-why-that-order).
 
 ### A caveat on "works"
 

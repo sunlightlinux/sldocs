@@ -48,12 +48,13 @@ writes down.
 
 ## How it is verified
 
-The only honest test is an install in a VM under UEFI firmware (OVMF),
-then booting the installed disk. slinstaller's own
+slinstaller's own
 [CLAUDE.md](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/CLAUDE.md)
-and
+calls an install in a VM under UEFI firmware (OVMF) "the only honest
+test" for partitioning, `mkfs` and bootloader steps, and
 [tests/README.md](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/tests/README.md)
-say this, and
+agrees; for this requirement the test is that install followed by
+booting the installed disk.
 [demo/vm](https://github.com/sunlightlinux/slinstaller/tree/v2.3.1/demo/vm)
 is the harness (it boots a Void live ISO and hands in the binary over a
 9p share, so it exercises the installer, not the Sunlight ISO itself).
@@ -63,8 +64,8 @@ installed disk.
 What each release did verify, in its own words:
 
 - [2.1.1](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/CHANGELOG.md#211---2026-11-18):
-  "Everything past the mount - the bootloader, a first boot, ... - is
-  unit-tested only and still wants a VM."
+  "Everything past the mount — the bootloader, a first boot, `kexec`,
+  [...] — is unit-tested only and still wants a VM."
 - [2.2.0](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/CHANGELOG.md#220---2026-11-27):
   "No install in a VM was made for this release: the bootloader, a
   first boot, `kexec` and Secure Boot are unit- and namespace-tested
@@ -80,13 +81,10 @@ with real mounts and stand-in tools
 partition and mount stages on real loop devices. None of them runs
 GRUB, a real `xbps-install` or a first boot.
 
-The last end-to-end install from the Sunlight ISO that booted slinit
-as PID 1 is recorded only in the maintainer's working notes, not in
-the repository: 2026-10-31, with slinstaller at
-[2a911e1](https://github.com/sunlightlinux/slinstaller/commit/2a911e1a18ed700fcbe90a6e09c135d170102440).
-Treat it as **not verified** here. Whether the binary on the current
-ISO is 2.3.1 is also not verified: the ISO build is not in a public
-repository.
+No end-to-end install from the Sunlight ISO that then booted slinit as
+PID 1 is recorded in any public repository. Whether the binary on the
+current ISO is 2.3.1 is also not verified: the ISO build is not in a
+public repository.
 
 To close this requirement: an install of the current release from the
 current ISO in a VM under OVMF, the installed disk booted alone, and
@@ -94,7 +92,7 @@ the three checks above recorded with the release.
 
 ## Related
 
-- [specs/slinstaller-install-pipeline.md](../specs/slinstaller-install-pipeline.md)
-  : the stages, and where `init=/usr/bin/slinit` is decided.
-- [requirements/slinstaller-target-updates-from-sunlight-mirror.md](slinstaller-target-updates-from-sunlight-mirror.md)
-  : what the installed system updates from afterwards.
+- [The install pipeline](../specs/slinstaller-install-pipeline.md):
+  the stages, and where `init=/usr/bin/slinit` is decided.
+- [Updates from the Sunlight mirror](slinstaller-target-updates-from-sunlight-mirror.md):
+  what the installed system updates from afterwards.

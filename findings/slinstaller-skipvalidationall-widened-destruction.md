@@ -42,7 +42,7 @@ is refused by the moved checks.
 
 - **The fuzz target checked only for panics.** `FuzzLoadValidatePlan`
   ([f404cb4](https://github.com/sunlightlinux/slinstaller/commit/f404cb460c2010b76f8d06497911e0937ec18226),
-  the same morning) ran "8.4 million executions" and "found no panic".
+  earlier the same day) ran "8.4 million executions" and "found no panic".
   That was read as a clean result. A planned `mkfs` on the wrong disk
   is not a panic, so no number of executions could find it.
 - **The fuzz target ran with `Validate` in front.** Inputs that

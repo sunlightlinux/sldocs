@@ -1,7 +1,8 @@
 # A dbus-daemon that stopped answering hung every login, root's included
 
-**Found:** 2026-11-27/28, by running a login with the dbus-daemon
-stopped (SIGSTOP); what prompted the experiment is not recorded · **Fixed in:**
+**Found:** on or before 2026-11-28 (the fix's date), by running a
+login with the dbus-daemon stopped (SIGSTOP); what prompted the
+experiment is not recorded · **Fixed in:**
 [`5f3340f`](https://github.com/sunlightlinux/slpam/commit/5f3340f8d959252b2a1520014aaf3a536f275d28),
 released in slpam v1.11.0 (2026-11-28). Present in v1.10.0 through
 v1.10.3.
@@ -64,15 +65,15 @@ to the backtrace.
 ## What would have found it faster
 
 - **The SIGSTOP case itself.** `tests/e2e/run.py` now stops the suite's
-  dbus-daemon for one login. The login must fail in between nine and
+  dbus-daemon for one login. The login must fail between nine and
   twenty seconds, and the login process must survive. Before the fix,
-  the same login was still blocked in `poll()` after forty seconds (as
-  the commit message records).
+  the same login was still blocked in `poll()` after forty seconds in
+  that test (as the commit message records; the manual run in Symptom
+  waited ten minutes).
 - **A rule worth keeping:** every blocking call on the login path needs
   its own bound, and a library call that takes no timeout is an
   unbounded wait until shown otherwise.
-
-**Still unbounded, by the fix's own account:** `connect()` on a
-listening socket whose backlog is full. libdbus's API cannot reach it,
-and it takes thousands of pending connections. It is noted in the
-commit, not fixed.
+- **What is still unbounded, by the fix's own account:** `connect()` on
+  a listening socket whose backlog is full. libdbus's API cannot reach
+  it, and it takes thousands of pending connections. It is noted in the
+  commit, not fixed.

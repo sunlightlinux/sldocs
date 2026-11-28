@@ -25,11 +25,16 @@ guaranteed to include the Sunlight mirror**, and xbps reports nothing
 when the mirror is missing. It showed up in three places, fixed in
 turn:
 
-1. **v2.0.0 and earlier: nothing recorded.** The mirror was passed to
-   the install as `-R` and its key seeded, but no `/etc/xbps.d` entry
-   was left behind. The installed system's only repository was Void's,
-   so the first `xbps-install -Su` produced the skew above. Fixed in
-   v2.1.0 by `writeTargetRepos` (8b2a18f).
+1. **Before v2.1.0: nothing recorded.** From
+   [764e78d](https://github.com/sunlightlinux/slinstaller/commit/764e78d44f8ba33f1cf5d9d36830a28d656b20a5)
+   (after v2.0.0; author date 2026-11-14) the mirror was passed to the
+   install as `-R` and its key seeded, but no `/etc/xbps.d` entry was
+   left behind; v2.0.0 itself did not layer the mirror (764e78d's
+   message: "The installer took one remote repository (--repo, default
+   Void)"). The installed system's only repository was Void's, so the
+   first `xbps-install -Su` produced the skew above. Fixed before any
+   release carried the layering, by `writeTargetRepos` (8b2a18f, first
+   in v2.1.0).
 2. **v2.1.x: recorded too late.** With `system-upgrade: true`, the
    upgrade ran the target's own `xbps-install`, which reads only the
    target's xbps.d, *before* `10-sunlight.conf` was written. The
@@ -61,7 +66,7 @@ turn:
 - **`system-upgrade` is off by default.** Hole 2 needs a config that
   turns it on, and none of the demo configs does.
 - **The first fix was believed complete.** 8b2a18f closed the visible
-  case; the ordering and reachability holes were found ten days later
+  case; the ordering and reachability holes were found twelve days later
   by a review that read xbps's source rather than the installer's
   tests.
 
