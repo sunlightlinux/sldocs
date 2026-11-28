@@ -58,10 +58,10 @@ None recorded in the commit.
   That is the measurement that found it (5.01 s before, 0.01 s
   after). It is cheap enough to keep as a check, but no test does it
   today: d7d1d28 added no test, and no test in `pkg/` or `cmd/`
-  mentions the query (checked with grep on `main`, 2026-11-28). Only
-  the vendored copy's missing file prevents a return; a bubbletea
-  upgrade that drops the `replace` would bring the stall back
-  silently.
+  mentions the query (checked with grep on `main`, 2026-11-28). The
+  only guard is that the vendored copy lacks `tea_init.go`
+  (`git ls-tree v2.3.1 third_party/bubbletea/`); a bubbletea upgrade
+  that drops the `replace` would bring the stall back silently.
 - **List what runs before `main`.** For a program that must start on a
   serial console, the `init()` functions of its dependencies are part
   of its startup path, and the place a terminal query would hide.

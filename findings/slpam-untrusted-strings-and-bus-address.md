@@ -1,7 +1,7 @@
-# pam_slinit.so trusted strings and a bus address it should not have
+# pam_slinit.so passed unchecked input to libdbus: invalid UTF-8 aborted sshd, and the environment chose the bus
 
-**Found:** 2026-11-18; how it was found is not recorded (the commit
-records the three defects and their fixes, not what prompted the look) · **Fixed in:**
+**Found:** 2026-11-18; how it was found is not recorded · **Fixed
+in:**
 [`689f14a`](https://github.com/sunlightlinux/slpam/commit/689f14a2d233e4b79fb94fbcc910fe7ca2d3532b),
 released in slpam v1.10.2 (2026-11-18). Present in v1.10.0 and v1.10.1.
 

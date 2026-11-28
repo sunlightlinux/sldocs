@@ -31,42 +31,19 @@ update pulled Void's `dbus-libs` 1.16.4 beside Sunlight's `dbus`
 it (recorded in
 [8b2a18f](https://github.com/sunlightlinux/slinstaller/commit/8b2a18fafdea448451cc9722976fb1bcd5986724)).
 
-The trade-off this requirement accepts is described in the next
-section: the mirror wins for every package it carries, Void's own
-included.
+The trade-off this requirement accepts: **precedence is first match,
+not highest version**, so the mirror pins every package it carries,
+Void's own security updates included, until it republishes. Keeping
+the mirror current is therefore the other half of this requirement,
+and not the installer's. Evidence and history:
+[finding, wrong hypotheses](../findings/slinstaller-mirror-silently-dropped.md#wrong-hypotheses-along-the-way);
+the open decision on `bestmatching`:
+[spec, open questions](../specs/slinstaller-install-pipeline.md#open-questions).
 
-## How it holds today (v2.3.1)
-
-Three holes were closed one at a time. Two of them shipped in tagged
-releases and were found later; the
-[finding](../findings/slinstaller-mirror-silently-dropped.md) has the
-detail.
-
-| Since | What | Commit |
-|-------|------|--------|
-| v2.1.0 | the mirror is layered over Void for the install (`--extra-repo`, on by default, its signing key built in and seeded into the target) | [764e78d](https://github.com/sunlightlinux/slinstaller/commit/764e78d44f8ba33f1cf5d9d36830a28d656b20a5) |
-| v2.1.0 | `/etc/xbps.d/10-sunlight.conf` is written into the target | [8b2a18f](https://github.com/sunlightlinux/slinstaller/commit/8b2a18fafdea448451cc9722976fb1bcd5986724) |
-| v2.2.0 | written **before** `system-upgrade` runs, not after | [619efb9](https://github.com/sunlightlinux/slinstaller/commit/619efb964a2c74a07f7bd7aaca4727cf9cba014e) |
-| v2.2.0 | the mirror is checked to be reachable before the wipe, and its default URL is https | [010f697](https://github.com/sunlightlinux/slinstaller/commit/010f69725132e622f037b417bc764bf30cc0f27c) |
-| v2.2.0 | offline and image installs record the mirror too | [43f1468](https://github.com/sunlightlinux/slinstaller/commit/43f14687003decfc1edb015ecbb556c6fbc62202) |
-
-The code is `writeTargetRepos` in
-[pkg/controller/controller.go](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/pkg/controller/controller.go)
-and the reachability loop in
-[cmd/slinstaller/main.go](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/cmd/slinstaller/main.go)
-(search for "the Sunlight mirror is needed").
-
-**Precedence is first match, not highest version.** Without
-`bestmatching=true`, xbps takes a package from the first repository
-that has it, and `/etc/xbps.d` is read before Void's
-`/usr/share/xbps.d`. So the mirror pins every package it carries -
-Void's own, security updates included - until the mirror republishes.
-This was established by reading xbps's source
-([535a7d7](https://github.com/sunlightlinux/slinstaller/commit/535a7d7ef95fceaf9f4b75b8f4c02408deda2ccb));
-the earlier commit message and code comments said a higher Void version
-would win, which was wrong. Whether to set `bestmatching` is an open
-decision. Keeping the mirror current is therefore the other half of
-this requirement, and it is not the installer's.
+How the installer meets it today, commit by commit, is in
+[the spec](../specs/slinstaller-install-pipeline.md#the-two-decisions-that-make-it-sunlight);
+the three holes that were closed on the way are in
+[the finding](../findings/slinstaller-mirror-silently-dropped.md).
 
 ## How it is verified
 
@@ -84,11 +61,10 @@ only in the CI workflow, CHANGELOG and tests/README), Go 1.27.4:
   only nearby test checks the opposite case (a resume past
   base-install must *not* wait for the mirror). The helper itself,
   `network.WaitForConnectivity`, is unit-tested.
-- **Not verified on an installed system.** The 2.2.0 and 2.3.0
-  changelogs say no install in a VM was made; the check list under
+- **Not verified on an installed system.** The check list under
   "What is required" has not been run on a system installed by 2.2.0
-  or later. See
-  [slinstaller-installed-system-boots-slinit.md](slinstaller-installed-system-boots-slinit.md).
+  or later; no install in a VM was made for those releases (see
+  [the boot requirement, "How it is verified"](slinstaller-installed-system-boots-slinit.md#how-it-is-verified)).
 
 To move this to "met": an install of the current release, then the two
 checks above and an `xbps-install -Sun` on the installed system showing
@@ -97,8 +73,8 @@ when the mirror reachability check is removed.
 
 ## Related
 
-- [findings/slinstaller-mirror-silently-dropped.md](../findings/slinstaller-mirror-silently-dropped.md)
-- [specs/slinstaller-install-pipeline.md](../specs/slinstaller-install-pipeline.md)
+- [Finding: the mirror could vanish from an install](../findings/slinstaller-mirror-silently-dropped.md)
+- [The install pipeline](../specs/slinstaller-install-pipeline.md)
 - slinstaller's [README](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/README.md)
   ("Interim" note: repository order) and
   [doc/packaging.md](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/doc/packaging.md)

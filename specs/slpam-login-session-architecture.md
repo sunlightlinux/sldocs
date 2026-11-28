@@ -1,10 +1,10 @@
 # Login sessions: pam_slinit.so and slinit-logind over login1
 
 **Status:** partial. Sessions are registered, tracked and released
-end to end. Two things are missing. Resource limits are sent by the
-module but slinit-logind does nothing with them. No automated test
-covers a display manager or a console login on a real VT. As of slpam
-v1.11.0 and slinit v4.1.0 / v4.0.6 (2026-11-28).
+end to end. Resource limits are sent by the module but not applied by
+slinit-logind, and no automated test covers a display-manager login or
+a console login on a real VT. As of slpam v1.11.0 and slinit v4.1.0 /
+v4.0.6 (2026-11-28).
 
 ## Scope
 
@@ -83,8 +83,7 @@ returns plays no part in it:
 
 So the session's end is decided by the daemon, through the pidfd. The
 module's release is an earlier end, used when the login finishes before
-the leader exits. The difference matters for a display manager's
-worker.
+the leader exits.
 
 This was not always the design. When slpam was first committed,
 [`TODO.md` section 4](https://github.com/sunlightlinux/slpam/blob/fbd45bedd4ed28f9f6d9f2e7b4a74b841b76eaf7/TODO.md)
@@ -103,7 +102,8 @@ had just left.
 ### Seat, VT and nesting
 
 These decide whether a session counts as "active and local", which is
-what polkit-style `allow_active` rules reward. Both sides check them:
+what polkit-style `allow_active` rules grant privileges to. Both sides
+check them:
 
 - **The module** takes seat and VT from `XDG_SEAT` and `XDG_VTNR`. For a
   tty login it leaves both unset. For an X display without `XDG_VTNR` it
@@ -194,8 +194,7 @@ The module's own list is in
   Go runtime, with its threads and garbage collector, into every one of
   those processes, and they fork. The decision is recorded in the
   [manifest](https://github.com/sunlightlinux/slmanifests/blob/b0ffa0b914abb71df8d1013b50d8835e3142ef67/default.xml)
-  comment on `slpam`. The measurement behind it (1.9 MB against 17 kB,
-  and a process going from one thread to two) is in the
+  comment on `slpam`. The measurement behind it is in the
   [slpam README, "C, not Go"](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#c-not-go).
 - **libdbus-1, not sd-bus.** sd-bus comes from libsystemd or libelogind,
   which is what the module exists to remove (same README).

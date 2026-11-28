@@ -1,4 +1,4 @@
-# slinstaller 2.3.0 was built and tested with the Go its go.mod named, 1.25.0
+# slinstaller 2.3.0 was built in CI with Go 1.25.0 and 35 reachable stdlib vulnerabilities: setup-go took go.mod's floor as the toolchain
 
 **Found:** 2026-11-28, the day 2.3.0 was tagged, by running
 `govulncheck` on a binary built the way CI builds it · **Fixed in:**
@@ -7,7 +7,7 @@ v2.3.1
 
 ## Symptom
 
-`govulncheck` on the maintainer's machine, using Go 1.27.4, was clean.
+`govulncheck` on a development machine, using Go 1.27.4, was clean.
 The same check on a binary built with Go 1.25.0, which is what CI used,
 reported 35 standard-library vulnerabilities reachable from
 slinstaller. Among them were `crypto/x509` certificate validation and
@@ -36,11 +36,17 @@ works).
   local `govulncheck` used the newer Go installed on the machine, so
   every check the maintainer ran was clean. Only CI used the floor
   version, and CI did not scan.
-- **No vulnerability scan in CI.** The unit, fuzz and loop jobs all
+- **No vulnerability scan in CI.** The unit, fuzz, dry-run and loop jobs all
   passed on Go 1.25.0, as they should: the vulnerabilities do not
   change behaviour that tests observe.
 - **The `go` line reads like "the Go we use".** Its meaning as a floor,
   and setup-go's use of it as an exact version, only meet in CI.
+- **A sibling repository already had the guard.** slinit's `go.mod`
+  pairs the same `go 1.25.0` floor with `toolchain go1.26.11`, added
+  two days earlier in
+  [718746c](https://github.com/sunlightlinux/slinit/commit/718746ca5c4c3c19191213f5eb811b46f36feb49)
+  ("build: pin a supported Go toolchain for releases", first in
+  v4.0.4). slinstaller had the floor without the toolchain line.
 
 ## Wrong hypotheses along the way
 

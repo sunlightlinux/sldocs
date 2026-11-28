@@ -48,16 +48,10 @@ handle stores a new one.
 ## Why it was not caught earlier
 
 - **The decision was reasoned about only against the daemon it was
-  written for.** slpam's first `TODO.md` (at
-  [`fbd45be`](https://github.com/sunlightlinux/slpam/blob/fbd45bedd4ed28f9f6d9f2e7b4a74b841b76eaf7/TODO.md))
-  framed the FIFO question entirely as slinit-logind's. Its preferred
-  option was for slinit-logind to start watching the FIFO. When
-  slinit-logind 3.16.0 adopted the v258 placeholder instead,
-  [`c199141`](https://github.com/sunlightlinux/slpam/commit/c199141e0308693b19a6b3d15636da7297484b0c)
-  declared the question closed ("the module closes whatever fd it
-  gets"). That was true of both daemons it had in mind. elogind was the
-  daemon that real systems would run during migration, and it was not
-  considered.
+  written for.** The FIFO question was closed against slinit-logind and
+  systemd v258 (the decision's history is in
+  [the spec](../specs/slpam-login-session-architecture.md#who-owns-session-lifetime));
+  elogind, which real systems run during migration, was not considered.
 - **The mock returned a FIFO and never watched it.**
   `tests/e2e/mock_login1.py` handed out `os.pipe()`, which is a FIFO
   ([v1.10.3](https://github.com/sunlightlinux/slpam/blob/v1.10.3/tests/e2e/mock_login1.py#L43)).
@@ -69,6 +63,15 @@ handle stores a new one.
   the descriptor.
 - **The only real daemon tested was slinit-logind**, which cannot show
   the defect because it no longer cares about the descriptor.
+- **systemd had made the same mistake, and the fix was already
+  public.** `pam_systemd` in v258 stopped keeping the FIFO and had to
+  start again in
+  [`49f7149947`](https://github.com/systemd/systemd/commit/49f7149947e963a94d15c51e4505d2ddd24b872d)
+  ("fix regression introduced in v258 by preserving the FIFO fd"). Their
+  reason was the same in a different form: logind is not restarted
+  during an upgrade, so a new PAM module meets an old daemon. The
+  upstream fix had already shipped (first tag containing it in
+  systemd's tree: v260-rc1) when slpam made the same decision.
 
 ## Wrong hypotheses along the way
 
@@ -77,16 +80,6 @@ handle stores a new one.
   belief that the descriptor is irrelevant since v258. It is irrelevant
   to a v258 daemon, but the module's caller decides which daemon it
   meets. Testing against elogind disproved it.
-- **systemd made the same mistake.** `pam_systemd` in v258 stopped
-  keeping the FIFO and had to start again in
-  [`49f7149947`](https://github.com/systemd/systemd/commit/49f7149947e963a94d15c51e4505d2ddd24b872d)
-  ("fix regression introduced in v258 by preserving the FIFO fd"). Their
-  reason was the same in a different form: logind is not restarted
-  during an upgrade, so a new PAM module meets an old daemon. The
-  upstream fix had already shipped (first tag containing it in
-  systemd's tree: v260-rc1) when slpam made the same decision. Reading
-  upstream's later history, not only the version being matched, would
-  have caught it.
 
 ## What would have found it faster
 
@@ -98,5 +91,8 @@ handle stores a new one.
 - **A mock that answers like the current daemon, with a mode for the
   old one.** The old mock pinned the wrong behaviour while looking like
   coverage.
+- **Reading upstream's later history, not only the version being
+  matched.** systemd's fix for the same regression was public before
+  slpam's decision.
 - Both new e2e cases fail against the module without the fix: the FIFO
   is not kept, or it is kept and never closed.

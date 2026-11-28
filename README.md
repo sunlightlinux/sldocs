@@ -23,8 +23,8 @@ describe.
 
 ## Why `findings/` is one directory and not three
 
-Bugs, fixes and discoveries were going to be separate places. They are
-not separate things.
+An earlier layout had separate directories for bugs, fixes and
+discoveries. They are not separate things.
 
 The soft-reboot state-loss defect is the example. One cause — injected
 flags appended where argument parsing never reached them — produced four
@@ -43,15 +43,13 @@ Splitting later is a `git mv` if this turns out wrong.
 
 - **Markdown, one topic per file**, named for the topic rather than a
   date or a ticket number.
-- **Say when something is not true yet.** A requirement that is not met,
-  a spec that describes an intention, a config that is aspirational —
-  all fine, provided the document says so. Sunlight's repository
-  descriptions do this (`Early development`, `Beta stopgap`), and the
-  habit is worth more here than anywhere.
-- **Record the evidence, not just the conclusion.** A measured number
-  with the command that produced it survives; a remembered one decays.
-- **Link rather than restate.** A number copied into a second document
-  is a number that will disagree with itself.
+- **Working notes** are private notes kept by the maintainer and by
+  agents. They are not public and cannot be checked by a reader.
+  Documents cite them only where nothing public records the fact, and
+  mark each such claim *(working notes)*.
+- Everything else a document must do — checkable claims, an honest
+  status, evidence beside each number, one source per fact — is in
+  [CONTRIBUTING.md](CONTRIBUTING.md#what-makes-a-document-worth-having).
 
 ## Status
 
@@ -88,18 +86,18 @@ fix is in a released tag, named in its header.
 - [Hardening silently missing: slinit-runner set per-thread state and exec'd from another thread](findings/slinit-runner-exec-thread-not-locked.md)
 - [Concurrent setenv killed PID 1, and the suite that would have run it stopped halfway, silently](findings/slinit-setenv-map-race-killed-pid1.md)
 - [90-second shutdown: a soft dependency counted twice, because slinit's queue is FIFO and dinit's is LIFO](findings/slinit-soft-dependency-counted-twice.md)
-- [Soft reboot lost all operator state: its flags landed after the kernel's words](findings/slinit-softreboot-flags-after-kernel-args.md)
+- [Soft reboot lost all operator state: its flags were appended after the kernel command-line words, where `flag.Parse` stops](findings/slinit-softreboot-flags-after-kernel-args.md)
 - [v4.0.4 died at start as container PID 1: a thread reserve sized by CPUs alone](findings/slinit-thread-reserve-killed-container-pid1.md)
 
 **slpam**
 
 - [pam_slinit.so closed the session FIFO, so elogind ended every session at once](findings/slpam-closed-fifo-ended-elogind-sessions.md)
-- [pam_slinit.so trusted strings and a bus address it should not have](findings/slpam-untrusted-strings-and-bus-address.md)
+- [pam_slinit.so passed unchecked input to libdbus: invalid UTF-8 aborted sshd, and the environment chose the bus](findings/slpam-untrusted-strings-and-bus-address.md)
 - [A dbus-daemon that stopped answering hung every login, root's included](findings/slpam-wedged-dbus-hung-every-login.md)
 
 **slinstaller**
 
-- [slinstaller 2.3.0 was built and tested with the Go its go.mod named, 1.25.0](findings/slinstaller-built-with-vulnerable-go.md)
+- [slinstaller 2.3.0 was built in CI with Go 1.25.0 and 35 reachable stdlib vulnerabilities: setup-go took go.mod's floor as the toolchain](findings/slinstaller-built-with-vulnerable-go.md)
 - [The Sunlight mirror could vanish from an install without a word](findings/slinstaller-mirror-silently-dropped.md)
 - [skipValidationAll switched off the checks that bound what gets destroyed](findings/slinstaller-skipvalidationall-widened-destruction.md)
 - [A terminal query before main stalled the installer for five seconds](findings/slinstaller-terminal-query-stall.md)
