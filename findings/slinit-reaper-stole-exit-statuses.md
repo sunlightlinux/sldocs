@@ -75,7 +75,7 @@ lost 397 of 400 children, `OutputAdhoc` none.
    green after the budget fix
    ([`42670ab`](https://github.com/sunlightlinux/slinit/commit/42670ab08e0d03017058540f79bd7729b5b065bf)).
    The case then failed again on a CHANGELOG-only commit (per the
-   investigation notes), which proved
+   [working notes](../README.md#conventions)), which proved
    the budget was never the cause. A green run after a fix is not
    evidence the fix was for that failure.
 2. **"The holding table is not enough; there is a second cause."** The
@@ -93,7 +93,7 @@ lost 397 of 400 children, `OutputAdhoc` none.
 The attribution of case 163 is mechanistic: the error string can only
 come from this path and the mechanism was proven in isolation, but a
 live failure with the new diagnostics was never captured (it passed
-40/40 once hardened, per the investigation notes).
+40/40 once hardened, per the working notes).
 
 ## What would have found it faster
 

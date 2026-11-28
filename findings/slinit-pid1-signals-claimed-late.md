@@ -67,16 +67,17 @@ drops sends — including the Ctrl+Alt+Del this exists to catch.
 
 ## Wrong hypotheses along the way
 
-From the investigation notes, each disproved by a fuller look at
-evidence already in hand:
+From the [working notes](../README.md#conventions), each disproved by
+a fuller look at evidence already in hand:
 
 1. "PID 1 installs no signal handlers" — from a grep piped through
    `head`, where `cmd/` sorted before `pkg/` and
    `pkg/eventloop/signals.go` was the line cut off.
 2. "There is no bug" — built on that truncated grep.
-3. The correct boot-failure explanation was dropped because it should
-   have printed something and the reporter had said nothing appeared.
-   The text was there; it had not yet been scrolled to.
+3. The correct explanation (the boot had failed to load a service) was
+   dropped because that path prints a message and the reporter had seen
+   none. The message was there, further up the console, not yet
+   scrolled to.
 4. A pasted recovery menu was read as rescue mode, although its own
    option ("[c] continue — retry loading boot") identified the
    load-failure path.
@@ -94,7 +95,7 @@ not exist, waits for the recovery menu on the console, and sends the
 real key combination through QEMU's monitor (`sendkey ctrl-alt-delete`).
 With `-no-reboot`, success is "QEMU exits". Against a build before
 `ab3c58e` it reproduces the reported `exitcode=0x00000200` (per the
-investigation notes; not re-run for this document).
+working notes; not re-run for this document).
 
 It is outside `cases/` on purpose, and neither `run-tests.sh` nor CI
 runs it: it must be run by hand. In-guest coverage of the reachable

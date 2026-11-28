@@ -8,7 +8,8 @@ released in v3.10.0 (2026-11-03)
 ## Symptom
 
 After a performance-suite run against the VM (slinit v3.9.0), the
-host's `/proc` had lost `meminfo`, `stat` and `uptime`. `htop`, `free`
+VM's own `/proc` (the host side, outside the service's namespace) had
+lost `meminfo`, `stat` and `uptime`. `htop`, `free`
 and `uptime` failed until reboot. The VM's mountinfo showed a second
 procfs stacked on `/proc` with `hidepid=invisible,subset=pid`.
 
@@ -41,7 +42,7 @@ remount (EINVAL), so these settings did not work there at all.
 
 ## Wrong hypotheses along the way
 
-From the investigation notes:
+From the [working notes](../README.md#conventions):
 
 1. A specific stacked mount was attributed to boot-time mounting by its
    mount id.

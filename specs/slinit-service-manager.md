@@ -35,8 +35,8 @@ Does **not** cover:
 
 ### Measured size
 
-Measured at slinit `0bc90bb` (main, one commit after v4.1.0; the
-difference is the slinit-logind scope reaper) with
+Measured at slinit `0bc90bb` (on `main`, one commit after v4.1.0: the
+slinit-logind scope reaper; `main` has moved on since) with
 `go run ./tools/stats`, on 2026-11-28:
 
 | What | Count | How `tools/stats` counts it |

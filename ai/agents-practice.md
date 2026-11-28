@@ -24,14 +24,12 @@ What went wrong, and what it cost, has its own page:
   [slinstaller](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/CLAUDE.md),
   [slkernel](https://github.com/sunlightlinux/slkernel/blob/199ffbb2262230be3186607e14f647cd2af80b06/CLAUDE.md).
   sldocs has [its own](../CLAUDE.md).
-- **Persistent working notes** that carry across sessions: 178 notes on
-  2026-11-28, 46 of them corrections and lessons. They are private.
-  They are leads, not facts: they go stale, as
+- **Persistent working notes** that carry across sessions. They are
+  private. They are leads, not facts: they go stale, as
   [agents-lessons.md](agents-lessons.md) shows. *(working notes)*
 - **SSH to the project's machines**, by role: the build VM (package
-  builds and the signed package mirror), a demo VM, and the NUC (bare
-  metal). On the NUC an agent has a user account without a root key,
-  and `sudo` there needs the maintainer's password. *(working notes)*
+  builds and the signed package mirror), a demo VM, and a bare-metal
+  test PC, with least privilege on bare metal. *(working notes)*
 - **An authenticated `gh`** for reading CI results. *(working notes)*
 - **Subagents.** On overnight runs a lead agent hands work to
   subagents in separate worktrees. Each produces a patch, and the lead
@@ -73,7 +71,7 @@ What went wrong, and what it cost, has its own page:
   drops `init=` unless it is in `/etc/default/grub`. slinstaller now
   puts it in `GRUB_CMDLINE_LINUX` for that reason
   ([`pkg/grub/grub.go` @ v2.3.1](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/pkg/grub/grub.go)).
-  A wrong boot path on the NUC cannot be fixed remotely.
+  A wrong boot path on the bare-metal test PC cannot be fixed remotely.
 - **Remove an SSH host key that has changed.** A changed key is either
   a reinstall or something worse. Only the maintainer can tell which.
   *(working notes)*

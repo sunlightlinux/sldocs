@@ -71,9 +71,7 @@ Because an error reply is cheaper than a real status, 100-deep "beat"
   [`da180dc`](https://github.com/sunlightlinux/slinit/commit/da180dce5abfe3994d0cfb066bfc0395f565f08b)
   on 2026-09-06 and rewritten in
   [`14387bf`](https://github.com/sunlightlinux/slinit/commit/14387bfb98d33bab35e6117c8cae0de85fab50aa)
-  on 2026-10-10 (`git log --diff-filter=A` on the case file). The
-  agent's working notes had grown this into "years". That claim is
-  wrong, and it is corrected here instead of being repeated.
+  on 2026-10-10 (`git log --diff-filter=A` on the case file).
 - **What found it:** the result was physically impossible. More work
   cannot cost less. The same commit fixed two other cases that showed
   the same impossibility. One was a single sample of a 1.2 ms command.
@@ -181,18 +179,19 @@ as the commit it reverts, so none of them shipped. slinstaller's runs
 look the same: its 2026-11-27/28 commits name a ninth review
 ([`5ea07d6`](https://github.com/sunlightlinux/slinstaller/commit/5ea07d6ae91a66609e284de50b87476c061299aa)).
 
-- **Cost:** most of each night went into reviewing and repairing the
-  agent's own fixes. That was the price of not shipping them.
+- **Cost:** four fixes written and then undone, each because a later
+  review measured an outage or a hang. Review time was not measured.
+  What it bought is the line above: none of the four shipped.
 - **Rule:** for agent-written fixes in this codebase, a fresh review
-  after every batch is not optional, and the regressions it finds sit
-  mostly in the new safety code.
+  after every batch is not optional.
 
 ### What review did not catch: v4.0.4 died in containers
 
 An overnight change reserved runtime threads at start-up
 ([`cf61810`](https://github.com/sunlightlinux/slinit/commit/cf618109d00c981f700d0f5f941390e164334e89)).
-v4.0.4 was cut that morning with the reserve but without its sizing
-fixes. As a container's PID 1 under `--pids-limit 25`, slinit exited at
+v4.0.4 was cut that morning with the reserve; the fixes that size it
+to the task limits were written in the hours after the cut. As a
+container's PID 1 under `--pids-limit 25`, slinit exited at
 start. The overnight validation had run the unit suite, QEMU cases,
 `-race` stress and fuzzing, but not the container suite
 *(working notes)*. `tests.yml` states in its header that the container
@@ -257,32 +256,20 @@ push was rejected *(working notes)*.
 - **Rule:** run `git ls-remote` immediately before any retag, amend or
   rebase, not earlier in the session.
 
-### A test run that changed the host
+### Same class: an isolation test that looked only from inside
 
-The perf suite's heavy-sandbox case sets `protect-proc = invisible`.
-slinit-runner applied it by remounting `/proc` inside the service's
-mount namespace, but procfs options belong to the superblock, which is
-shared. After a run, the test VM's own `/proc` lost `meminfo`, `stat`
-and `uptime` until it was rebooted. Functional case 153 passed
-throughout, because it only ever looked at `/proc` from inside the
-service.
-
-- **Cost:** a test VM unusable for ordinary tools until it was
-  rebooted. The fix
-  ([`3660bc4`](https://github.com/sunlightlinux/slinit/commit/3660bc45903a47368eea9f1d6050366e0b581dbd),
-  v3.10.0) mounts a new procfs instance, and case 153 now checks the
-  host's view.
-- **Finding:**
-  [../findings/slinit-protect-proc-remounted-host-proc.md](../findings/slinit-protect-proc-remounted-host-proc.md).
-- **Rule:** a test of an isolation feature checks the side that is
-  supposed to be protected.
+protect-proc's test checked `/proc` from inside the service only, and
+so passed while the feature changed the host's `/proc`; no agent's
+part in it is recorded. See
+[the finding](../findings/slinit-protect-proc-remounted-host-proc.md).
 
 ### The agent's own notes drift
 
 Writing this page turned up three of the agent's working notes that
 were stale:
 
-- the "years" in the perf entry above;
+- a note that perf case 750 had timed an error reply "for years"; git
+  shows about five weeks (see the perf entry above);
 - a note that `tests.yml` runs only on `main` (it was widened the same
   day the LTS branches appeared; see
   [../plans/release-slinit-4x-lts.md](../plans/release-slinit-4x-lts.md));

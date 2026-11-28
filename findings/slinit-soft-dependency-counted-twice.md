@@ -69,8 +69,9 @@ trace over a session that survived into shutdown showed which services
 kept target "start"; the same graph replayed locally in user mode with
 `sleep` in place of the daemons hung 6 runs in 6; delta minimisation
 reduced it to the three-service case above. Reading the state machine
-first had produced wrong theories on earlier bugs of this kind, which is
-why the trace came first here.
+first had produced
+[wrong theories on earlier bugs of this kind](../ai/agents-lessons.md#three-wrong-theories-from-reading-the-state-machine),
+which is why the trace came first here.
 
 ## What would have found it faster
 

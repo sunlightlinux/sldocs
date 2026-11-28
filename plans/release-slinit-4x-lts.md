@@ -20,12 +20,9 @@ actually been followed.
 A 4.0 line that a distribution can run without being surprised, while
 features keep arriving on 4.1 and later.
 
-The decision was taken on 2026-11-20, the day v3.21.1 was cut
-(`git log -1 --format=%cs v3.21.1`; the date comes from the
-maintainer's private working notes and does not appear in a public
-file). Those notes give the reason: the sessions before it kept finding
-real defects in basic, documented paths, and the surface had grown
-faster than its verification. The public account is the 4.0 section of
+The decision dates from 2026-11-20, the day v3.21.1 was cut
+(`git log -1 --format=%cs v3.21.1`); no public file records the
+decision itself. The public account is the 4.0 section of
 [doc/roadmap.md](https://github.com/sunlightlinux/slinit/blob/v4.1.0/doc/roadmap.md#40-the-first-long-term-support-release):
 by 3.22 "the last releases were fixes for defects found there rather
 than new surface". So:
@@ -76,9 +73,7 @@ on pushes to `main`, `lts/**` and `release/**` since
 [`a9a3488`](https://github.com/sunlightlinux/slinit/commit/a9a348807b3b3e176cf3c8664f9761a2e6728cd6)
 (2026-11-21), backported to the LTS line as
 [`3a8e64b`](https://github.com/sunlightlinux/slinit/commit/3a8e64b2d7e274267328c10217cbef67c0002580),
-first released in v4.0.1. Earlier notes saying the workflow ran only on
-`main` describe the hours between the branches appearing and that
-commit; they are stale.
+first released in v4.0.1.
 
 ### How the workflow was actually followed
 
@@ -114,7 +109,10 @@ sections and states the reasoning. Two examples:
 - v4.0.6
   ([`804884f`](https://github.com/sunlightlinux/slinit/commit/804884f7438f7a50bdeaba9fda3d6a5701688328)):
   "6 Fixed entries, no Security or Changed, so an ordinary patch
-  release".
+  release". The same message goes on: "The before: fix changes the
+  start order of a service that uses it ... the entry says so and names
+  after: for a setup that relied on the old order." Counting sections
+  is therefore a lower bound on behaviour change, not a measure of it.
 - v4.1.0
   ([`c927e39`](https://github.com/sunlightlinux/slinit/commit/c927e39f1a21e1f0be4e36954e89b901e41a62ad)):
   "35 Added, 6 Changed, 16 Fixed. A minor, as STABILITY.md asks for new
@@ -123,12 +121,10 @@ sections and states the reasoning. Two examples:
 A cut entry is never rewritten afterwards. If an entry turns out wrong,
 the correction ships in the next release.
 
-**Two deliberate exceptions on the LTS line.** v4.0.3 carries 23
-entries under *Changed* and v4.0.4 carries 13. Each changes behaviour a
-working setup could notice, and each has a *Compat* note. Both
-CHANGELOG entries open by calling themselves "a deliberate exception"
-to the fixes-only rule, justified as removing real bugs from the line
-people run. STABILITY.md's own *History* section, which lists "changes
+**Two deliberate exceptions on the LTS line** (v4.0.3, v4.0.4); the
+counts and what changed are in
+[the requirement](../requirements/slinit-lts-fixes-only.md#how-it-is-verified).
+STABILITY.md's own *History* section, which lists "changes
 this policy would not have allowed", does not record them yet (checked
 at `main` `e0dcbb7`).
 
@@ -147,23 +143,20 @@ at `main` `e0dcbb7`).
 - **A merge from `main` onto `lts/v4.0` now imports features.** It was
   the routine for three releases. See "How the workflow was actually
   followed".
-- **The LTS line has already shipped a regression.** v4.0.4 shipped a
-  start-up thread reserve
-  ([`cf61810`](https://github.com/sunlightlinux/slinit/commit/cf618109d00c981f700d0f5f941390e164334e89))
-  without its sizing fixes. slinit then exited at start as a
-  container's PID 1 under a small pids limit. v4.0.5 fixed it the same
-  day. The container suite that catches it (`tests/container`, case
-  18) is not part of CI: `tests.yml` says so in its header. See
-  [../findings/slinit-thread-reserve-killed-container-pid1.md](../findings/slinit-thread-reserve-killed-container-pid1.md)
-  and [../ai/agents-lessons.md](../ai/agents-lessons.md).
+- **The LTS line has already shipped a regression, and the suite that
+  catches it is not in CI.** v4.0.4 died at start as a container's
+  PID 1 under a small pids limit; v4.0.5 fixed it the same day. The
+  timeline and why it was missed are in
+  [the finding](../findings/slinit-thread-reserve-killed-container-pid1.md).
 - **Fix volume on the LTS line is high.** v4.0.3's entry alone runs to
   about 2,200 CHANGELOG lines (the lines between its `## [4.0.3]` and
   `## [4.0.2]` headings in `git show v4.0.6:CHANGELOG.md`). Every fix is a chance to change
   behaviour, which is what the two exceptions above already did.
-- **Cuts happen while testing is still running.** v4.0.4 was cut at
-  10:33 on 11-27 (`git log -1 --format=%ci v4.0.4`). The first fix for
-  its regression was committed at 11:31 on a test branch that is no
-  longer on GitHub. The fix that shipped in v4.0.5 is
-  [`705063f`](https://github.com/sunlightlinux/slinit/commit/705063f438170be9f34b22562a158be6d0dbfae0).
-  Before writing "since 4.0.x" in an entry, check for a cut made the
-  same day.
+- **Cuts happen while testing is still running**, so a fix and the
+  release it is documented for can disagree. v4.0.4 was cut the
+  morning its regression was found (see the finding). The same day's
+  [`e0689f2`](https://github.com/sunlightlinux/slinit/commit/e0689f2548032ea838d315e4c69f83759faeb8a7)
+  had to correct the documentation: "The restart hold is not in 4.0.4:
+  slinit(8) says since 4.0.5." Before writing "since 4.0.x" for a
+  change, check which tag actually contains it
+  (`git tag --contains <commit>`).
