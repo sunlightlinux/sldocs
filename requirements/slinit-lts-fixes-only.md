@@ -1,0 +1,94 @@
+# The slinit 4.0 line takes fixes only and breaks nothing a 3.22 setup relies on
+
+**Status:** partially met. Through v4.0.6 the 4.0 line added no
+directive, option, control-protocol command or reply (measured below).
+But two of its six patch releases, v4.0.3 and v4.0.4, carry behaviour
+changes a working setup could notice -- 23 and 13 `Changed` entries by
+their own CHANGELOG headers -- released as declared exceptions to the
+rule. No automated check enforces the rule; it is kept by review.
+
+## What is required
+
+As written in slinit's
+[STABILITY.md, Long-term support](https://github.com/sunlightlinux/slinit/blob/v4.1.0/STABILITY.md#long-term-support)
+(the single source; summarised here only to make it checkable):
+
+1. A 4.0.x release contains bug fixes and security fixes only -- no new
+   directive, option, command, flag or subsystem, not even an additive
+   one.
+2. 4.0 is 3.22 frozen: a service file, script or `slinitctl` that works
+   with 3.22 works with every 4.x, and the control protocol stays at
+   `CPVersion` 7 / `MinCompatVersion` 1.
+3. The line is supported until six months after the next LTS line is
+   released.
+
+Changes that break (2) are allowed only under STABILITY.md's
+[Exceptions](https://github.com/sunlightlinux/slinit/blob/v4.1.0/STABILITY.md#exceptions):
+security fixes, and behaviour that loses data or takes the machine
+down -- each with a `Compat` note.
+
+## Who needs it, and why
+
+Distributions and image builders who pin a version -- Sunlight first --
+and need upgrades within the line to be safe without re-reading every
+service file. The trade-off it decides: a real bug whose fix changes
+visible behaviour waits for 4.1, unless it is a security or
+machine-down fault.
+
+## How it is verified
+
+**No test or CI job checks (1) or (2).** `TestNewDirectivesCarrySinceMarker`
+checks that a new directive is documented with a `(since X.Y.Z)` marker,
+not that none was added on an LTS line. The checks below were run by
+hand for this document.
+
+**Surface unchanged across the line** -- `go run ./tools/stats` on an
+extracted tree of each tag (`git archive <tag> | tar -x`), 2026-11-28:
+
+| Tag | Directives | Service options | `Cmd*` | `Rply*` |
+|---|---|---|---|---|
+| v3.22.1 | 308 | 13 | 65 | 49 |
+| v4.0.0 | 308 | 14 | 65 | 49 |
+| v4.0.6 | 310 | 14 | 65 | 49 |
+| v4.1.0 (feature line, for contrast) | 344 | 14 | 66 | 50 |
+
+The two extra directives at v4.0.6 are **not new**: they are
+`exec-condition` and `assert-exec-condition`, which v4.0.0 already
+parsed (`pkg/config/parser.go`, matched before the directive switch)
+and documented, but which the discovery tool could not see until a 4.0.x
+fix made it find them (CHANGELOG, v4.0.3 Fixed). Found by diffing the
+discovered names of the two tags. The service-options change from
+v3.22.1 to v4.0.0 (13 to 14) was **not investigated**.
+
+**Behaviour changes** -- section headings of the CHANGELOG at
+[v4.0.6](https://github.com/sunlightlinux/slinit/blob/v4.0.6/CHANGELOG.md):
+
+| Release | Date | Sections |
+|---|---|---|
+| 4.0.1, 4.0.2 | 2026-11-22 | Fixed |
+| 4.0.3 | 2026-11-26 | Security, Changed (23 by the header), Fixed |
+| 4.0.4 | 2026-11-27 | Security, Fixed, Changed (13 by the header) |
+| 4.0.5 | 2026-11-27 | Fixed |
+| 4.0.6 | 2026-11-28 | Fixed |
+
+The 4.0.3 and 4.0.4 entries open by calling themselves "a deliberate
+exception to its own rule": the changes "remove real bugs from the line
+people run", each with a `Compat` note. Two examples of what changed:
+`""` in a command became an empty argument (as in dinit), and start
+hooks of a `run-as` service stopped running as root, with systemd's `+`
+prefix accepted to ask for root again -- new accepted syntax on an LTS
+line, listed under 4.0.3's Security section as the escape hatch for
+that fix.
+
+Whether each of those 36 entries falls under STABILITY.md's Exceptions
+was **not assessed** for this document.
+
+## Related
+
+- [Overview spec](../specs/slinit-service-manager.md), which links the
+  compatibility surfaces.
+- [Finding: v4.0.4's thread-reserve regression](../findings/slinit-thread-reserve-killed-container-pid1.md)
+  -- a fix on the LTS line that broke start-up, and how the CHANGELOG
+  recorded it without rewriting the shipped entry.
+- slinit's [SECURITY.md](https://github.com/sunlightlinux/slinit/blob/v4.1.0/SECURITY.md)
+  lists the supported lines.
