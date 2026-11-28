@@ -1,7 +1,9 @@
 # Dropping the elogind package from Sunlight
 
-**Status:** active; step 1 partly done · **Horizon:** none. No release
-or date is recorded for it in any repository.
+**Status:** active; steps 1–4 done on a demo machine and published on
+2026-11-29 (see [Progress, 2026-11-28](#progress-2026-11-28)) ·
+**Horizon:** none. No release or date is recorded for it in any
+repository.
 
 ## Goal
 
@@ -139,3 +141,79 @@ It adds no new commitment.
   more that Sunlight uses than the uaccess helper, step 2 grows. That is
   why it is listed as a separate step from step 3, and not folded into
   it.
+
+## Progress, 2026-11-28
+
+The sections above are the plan as written before this date and are
+left as they were. This is what was done against it, and how each part
+was checked.
+
+**slinit side, published.** What step 2 called the inventory came out
+as three files the elogind package provided and slinit-logind used: the
+`org.freedesktop.login1` bus policy, the `org.freedesktop.login1.chvt`
+polkit action, and the uaccess/seat udev rules with
+`elogind-uaccess-command`. slinit ships its own since
+[v4.3.0](https://github.com/sunlightlinux/slinit/blob/v4.3.0/CHANGELOG.md),
+with a `slinit-logind uaccess-device` helper for hotplugged devices, and
+[v4.4.0](https://github.com/sunlightlinux/slinit/blob/v4.4.0/CHANGELOG.md)
+adds `slinit-loginctl` in place of elogind's `loginctl`. The bus policy
+turned out to be a blocker the plan did not name: the only other login1
+policy on the demo machine let non-root callers read and nothing else,
+so without elogind's file a desktop session could not call
+`TakeControl` or `Inhibit`.
+
+**Package side, published 2026-11-29.** On slpkgs `next` as of
+[b7a77e0](https://github.com/sunlightlinux/slpkgs/commit/b7a77e033a24afb6455d2c3f60da264ec8f8a05c),
+and the packages built from those templates (slinit, slinit-loginctl and
+slinit-openrc-shims 4.4.0_1, slpam 1.11.0_2, and every package steps 1
+and 3 below name) on the Sunlight mirror. Packages the same build
+rebuilt only as dependencies (dbus, elogind, polkit and others) were not
+published:
+
+- step 1: gdm, lightdm and xdm name `pam_slinit.so`; slim and
+  mate-screensaver drop their `pam_elogind.so` line (slim already
+  includes `system-local-login`; a screen locker opens no session).
+  Checked by applying the gdm and lightdm changes to their upstream
+  sources (gdm 48.0, lightdm 1.33.1) and by reading `/etc/pam.d` in the
+  built packages.
+- step 3: kde-plasma, xfce4, gnome-shell, mate, lxqt, budgie-desktop and
+  cinnamon-session depend on `slpam` instead of `elogind`. xorg-server
+  was left alone: its `elogind` build option is off by default. `slpam`
+  depends on `slinit>=4.3.0`, so the package cannot go while an slinit
+  without the policy and rules stays.
+- `loginctl` is a subpackage, `slinit-loginctl`, which conflicts with
+  elogind: elogind owns `/usr/bin/loginctl` and `loginctl(1)` as well.
+
+**Step 4, on one machine.** On the demo VM (Plasma with SDDM), with the
+packages above installed from a local repository, `xbps-remove elogind`
+succeeded, the initramfs was regenerated, and after a reboot: the SDDM
+greeter had an active session and the ACLs on the card, sound and rfkill
+nodes; an ssh login and a `login(1)` login (started outside any session)
+each got a session with `XDG_SESSION_ID` and its own cgroup; a device
+whose ACL was cleared got it back from `udevadm trigger` through
+`73-slinit-seat-late.rules`; a Plasma Wayland session through a
+temporary SDDM autologin got the card and input devices in KWin, polkit's
+`allow_active` and `CanPowerOff`=yes; `slpam-audit` reported nothing.
+What remains of elogind there is `libelogind`, outside this plan.
+
+GDM and GNOME were then installed on the same VM from the same branch
+(gdm 48.0, gnome-shell 48.7; 82 packages, elogind not among them) and
+started in place of SDDM for the test. The GDM greeter got a greeter
+session on seat0 with the card and sound ACLs, and a GNOME Wayland
+session through a temporary GDM autologin got an active session, the
+card ACL and the card and input devices in gnome-shell. The session's
+`Desktop` stayed empty: GDM opens the PAM session before it sends
+`XDG_SESSION_DESKTOP` (gdm 48.0, `daemon/gdm-session.c`, where
+`set_up_session_environment` runs in the start-program step), so a
+module reading it at `pam_open_session`, as this one does, cannot see
+it. Whether elogind's module fares differently was not checked.
+
+LightDM (1.33.1 from the branch, with Void's GTK greeter) was tried the
+same way: the greeter got a greeter session with the card ACL, and an
+autologin into Plasma Wayland an active session with the card ACL and
+KWin running. Its sessions show the tty as `tty/7`: LightDM's
+`src/wayland-session.c` (1.33.1) formats the tty as `/dev/tty/%d`; the
+VT number itself comes through as 7.
+
+GDM, GNOME and LightDM were removed again and SDDM put back. XFCE, xdm
+and slim were not tried, and no machine other than that VM.
