@@ -4,10 +4,10 @@
 
 This page indexes what is open, not a schedule. It lists only items with
 a recorded public source, and each item links to that source rather
-than restating it. When an item closes, its row gets a status change
-here, not a deletion. Items that exist only in private working notes
-are left out on purpose. A row whose source moves on goes stale; check
-the linked file at its current tag before acting on a row.
+than restating it. When an item closes, it moves to "Closed" with its
+evidence; it is not deleted. Items that exist only in private working
+notes are left out on purpose. An item whose source moves on goes
+stale; check the linked file at its current tag before acting on it.
 
 For slinit's release rules and branch workflow, see
 [release-slinit-4x-lts.md](release-slinit-4x-lts.md).
@@ -20,14 +20,86 @@ and an init whose known gaps are written down.
 
 ## Items
 
-| # | Item | Status | Source |
-|---|------|--------|--------|
-| 1 | **slinstaller: install in a VM.** The project's own rule says a VM install under QEMU with OVMF is "the only honest test" for partitioning, `mkfs` and bootloader steps. 2.2.0 and 2.3.0 both state "No install in a VM was made for this release". 2.3.1 changed only the Go toolchain. | **open** | [CHANGELOG.md @ v2.3.1](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/CHANGELOG.md) ("What is verified" in 2.3.0 and 2.2.0); [CLAUDE.md @ v2.3.1](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/CLAUDE.md) ("Verification in slinstaller") |
-| 2 | **slinstaller on the ISO as a package.** The packaging guide still has the binary built by hand with `go build` and dropped into the ISO. No slinstaller package template is on any pushed slpkgs branch (`git -C pkgs ls-tree slgh/main`). The ISO script the guide names is not in a public repository. | **open**; template not published | [doc/packaging.md @ v2.3.1](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/doc/packaging.md), section 1 |
-| 3 | **Installed systems update from the Sunlight mirror.** slinstaller writes the mirror into the target's `/etc/xbps.d/10-sunlight.conf`, so an installed system no longer sees only Void's repository. | **done** in slinstaller v2.1.0 | [`8b2a18f`](https://github.com/sunlightlinux/slinstaller/commit/8b2a18fafdea448451cc9722976fb1bcd5986724) (`git tag --contains` gives v2.1.0 first) |
-| 4 | **Drop the elogind package.** `pam_slinit.so` replaces `pam_elogind.so` on the login path. The elogind *package* stays, though: `gnome-shell` and `xfce4` depend on it, and the dependency has to change in slpkgs. A display manager's greeter stack may still name `pam_elogind.so`. | **blocked** on distro-side packaging work, which no pushed slpkgs ref contains yet (slpkgs README: "early bootstrap"); the plan is [slpam-dropping-the-elogind-package.md](slpam-dropping-the-elogind-package.md) | [slpam TODO.md @ v1.11.0](https://github.com/sunlightlinux/slpam/blob/v1.11.0/TODO.md), section 6; [slpam README.md @ v1.11.0](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md), "Status"; [slinit roadmap @ v4.1.0](https://github.com/sunlightlinux/slinit/blob/v4.1.0/doc/roadmap.md) |
-| 5 | **slpam on real logins.** No test covers a display manager login, a console login on a real VT, or the X display path. Session limits are sent, but slinit-logind does not apply them to the session's cgroup yet. | **open** | [slpam TODO.md @ v1.11.0](https://github.com/sunlightlinux/slpam/blob/v1.11.0/TODO.md), sections 1-5 |
-| 6 | **slinit's own open items**: three intermittent test failures (recorded there as resolved or quiesced), more transition-harness scenarios (restart and pin paths), and a start failure seen once, only after a soft reboot. | **open** | [doc/roadmap.md @ v4.1.0, "Open now"](https://github.com/sunlightlinux/slinit/blob/v4.1.0/doc/roadmap.md#open-now) |
+| # | Item | Status |
+|---|------|--------|
+| 1 | [slinstaller: install in a VM](#1-slinstaller-install-in-a-vm) | open |
+| 2 | [slinstaller on the ISO as a package](#2-slinstaller-on-the-iso-as-a-package) | open |
+| 4 | [Drop the elogind package](#4-drop-the-elogind-package) | blocked |
+| 5 | [slpam on real logins](#5-slpam-on-real-logins) | open |
+| 6 | [slinit's own open items](#6-slinits-own-open-items) | open |
+
+Item 3 is closed; see [Closed](#closed). Numbers are kept stable so
+that a reference to "item 4" elsewhere stays correct.
+
+### 1. slinstaller: install in a VM
+
+**Open.** No install in a VM was made for 2.2.0 or 2.3.0, and 2.3.1
+changed only the Go toolchain. slinstaller's own CLAUDE.md calls a VM
+install under OVMF "the only honest test" of its partitioning and
+bootloader steps. Evidence:
+[requirement, "How it is verified"](../requirements/slinstaller-installed-system-boots-slinit.md#how-it-is-verified).
+
+### 2. slinstaller on the ISO as a package
+
+**Open; template not published.** The packaging guide still has the
+binary built by hand with `go build` and dropped into the ISO. No
+`srcpkgs/slinstaller` exists on either pushed slpkgs branch, `main`
+(`99cb146`) or `mainline-check` (`6dcf0aa`). The ISO script the guide
+names is not in a public repository.
+
+Source:
+[doc/packaging.md @ v2.3.1](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/doc/packaging.md),
+section 1.
+
+### 4. Drop the elogind package
+
+**Blocked** on distro-side packaging work that no pushed slpkgs ref
+contains yet (slpkgs README: "early bootstrap"). How far the login path
+is off elogind today is in
+[the requirement](../requirements/slpam-login-without-elogind.md); the
+packages that still depend on elogind, and the order of work, are in
+[the plan](slpam-dropping-the-elogind-package.md).
+
+Sources:
+[slpam TODO.md @ v1.11.0](https://github.com/sunlightlinux/slpam/blob/v1.11.0/TODO.md),
+section 6;
+[slpam README.md @ v1.11.0](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md),
+"Status";
+[slinit roadmap @ v4.1.0](https://github.com/sunlightlinux/slinit/blob/v4.1.0/doc/roadmap.md).
+
+### 5. slpam on real logins
+
+**Open.** Two gaps, both described in the session spec: limits that
+are sent but not applied
+([Resource limits](../specs/slpam-login-session-architecture.md#resource-limits)),
+and no automated test of a display-manager login, a console login on a
+real VT or the X display path
+([Open questions](../specs/slpam-login-session-architecture.md#open-questions)).
+slpam records the same in
+[TODO.md @ v1.11.0](https://github.com/sunlightlinux/slpam/blob/v1.11.0/TODO.md),
+section 5.
+
+### 6. slinit's own open items
+
+**Open.** A `VirtualTTY` close hang seen once in CI and not reproduced
+since (the other two intermittent failures are recorded as resolved),
+more transition-harness scenarios (restart and pin paths), and a start
+failure seen once, only after a soft reboot.
+
+Source:
+[doc/roadmap.md @ v4.1.0, "Open now"](https://github.com/sunlightlinux/slinit/blob/v4.1.0/doc/roadmap.md#open-now).
+
+### Closed
+
+- **3. Installed systems update from the Sunlight mirror.** slinstaller
+  writes the mirror into the target's `/etc/xbps.d/10-sunlight.conf`,
+  so an installed system no longer sees only Void's repository. Done in
+  slinstaller v2.1.0
+  ([`8b2a18f`](https://github.com/sunlightlinux/slinstaller/commit/8b2a18fafdea448451cc9722976fb1bcd5986724);
+  `git tag --contains` gives v2.1.0 first). It closed before this page
+  existed; the
+  [requirement](../requirements/slinstaller-target-updates-from-sunlight-mirror.md)
+  records what is still partial.
 
 ## Order of work, and why that order
 
@@ -51,8 +123,8 @@ run in parallel; it is about the module, not the package.
 
 ## Known risks
 
-- **Item 1 needs a machine that can run a UEFI VM**, and an install
-  takes long enough that it has been skipped for two releases running.
+- **Item 1 needs a machine that can run a UEFI VM**; none was made for
+  2.2.0 or 2.3.0.
 - **Item 4 is two pieces of work in two repositories.** slpam's TODO
   says so: "Plan both halves or elogind stays installed regardless of
   how good the module is."
