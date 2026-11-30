@@ -169,14 +169,14 @@ hold on a released slinit. The module says so too
 ([README](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#where-it-still-differs-from-pam_systemd)).
 
 Slinit commit
-[`23282350`](https://github.com/sunlightlinux/slinit/commit/2328235032fcb5d5fe927d041d003cfb6544b086)
+[`b0cbceec`](https://github.com/sunlightlinux/slinit/commit/b0cbceec83f394ad148da80ced0432c2ad383279)
 (branch [`dev/logind-session-limits-20261130`](https://github.com/sunlightlinux/slinit/tree/dev/logind-session-limits-20261130), unreleased) applies them to the session's
 `c<N>` cgroup: `memory.max`, `pids.max`, `cpu.weight` (or `cpu.idle`
 for `idle`), `io.weight`, and a `RuntimeMaxUSec` timer that terminates
 the session. A limit the kernel will not take is logged and the
 others hold, as systemd applies a scope's attributes (changed after
 review in
-[`1a34b1c9`](https://github.com/sunlightlinux/slinit/commit/1a34b1c9);
+[`e6452b61`](https://github.com/sunlightlinux/slinit/commit/e6452b61);
 the first version refused the whole session, and the module then
 registered it with no limits at all). slpam's
 real-daemon e2e checks the files while a login is held open
@@ -260,7 +260,7 @@ The module's own list is in
   from the environment.
 
   **Answered on 2026-11-30** (slinit
-  [`9c27f719`](https://github.com/sunlightlinux/slinit/commit/9c27f719),
+  [`3b129008`](https://github.com/sunlightlinux/slinit/commit/3b129008),
   branch [`dev/logind-session-limits-20261130`](https://github.com/sunlightlinux/slinit/tree/dev/logind-session-limits-20261130), unreleased): all of systemd's
   checks, with its error names (`NoSuchSeat` for an unregistered seat).
   The same change found a worse gap behind this one: the daemon wrote
