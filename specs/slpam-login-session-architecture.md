@@ -173,8 +173,12 @@ Slinit commit
 (branch [`dev/logind-session-limits-20261130`](https://github.com/sunlightlinux/slinit/tree/dev/logind-session-limits-20261130), unreleased) applies them to the session's
 `c<N>` cgroup: `memory.max`, `pids.max`, `cpu.weight` (or `cpu.idle`
 for `idle`), `io.weight`, and a `RuntimeMaxUSec` timer that terminates
-the session. A limit it cannot write refuses the session; the module
-then registers it without the limits, with a warning. slpam's
+the session. A limit the kernel will not take is logged and the
+others hold, as systemd applies a scope's attributes (changed after
+review in
+[`1a34b1c9`](https://github.com/sunlightlinux/slinit/commit/1a34b1c9);
+the first version refused the whole session, and the module then
+registered it with no limits at all). slpam's
 real-daemon e2e checks the files while a login is held open
 (`SLPAM_E2E_LIMITS=1`), and passed against that build on 2026-11-30.
 
