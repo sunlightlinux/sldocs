@@ -48,8 +48,8 @@ findings about defects that have not yet shipped a fix.
 
 | | requirements | specs | plans | config | findings |
 |---|---|---|---|---|---|
-| **slinit** | [task limits](requirements/slinit-pid1-survives-task-limits.md), [signals](requirements/slinit-pid1-survives-signals.md), [LTS fixes only](requirements/slinit-lts-fixes-only.md) | [service manager](specs/slinit-service-manager.md) | [4.0 LTS and 4.1](plans/release-slinit-4x-lts.md) | | [9 findings](#findings) |
-| **slpam** | [login without elogind](requirements/slpam-login-without-elogind.md) | [login sessions over login1](specs/slpam-login-session-architecture.md) | [dropping elogind](plans/slpam-dropping-the-elogind-package.md) | | [3 findings](#findings) |
+| **slinit** | [task limits](requirements/slinit-pid1-survives-task-limits.md), [signals](requirements/slinit-pid1-survives-signals.md), [LTS fixes only](requirements/slinit-lts-fixes-only.md) | [service manager](specs/slinit-service-manager.md) | [4.0 LTS and 4.1](plans/release-slinit-4x-lts.md) | | [10 findings](#findings) |
+| **slpam** | [login without elogind](requirements/slpam-login-without-elogind.md) | [login sessions over login1](specs/slpam-login-session-architecture.md) | [dropping elogind](plans/slpam-dropping-the-elogind-package.md) | | [4 findings](#findings) |
 | **slinstaller** | [boots slinit](requirements/slinstaller-installed-system-boots-slinit.md), [Sunlight mirror](requirements/slinstaller-target-updates-from-sunlight-mirror.md) | [install pipeline](specs/slinstaller-install-pipeline.md) | | | [4 findings](#findings) |
 | **slkernel** | | [release tags](specs/slkernel-release-tags.md) | | [kernel config](config/slkernel-kernel-config.md) | |
 
@@ -61,6 +61,7 @@ fix is in a released tag, named in its header.
 **slinit**
 
 - [slinit-logind leaked one session cgroup per logout: the rmdir ran from inside the session](findings/slinit-logind-session-scope-leak.md)
+- [slinit-logind wrote session strings unquoted into the records polkit reads](findings/slinit-logind-unquoted-session-records.md)
 - [Ctrl+Alt+Del killed PID 1: the shutdown signals were claimed 1600 lines into main](findings/slinit-pid1-signals-claimed-late.md)
 - [protect-proc changed the host's /proc: procfs options belong to the superblock](findings/slinit-protect-proc-remounted-host-proc.md)
 - [PID 1's reaper took children before their waiters did: lost exit codes and a failing service reported STARTED](findings/slinit-reaper-stole-exit-statuses.md)
@@ -75,6 +76,7 @@ fix is in a released tag, named in its header.
 - [pam_slinit.so closed the session FIFO, so elogind ended every session at once](findings/slpam-closed-fifo-ended-elogind-sessions.md)
 - [pam_slinit.so passed unchecked input to libdbus: invalid UTF-8 aborted sshd, and the environment chose the bus](findings/slpam-untrusted-strings-and-bus-address.md)
 - [A dbus-daemon that stopped answering hung every login, root's included](findings/slpam-wedged-dbus-hung-every-login.md)
+- [A dbus-daemon with a full listen queue still hung every login](findings/slpam-full-bus-queue-hung-login.md)
 
 **slinstaller**
 
