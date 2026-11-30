@@ -109,7 +109,7 @@ It adds no new commitment.
   `elogind` package.
 - **Enforcing session resource limits in slinit-logind.** elogind
   refuses limits too, so dropping it loses nothing here. (Since done, on
-  slinit branch `dev/logind-session-limits-20261130`, unreleased.)
+  slinit `main` after v4.8.0, unreleased.)
 - **Moving slinit-logind to systemd's nested cgroup layout.** The flat
   layout exists for libelogind's parser
   ([spec, Deliberate divergences](../specs/slpam-login-session-architecture.md#deliberate-divergences)).

@@ -4,8 +4,8 @@
 end to end. No automated test covers a display-manager login or a
 console login on a real VT. As of slpam v1.11.0 and slinit v4.1.0 /
 v4.0.6 (2026-11-28). Resource limits are sent by the module and, on
-slinit branch [`dev/logind-session-limits-20261130`](https://github.com/sunlightlinux/slinit/tree/dev/logind-session-limits-20261130) (2026-11-30, not yet released),
-applied by slinit-logind; the same branch adds systemd's CreateSession
+slinit `main` after v4.8.0 (`5597057f`) (2026-11-30, not yet released),
+applied by slinit-logind; the same work adds systemd's CreateSession
 checks (see Open questions).
 
 ## Scope
@@ -170,7 +170,7 @@ hold on a released slinit. The module says so too
 
 Slinit commit
 [`b0cbceec`](https://github.com/sunlightlinux/slinit/commit/b0cbceec83f394ad148da80ced0432c2ad383279)
-(branch [`dev/logind-session-limits-20261130`](https://github.com/sunlightlinux/slinit/tree/dev/logind-session-limits-20261130), unreleased) applies them to the session's
+(on slinit `main` after v4.8.0 (`5597057f`), unreleased) applies them to the session's
 `c<N>` cgroup: `memory.max`, `pids.max`, `cpu.weight` (or `cpu.idle`
 for `idle`), `io.weight`, and a `RuntimeMaxUSec` timer that terminates
 the session. A limit the kernel will not take is logged and the
@@ -241,7 +241,7 @@ The module's own list is in
 ## Open questions
 
 - **Who enforces session limits, and on which cgroup?** Answered on
-  slinit branch [`dev/logind-session-limits-20261130`](https://github.com/sunlightlinux/slinit/tree/dev/logind-session-limits-20261130) (unreleased): slinit-logind,
+  slinit `main` after v4.8.0 (`5597057f`) (unreleased): slinit-logind,
   on the flat `c<N>` cgroup (see Resource limits above). The user's
   `user-<uid>.slice` carries no limits.
 - **How much input validation belongs in the daemon?** In
@@ -261,7 +261,7 @@ The module's own list is in
 
   **Answered on 2026-11-30** (slinit
   [`3b129008`](https://github.com/sunlightlinux/slinit/commit/3b129008),
-  branch [`dev/logind-session-limits-20261130`](https://github.com/sunlightlinux/slinit/tree/dev/logind-session-limits-20261130), unreleased): all of systemd's
+  on `main` after v4.8.0 (`5597057f`), unreleased): all of systemd's
   checks, with its error names (`NoSuchSeat` for an unregistered seat).
   The same change found a worse gap behind this one: the daemon wrote
   these strings into `/run/systemd/sessions/<id>` unquoted, so a desktop
@@ -273,7 +273,7 @@ The module's own list is in
   module through a mock. Nothing automated covers a greeter handing its
   VT to a user session
   ([slpam README, "Testing"](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#testing)).
-  Since 2026-11-30, on slpam branch `dev/features-20261130` (not
+  Since 2026-11-30, on slpam `main` after v1.12.0 (`ea383ac`, not
   released), the daemon's half is covered against the real
   slinit-logind: a greeter holding seat0's VT, the user's session opening
   on it, a second non-greeter session refused with `SessionBusy`
