@@ -108,7 +108,8 @@ It adds no new commitment.
   roadmap calls it distribution work. It does not block removing the
   `elogind` package.
 - **Enforcing session resource limits in slinit-logind.** elogind
-  refuses limits too, so dropping it loses nothing here.
+  refuses limits too, so dropping it loses nothing here. (Since done, on
+  slinit branch `dev/logind-session-limits-20261130`, unreleased.)
 - **Moving slinit-logind to systemd's nested cgroup layout.** The flat
   layout exists for libelogind's parser
   ([spec, Deliberate divergences](../specs/slpam-login-session-architecture.md#deliberate-divergences)).

@@ -1,10 +1,12 @@
 # Login sessions: pam_slinit.so and slinit-logind over login1
 
 **Status:** partial. Sessions are registered, tracked and released
-end to end. Resource limits are sent by the module but not applied by
-slinit-logind, and no automated test covers a display-manager login or
-a console login on a real VT. As of slpam v1.11.0 and slinit v4.1.0 /
-v4.0.6 (2026-11-28).
+end to end. No automated test covers a display-manager login or a
+console login on a real VT. As of slpam v1.11.0 and slinit v4.1.0 /
+v4.0.6 (2026-11-28). Resource limits are sent by the module and, on
+slinit branch [`dev/logind-session-limits-20261130`](https://github.com/sunlightlinux/slinit/tree/dev/logind-session-limits-20261130) (2026-11-30, not yet released),
+applied by slinit-logind; the same branch adds systemd's CreateSession
+checks (see Open questions).
 
 ## Scope
 
@@ -163,8 +165,18 @@ and on main `0bc90bb`. Method:
 five lines at each ref. All are the type comment, the two signatures
 and the pass-through from `CreateSessionWithPIDFD` to `CreateSession`.
 None of them reads the values. A limit set this way therefore does not
-hold on Sunlight today. The module says so too
+hold on a released slinit. The module says so too
 ([README](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#where-it-still-differs-from-pam_systemd)).
+
+Slinit commit
+[`23282350`](https://github.com/sunlightlinux/slinit/commit/2328235032fcb5d5fe927d041d003cfb6544b086)
+(branch [`dev/logind-session-limits-20261130`](https://github.com/sunlightlinux/slinit/tree/dev/logind-session-limits-20261130), unreleased) applies them to the session's
+`c<N>` cgroup: `memory.max`, `pids.max`, `cpu.weight` (or `cpu.idle`
+for `idle`), `io.weight`, and a `RuntimeMaxUSec` timer that terminates
+the session. A limit it cannot write refuses the session; the module
+then registers it without the limits, with a warning. slpam's
+real-daemon e2e checks the files while a login is held open
+(`SLPAM_E2E_LIMITS=1`), and passed against that build on 2026-11-30.
 
 ### What is inherited, and from where
 
@@ -224,13 +236,10 @@ The module's own list is in
 
 ## Open questions
 
-- **Who enforces session limits, and on which cgroup?** The module
-  already sends them, so this is daemon work. The flat `c<N>` layout
-  decides where `memory.max` and similar files would be written. That
-  makes it a responsibility question as much as an implementation one.
-  No plan for it is recorded in slinit's
-  [roadmap](https://github.com/sunlightlinux/slinit/blob/v4.1.0/doc/roadmap.md)
-  as of v4.1.0.
+- **Who enforces session limits, and on which cgroup?** Answered on
+  slinit branch [`dev/logind-session-limits-20261130`](https://github.com/sunlightlinux/slinit/tree/dev/logind-session-limits-20261130) (unreleased): slinit-logind,
+  on the flat `c<N>` cgroup (see Resource limits above). The user's
+  `user-<uid>.slice` carries no limits.
 - **How much input validation belongs in the daemon?** In
   `manager_create_session_by_bus`, systemd v262 checks four things
   before it creates a session. slinit-logind at v4.1.0 checks none of
@@ -244,8 +253,17 @@ The module's own list is in
   It stores type and class as given. `CreateSession` is root-only, so
   the input comes from a PAM module running as root. But `class=greeter`
   is what allows a session to share a VT, and the module takes the class
-  from the environment. This document records the gap. Whether it is
-  acceptable has not been decided anywhere.
+  from the environment.
+
+  **Answered on 2026-11-30** (slinit
+  [`9c27f719`](https://github.com/sunlightlinux/slinit/commit/9c27f719),
+  branch [`dev/logind-session-limits-20261130`](https://github.com/sunlightlinux/slinit/tree/dev/logind-session-limits-20261130), unreleased): all of systemd's
+  checks, with its error names (`NoSuchSeat` for an unregistered seat).
+  The same change found a worse gap behind this one: the daemon wrote
+  these strings into `/run/systemd/sessions/<id>` unquoted, so a desktop
+  of `x\nUID=0\nACTIVE=1` gave the session root's uid and made it active
+  to anything asking sd-login, polkit included. They are now quoted as
+  systemd's `env_file_fputs_assignment()` quotes them.
 - **The display-manager path is untested.** slpam's suites cover
   `login(1)` and `sshd` against the real daemon in a container, and the
   module through a mock. Nothing automated covers a greeter handing its

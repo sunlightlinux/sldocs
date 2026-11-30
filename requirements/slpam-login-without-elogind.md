@@ -98,7 +98,8 @@ command that lists them, are in
 ### A caveat on "works"
 
 Session resource limits set through `pam_set_data()` are sent but not
-enforced by slinit-logind
+enforced by a released slinit-logind (the enforcement is on slinit
+branch `dev/logind-session-limits-20261130`, not yet released)
 ([spec, Resource limits](../specs/slpam-login-session-architecture.md#resource-limits)).
 A system that relied on `pam_systemd` enforcing them loses that
 silently. This does not affect logging in.
