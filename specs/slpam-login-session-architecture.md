@@ -273,3 +273,11 @@ The module's own list is in
   module through a mock. Nothing automated covers a greeter handing its
   VT to a user session
   ([slpam README, "Testing"](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#testing)).
+  Since 2026-11-30, on slpam branch `dev/features-20261130` (not
+  released), the daemon's half is covered against the real
+  slinit-logind: a greeter holding seat0's VT, the user's session opening
+  on it, a second non-greeter session refused with `SessionBusy`
+  (`test_a_display_manager_hands_its_vt_to_the_user`), and elogind 252's
+  own `pam_elogind.so` getting a session for a greeter and for the user
+  on its VT (`tests/integration/pam-elogind.sh`). A display manager
+  itself is still not run anywhere.
