@@ -6,7 +6,14 @@ console login on a real VT. As of slpam v1.11.0 and slinit v4.1.0 /
 v4.0.6 (2026-11-28). Resource limits are sent by the module and, on
 slinit `main` after v4.8.0 (`5597057f`) (2026-11-30, not yet released),
 applied by slinit-logind; the same work adds systemd's CreateSession
-checks (see Open questions).
+checks (see Open questions). Both were released on 2026-11-30, in slinit
+v4.9.0 and slpam v1.13.0.
+
+**Not released, on branches (2026-12-01):** registration over systemd's
+Varlink interface `io.systemd.Login` as well as login1, which lets a
+login get a session with the dbus-daemon stopped (see The calls), and
+systemd JSON user records read at login. slpam `dev/features-20261201`,
+slinit `dev/logind-20261201`. Nothing below describes them as shipped.
 
 ## Scope
 
@@ -58,6 +65,18 @@ links there and does not repeat it:
 | `CreateSession` | Used only when the call above fails with `UnknownMethod`. | Root only. Same signature and same return tuple as systemd's. |
 | `ReleaseSession` | At close, and only for a session this PAM handle created. | Allowed from inside the session it names, or from root. |
 | `Inhibit` | Only with `inhibit=` or `XDG_SESSION_INHIBIT`. | Rules in slinit-logind(8), "Who may call what". |
+
+On the unreleased branches named in Status, the module first tries
+`io.systemd.Login.CreateSession` on `/run/systemd/io.systemd.Login`,
+when it has no resource limits to send (the Varlink interface has no
+field for them, as in `pam_systemd`), and falls back to the calls above
+when the socket is absent or the method unknown. A failure after the
+request was sent is not retried over D-Bus, since the daemon may already
+have created the session. The rules are in slpam's DESIGN.md, "Varlink
+first, then D-Bus", on that branch; slpam's integration suite logs in
+through `login -f` and sshd against slinit-logind from that branch with
+the dbus-daemon stopped by `SIGSTOP` (`tests/integration/run.py`, class
+`Varlink`).
 
 Sources: the module's calls are in
 [`src/login1.c`](https://github.com/sunlightlinux/slpam/blob/v1.11.0/src/login1.c).
