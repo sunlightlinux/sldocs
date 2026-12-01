@@ -3,11 +3,12 @@
 **Status:** partial. Sessions are registered, tracked and released
 end to end. No automated test covers a display-manager login or a
 console login on a real VT. As of slpam v1.11.0 and slinit v4.1.0 /
-v4.0.6 (2026-11-28). Resource limits are sent by the module and, on
-slinit `main` after v4.8.0 (`5597057f`) (2026-11-30, not yet released),
-applied by slinit-logind; the same work adds systemd's CreateSession
-checks (see Open questions). Both were released on 2026-11-30, in slinit
-v4.9.0 and slpam v1.13.0.
+v4.0.6 (2026-11-28). Resource limits are sent by the module and
+applied by slinit-logind from v4.9.0 (`5597057f`); the same work adds
+systemd's CreateSession checks (see Open questions). Both were released
+on 2026-11-30, in slinit v4.9.0 and slpam v1.13.0. (Until 2026-12-01 this
+paragraph also called that work unreleased, as it was a few hours
+before the cut.)
 
 **Registration over Varlink: released on 2026-12-01, in slpam 1.14.0
 and slinit 4.11.0.** The module registers over systemd's Varlink
@@ -197,7 +198,7 @@ hold on a released slinit. The module says so too
 
 Slinit commit
 [`b0cbceec`](https://github.com/sunlightlinux/slinit/commit/b0cbceec83f394ad148da80ced0432c2ad383279)
-(on slinit `main` after v4.8.0 (`5597057f`), unreleased) applies them to the session's
+(released in slinit v4.9.0) applies them to the session's
 `c<N>` cgroup: `memory.max`, `pids.max`, `cpu.weight` (or `cpu.idle`
 for `idle`), `io.weight`, and a `RuntimeMaxUSec` timer that terminates
 the session. A limit the kernel will not take is logged and the
@@ -267,8 +268,8 @@ The module's own list is in
 
 ## Open questions
 
-- **Who enforces session limits, and on which cgroup?** Answered on
-  slinit `main` after v4.8.0 (`5597057f`) (unreleased): slinit-logind,
+- **Who enforces session limits, and on which cgroup?** Answered in
+  slinit v4.9.0 (`5597057f`): slinit-logind,
   on the flat `c<N>` cgroup (see Resource limits above). The user's
   `user-<uid>.slice` carries no limits.
 - **How much input validation belongs in the daemon?** In
@@ -288,7 +289,7 @@ The module's own list is in
 
   **Answered on 2026-11-30** (slinit
   [`3b129008`](https://github.com/sunlightlinux/slinit/commit/3b129008),
-  on `main` after v4.8.0 (`5597057f`), unreleased): all of systemd's
+  released in v4.9.0): all of systemd's
   checks, with its error names (`NoSuchSeat` for an unregistered seat).
   The same change found a worse gap behind this one: the daemon wrote
   these strings into `/run/systemd/sessions/<id>` unquoted, so a desktop

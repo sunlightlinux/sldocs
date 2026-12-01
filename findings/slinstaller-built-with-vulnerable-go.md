@@ -56,9 +56,9 @@ None recorded.
 
 - **A `govulncheck` CI job.** One now exists
   ([c594002](https://github.com/sunlightlinux/slinstaller/commit/c5940023a870cbf67f27a7bbb0a0375cb8c1fa9c),
-  pinned scanner, fails on reachable findings). Note that it is **not
-  in a release yet**: it is in the `[Unreleased]` section of the
-  changelog, after v2.3.1.
+  pinned scanner, fails on reachable findings). When this was
+  written it was not in a release yet; **Update 2026-12-01.** it shipped in v2.4.0
+  (2026-11-29).
 - **Scanning what ships, not the source tree.**
   `govulncheck -mode=binary` on the artifact reports the Go that
   actually built it.

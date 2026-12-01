@@ -2,7 +2,9 @@
 
 **Status:** active · **Horizon:** 4.0.x until six months after the next
 LTS line ships (no date set); 4.1.x and later as ordinary releases.
-State as of 2026-11-28: v4.1.0 and v4.0.6 cut that day.
+State as of 2026-11-28: v4.1.0 and v4.0.6 cut that day. On 2026-12-01
+the feature line is at v4.12.0 and v4.0.6 is still the newest 4.0.x;
+the rest of this document is as of 2026-11-28.
 
 The rules themselves live in slinit's own
 [STABILITY.md, "Long-term support"](https://github.com/sunlightlinux/slinit/blob/v4.1.0/STABILITY.md#long-term-support)

@@ -1,7 +1,8 @@
 # slinit: a dinit-compatible service manager and init
 
-**Status:** implemented — current releases v4.1.0 (feature line) and
-v4.0.6 (long-term-support line), both tagged 2026-11-28. This document
+**Status:** implemented — read at v4.1.0 (feature line) and v4.0.6
+(long-term-support line), both tagged 2026-11-28. On 2026-12-01 the
+feature line is at v4.12.0 and v4.0.6 is still the newest 4.0.x. This document
 is an overview: it says what slinit inherits, from where, and where it
 deliberately differs. The reference for every directive, option and
 command is slinit's own manual, linked below, and is not restated here.

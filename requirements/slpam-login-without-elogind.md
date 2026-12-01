@@ -12,6 +12,16 @@ machine. The gdm and lightdm greeters still use `pam_elogind.so`. The
 elogind *package* is still installed and still required. As of slpam
 v1.11.0 and slinit v4.1.0 / v4.0.6 (2026-11-28).
 
+**Update 2026-12-01.** The paragraph above is out of date in two places. Since
+2026-11-29 the gdm, lightdm and xdm stacks on slpkgs' `next` name
+`pam_slinit.so` as well, and the desktop packages depend on `slpam`
+instead of elogind; on one demo VM `xbps-remove elogind` succeeded and
+SDDM, GDM, LightDM, ssh and `login(1)` logins each got a session
+([the plan, Progress](../plans/slpam-dropping-the-elogind-package.md#progress-2026-11-28)).
+Both levels have therefore been met on one machine. The status stays
+"partially met": no automated check covers either level, and nothing
+records them on a second machine.
+
 ## What is required
 
 The requirement has two levels. Only the first is close to met.
@@ -90,16 +100,18 @@ included, with sources, is in
 
 ### Level 2
 
-Level 2 is not met, and no check exists beyond trying to remove the
-package. The desktop packages whose `depends` block it, with the
+Level 2 was not met when this was written. **Update 2026-12-01.** It has been met on one
+demo VM since 2026-11-29 (see the Status); no check exists beyond trying
+to remove the package. The desktop packages whose `depends` block it, with the
 command that lists them, are in
 [the plan, step 3](../plans/slpam-dropping-the-elogind-package.md#order-of-work-and-why-that-order).
 
 ### A caveat on "works"
 
 Session resource limits set through `pam_set_data()` are sent but not
-enforced by a released slinit-logind (the enforcement is on slinit
-`main` after v4.8.0, not yet released)
+enforced by a released slinit-logind (the enforcement was on slinit
+`main` after v4.8.0 when this was written; **Update 2026-12-01.** it was released
+on 2026-11-30 in v4.9.0)
 ([spec, Resource limits](../specs/slpam-login-session-architecture.md#resource-limits)).
 A system that relied on `pam_systemd` enforcing them loses that
 silently. This does not affect logging in.

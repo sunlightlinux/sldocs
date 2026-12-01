@@ -61,6 +61,6 @@ between the two still blocks, and `TODO.md` says so.
 Filling the queue instead of stopping the daemon. The e2e case
 `test_a_bus_whose_queue_is_full_does_not_hold_the_login` (slpam
 [`71e27c5`](https://github.com/sunlightlinux/slpam/commit/71e27c5),
-after v1.13.0, on branch `dev/features-20261201`, not yet released) builds a module whose bus is a socket nobody accepts on,
+after v1.13.0; released in v1.14.0 on 2026-12-01) builds a module whose bus is a socket nobody accepts on,
 fills its queue and requires the login to fail in under five seconds;
 with the probe removed it waits out its 60-second limit.

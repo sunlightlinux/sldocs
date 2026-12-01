@@ -1,6 +1,8 @@
 # slinstaller's install pipeline
 
-**Status:** implemented (v2.3.1). The stages, their order and the
+**Status:** implemented (as read at v2.3.1; the stage list is unchanged
+at v2.6.0, which adds a refusal of bad `services:` names before the
+wipe in 2.4.0 and a hostonly initramfs in 2.6.0, not described here). The stages, their order and the
 safety gates below are what the code does and what its tests check.
 What happens past the mount (bootloader, first boot) is tested
 automatically only with recorded commands and in a user namespace; the
@@ -177,8 +179,10 @@ doc/architecture.md); they mean the mechanisms and semantics, and say
 "reimplemented (not copied)". Its CLAUDE.md, however, tells
 contributors to check clr-installer "for both *behavior* and
 *structure*", which sits uneasily with the clean-room rule above; that
-inconsistency has not yet been raised in the slinstaller repository,
-and is not settled here.
+inconsistency had not been raised in the slinstaller repository when
+this was written. **Update 2026-12-01.** It was settled there in `85442de`, first
+released in v2.4.0: CLAUDE.md now says not to mirror clr-installer's
+package structure, type names or function layout.
 
 Other divergences, each recorded in doc/port-status.md: `xbps` replaces
 `swupd`; telemetry, the GTK GUI and ISO generation are not ported;

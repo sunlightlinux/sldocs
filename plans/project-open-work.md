@@ -48,7 +48,10 @@ section 1.
 
 ### 4. Drop the elogind package
 
-**Open.** Listed as blocked until 2026-11-28, because no pushed slpkgs
+**Open, steps 1-4 done on one machine.** **Update 2026-12-01.** The plan's steps
+1-4 were published on 2026-11-29 and `xbps-remove elogind` succeeded on
+a demo VM (see [the plan](slpam-dropping-the-elogind-package.md)); whether
+to close this item is the maintainer's call. Listed as blocked until 2026-11-28, because no pushed slpkgs
 ref carried the Sunlight packages; slpkgs' `next` branch now does, so
 the plan's steps have a tree to land in. How far the login path
 is off elogind today is in
@@ -65,8 +68,9 @@ section 6;
 
 ### 5. slpam on real logins
 
-**Open.** Two gaps, both described in the session spec: limits that
-are sent but not applied
+**Open, one gap left.** Two gaps were described in the session spec:
+limits that are sent but not applied (closed: slinit-logind applies
+them since v4.9.0, and slpam's CI runs the limit cases against it)
 ([Resource limits](../specs/slpam-login-session-architecture.md#resource-limits)),
 and no automated test of a display-manager login, a console login on a
 real VT or the X display path

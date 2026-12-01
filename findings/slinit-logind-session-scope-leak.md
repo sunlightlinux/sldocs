@@ -5,7 +5,8 @@ slinit-logind · **Fixed in:**
 [`094d99a`](https://github.com/sunlightlinux/slinit/commit/094d99a5b6d7b7ffcb573a4597cdbbc0004daa44),
 released in v4.0.6 (2026-11-28). The same change is on `main` as
 [`0bc90bb`](https://github.com/sunlightlinux/slinit/commit/0bc90bb060f8cb9e33c665868b2e5e0ad433e054),
-which is after v4.1.0 and **not yet in a 4.1.x tag**.
+which is after v4.1.0 and was not yet in a 4.1.x tag when this was
+written; **Update 2026-12-01.** it is in v4.1.1, tagged 2026-11-28.
 
 This document covers the slinit-logind daemon. The PAM module's side
 of the same test belongs to slpam.
