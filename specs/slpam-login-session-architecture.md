@@ -9,19 +9,17 @@ applied by slinit-logind; the same work adds systemd's CreateSession
 checks (see Open questions). Both were released on 2026-11-30, in slinit
 v4.9.0 and slpam v1.13.0.
 
-**Registration over Varlink (2026-12-01): the module's half is
-released, the daemon's is not.** slpam 1.14.0 (released 2026-12-01)
-registers over systemd's Varlink interface `io.systemd.Login` first and
-over login1 when the daemon does not serve it, and applies systemd JSON
-user records at login. The daemon's half (the Varlink socket, which
-lets a login get a session with the dbus-daemon stopped, its List
-calls, and the grant of a session's `ExtraDeviceAccess` to udev
-`xaccess-<ID>` devices) is on slinit's `dev/logind-20261201`, for a
-release after 4.10.0: slinit 4.10.0, cut the same night from another
-branch, does not have it, and against it slpam 1.14.0 registers over
-login1 as before. The daemon's man page on that branch says how far
-systemd's own `pam_systemd.so` was tested against it. Nothing below
-describes the daemon's half as shipped.
+**Registration over Varlink: released on 2026-12-01, in slpam 1.14.0
+and slinit 4.11.0.** The module registers over systemd's Varlink
+interface `io.systemd.Login` first and over login1 when the daemon does
+not serve it, and applies systemd JSON user records at login; the
+daemon serves the interface (so a login gets a session with the
+dbus-daemon stopped), its List calls, and grants a session's
+`ExtraDeviceAccess` to udev `xaccess-<ID>` devices. slinit 4.10.0, cut
+the same night from another branch, has none of the daemon's half;
+against it, and against 4.9.0 and elogind, slpam 1.14.0 registers over
+login1 as before. slinit-logind(8), "VARLINK INTERFACE", says how far
+systemd's own `pam_systemd.so` was tested against it.
 
 ## Scope
 
@@ -83,10 +81,10 @@ request was sent is not retried over D-Bus, since the daemon may already
 have created the session. The rules are in
 [slpam's DESIGN.md, "Varlink first, then D-Bus"](https://github.com/sunlightlinux/slpam/blob/v1.14.0/docs/DESIGN.md#varlink-first-then-d-bus);
 slpam's integration suite logs in through `login -f` and sshd against
-slinit-logind from slinit's `dev/logind-20261201` with the dbus-daemon
-stopped by `SIGSTOP` (`tests/integration/run.py`, class `Varlink`),
-and skips those cases against a daemon without the socket (4.10.0 and
-before).
+slinit-logind 4.11.0 with the dbus-daemon stopped by `SIGSTOP`
+(`tests/integration/run.py`, class `Varlink`), in CI too since slpam
+`91621cb`, and skips those cases against a daemon without the socket
+(4.10.0 and before).
 
 Sources: the module's calls are in
 [`src/login1.c`](https://github.com/sunlightlinux/slpam/blob/v1.11.0/src/login1.c).
