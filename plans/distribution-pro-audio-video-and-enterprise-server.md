@@ -1,0 +1,131 @@
+# Sunlight Linux as a professional audio/video distribution and an enterprise server
+
+**Status:** active · **Horizon:** the first supported release, not yet
+dated; that release is then supported for three years. State as of
+2026-12-01: neither target is met, and no release of the distribution
+as a whole has been cut.
+
+The direction was stated by the maintainer on 2026-12-01: a
+**low-latency audio/video workstation** on x86_64 with JACK and
+PipeWire, and an **enterprise server**, the first variant supported for
+**three years**. No public file recorded it before this one.
+
+This plan records what exists towards each target today, with the
+evidence, and the order in which the gaps close. It does not restate the
+projects' own documents; it links to them at the commit that was read.
+
+## Goal
+
+When this plan is done:
+
+- **Audio/video.** An x86_64 machine installed from Sunlight runs JACK
+  applications and PipeWire with a small buffer without xruns under
+  load, and the latency is a measured number published with its method,
+  not a configuration someone believes is fast.
+- **Enterprise server.** A named Sunlight release receives security
+  fixes for three years from its release date: its package set, its
+  kernel and its init system, each on a line that is maintained for that
+  long, and the commitment is written down where users will find it.
+
+### What exists towards it today
+
+| Area | State on 2026-12-01 | Evidence |
+|---|---|---|
+| Kernel preemption | Full preemption (`CONFIG_PREEMPT=y`, `PREEMPT_DYNAMIC`, `HZ=1000`) in the built 7.3.0 kernels; not `PREEMPT_RT` | [slkernel README, Configuration](https://github.com/sunlightlinux/slkernel/blob/45ee791c1cbbddc010a1f7990310ecfddc6aef02/README.md#configuration) |
+| Kernel config | Void's dotconfig, adapted; it still sets `CONFIG_DEBUG_PREEMPT=y` (line 11864) and `CONFIG_NO_HZ_FULL=y`, `CONFIG_CPU_ISOLATION=y`, `CONFIG_IRQ_FORCED_THREADING=y` | [x86_64-dotconfig on slpkgs `next`](https://github.com/sunlightlinux/slpkgs/blob/61da2d4eaf2b1b7222f0183322b96c925a572eeb/srcpkgs/linux-next/files/x86_64-dotconfig) |
+| Real-time scheduling per service | slinit sets `sched-policy` (fifo, rr, deadline), `sched-priority`, `cpu-affinity` and `rlimit-rtprio` on a service | [slinit-service(5) at v4.11.0](https://github.com/sunlightlinux/slinit/blob/v4.11.0/doc/man/slinit-service.5.md) |
+| Audio packages | PipeWire 1.6.12 (with `libjack-pipewire`), WirePlumber 0.5.19, JACK 1.9.22, rtkit 0.14 are templates on slpkgs `next`; whether each is built and on the mirror was not checked | [srcpkgs on slpkgs `next`](https://github.com/sunlightlinux/slpkgs/tree/61da2d4eaf2b1b7222f0183322b96c925a572eeb/srcpkgs) |
+| Audio services | rtkit ships a slinit service (`rtkit.slinit`); PipeWire and WirePlumber ship only Void's runit and desktop-autostart files, no slinit user service | [rtkit files](https://github.com/sunlightlinux/slpkgs/tree/61da2d4eaf2b1b7222f0183322b96c925a572eeb/srcpkgs/rtkit/files), [pipewire files](https://github.com/sunlightlinux/slpkgs/tree/61da2d4eaf2b1b7222f0183322b96c925a572eeb/srcpkgs/pipewire/files) |
+| Real-time limits for users | JACK installs `limits.d/jack.conf` (`@audio rtprio 99`, `memlock unlimited`) and pam-base's `system-auth` runs `pam_limits.so`; whether the limits reach a PipeWire started by slinit's user manager was not checked | [jack-limitsd.conf](https://github.com/sunlightlinux/slpkgs/blob/61da2d4eaf2b1b7222f0183322b96c925a572eeb/srcpkgs/jack/files/jack-limitsd.conf), [system-auth](https://github.com/sunlightlinux/slpkgs/blob/61da2d4eaf2b1b7222f0183322b96c925a572eeb/srcpkgs/pam-base/files/system-auth) |
+| Init system support line | slinit 4.0.x is long-term support "until six months after the next LTS line is released"; no end date, and no three-year commitment | [slinit SECURITY.md at v4.11.0](https://github.com/sunlightlinux/slinit/blob/v4.11.0/SECURITY.md#supported-versions), [the 4.0 LTS plan](release-slinit-4x-lts.md) |
+| Kernel support line | slkernel follows AOSP `android-mainline`, which moves to each new Linux release; there is no long-term kernel line | [slkernel README](https://github.com/sunlightlinux/slkernel/blob/45ee791c1cbbddc010a1f7990310ecfddc6aef02/README.md) |
+| Package set | slpkgs `next` is Void's `master` plus the Sunlight delta, merged forward continuously; there is no frozen release branch | [slpkgs README on `main`](https://github.com/sunlightlinux/slpkgs/blob/03aa7380e0923f2e8e92b59cfa276a3911951ce0/README.md) |
+
+No latency has been measured on any Sunlight kernel. No three-year
+commitment exists for any component.
+
+## Order of work, and why that order
+
+The two targets share the base and differ in what they need from it:
+the workstation needs the base to be *fast*, the server needs it to
+*stand still*. Speed can be worked on while everything rolls; standing
+still for three years is a decision that changes how every repository
+branches, so it is taken early and executed last.
+
+1. **Measure before tuning.** On at least one x86_64 machine, record
+   `cyclictest` maximum latency under a stress load and the xrun count of
+   JACK and PipeWire at a fixed quantum and rate (for example 64 frames
+   at 48 kHz), on the current `linux-next`. Publish the numbers and the
+   method under `config/`. Every later kernel change is judged against
+   this baseline; without it, step 2 is guesswork.
+2. **A Sunlight kernel config for latency.** The dedicated config the
+   slkernel README already announces, starting with what costs latency
+   for no benefit on a production kernel (`CONFIG_DEBUG_PREEMPT` first),
+   then the choice between full preemption and `PREEMPT_RT`, which
+   mainline Linux carries in-tree. Decided by step 1's measurements, not
+   by reputation.
+3. **The audio stack under slinit.** PipeWire, WirePlumber and the
+   PipeWire JACK library as user services started by slinit's user
+   manager; rtkit as the system service it already is; the `audio` group
+   limits checked to reach those processes. Ends with step 1's test
+   passing on an installed system, not in a chroot.
+4. **Decide the support contract.** Before any server work: which
+   release is the first supported one, what "supported" covers
+   (security fixes for which packages), and the three lines it needs:
+   - a **frozen package branch** in slpkgs, cut from `next` and
+     receiving only fixes;
+   - a **long-term kernel** in slkernel, since `android-mainline` will
+     not stay on one Linux version for three years;
+   - an **init-system line** that lasts three years: either the 4.0 LTS
+     given a fixed end date at least that far out, or a later LTS line.
+
+   This step comes fourth because it needs no code but blocks all that
+   follows, and because steps 1-3 tell us which kernel version the
+   workstation wants before it is frozen.
+5. **Cut the branches and the CI around them.** The release branch in
+   each repository, CI that builds and tests the frozen set, and a
+   written way to bring a security fix from `next` into it.
+6. **Installer profiles.** A workstation profile (the audio group, the
+   user services, the latency kernel) and a server profile (no desktop,
+   hardened defaults) in slinstaller, both installing from the frozen
+   branch.
+7. **Publish the commitment.** The release, its three-year end date and
+   what is covered, in SECURITY.md of each project and on the
+   organization's profile.
+
+## What is deliberately not in scope
+
+- **Architectures other than x86_64.** Both targets are x86_64 only for
+  now.
+- **Certification** (FIPS, Common Criteria, vendor hardware
+  certification). A supported release comes first; certification is a
+  separate decision.
+- **A commercial support offering.** This plan provides the technical
+  basis for one; the offering itself is not planned here.
+- **Packaging applications** (DAWs, video editors) beyond what Void
+  already carries. The workstation target is the platform's latency, not
+  an application catalogue.
+- **Out-of-tree real-time patches.** If `PREEMPT_RT` is chosen, it is the
+  in-tree option.
+- **Supporting more than one release at a time** for the first variant.
+
+## Known risks
+
+- **The package base is rolling.** Void has no stable branches; a
+  three-year Sunlight release means Sunlight alone backports security
+  fixes into a frozen set that Void has long left behind. This is likely
+  the largest cost in the plan and is not yet estimated.
+- **The kernel upstream is rolling.** `android-mainline` has no long-term
+  line; a long-term kernel means a second source (a kernel.org longterm
+  branch or an AOSP release branch) and a second set of Sunlight patches
+  to keep applied.
+- **Latency depends on the machine.** Firmware SMIs, power management
+  and drivers can dominate a measurement; a number from one board does
+  not transfer. Step 1 needs more than one machine before step 2 is
+  decided.
+- **One maintainer.** Three years of backports across a package set, a
+  kernel and an init system is a staffing question before it is a
+  technical one.
+- **slinit's LTS rule has no date.** "Six months after the next LTS
+  line" can end the 4.0 line well before three years; the commitment
+  needs a date, not a rule relative to a future event.
