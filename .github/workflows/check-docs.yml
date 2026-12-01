@@ -14,6 +14,9 @@
 # on pull requests, so a new citation is proved to exist on GitHub, and
 # weekly, because a commit orphaned by a rebase is served until GitHub
 # garbage-collects it and then disappears from under the document.
+# It asks the REST API with the job's token rather than fetching pages:
+# github.com answered 503 to anonymous page fetches from the runner for
+# files that exist (run 46491046374).
 name: check docs
 
 on:
@@ -43,3 +46,5 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: .github/scripts/check-docs.sh --external
+        env:
+          GH_TOKEN: ${{ github.token }}

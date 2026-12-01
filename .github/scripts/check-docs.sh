@@ -2,6 +2,7 @@
 # Checks what can be checked in a repository with no build.
 #
 # Usage: .github/scripts/check-docs.sh [--external]
+# (--external needs gh(1), logged in or with GH_TOKEN set)
 #
 # Without arguments it runs offline: every document follows its
 # directory's TEMPLATE.md (the opening metadata line, the status
@@ -118,12 +119,47 @@ if [ -s /tmp/check-docs-pin.$$ ]; then cat /tmp/check-docs-pin.$$; fail=1; fi
 rm -f /tmp/check-docs-pin.$$
 
 # --- Optional: the pinned links exist on GitHub ----------------------------
+# Asked through the REST API with a token, not by fetching the HTML
+# page: github.com throttles anonymous page fetches from Actions runners
+# and answers 503 for files that exist (run 46491046374, eight 503s on
+# 2026-11-30, every one of them 200 from a desk). The API answers 404
+# or 422 for what is really missing; anything else is retried, and if
+# it still fails it is reported as "not checked", not as missing.
+api_path() {
+	local rest=${1#https://github.com/sunlightlinux/}
+	local repo=${rest%%/*} kind ref path
+	[ "$repo" = "$rest" ] && { echo "repos/sunlightlinux/$repo"; return; }
+	rest=${rest#*/}
+	kind=${rest%%/*}; rest=${rest#*/}
+	ref=${rest%%/*}; path=${rest#"$ref"}; path=${path#/}
+	case $kind in
+	commit) echo "repos/sunlightlinux/$repo/commits/$ref" ;;
+	blob|tree)
+		if [ -n "$path" ]; then echo "repos/sunlightlinux/$repo/contents/$path?ref=$ref"
+		else echo "repos/sunlightlinux/$repo/commits/$ref"; fi ;;
+	*) return 1 ;;
+	esac
+}
+
 if [ "${1:-}" = --external ]; then
+	command -v gh >/dev/null || { echo "check-docs: --external needs gh(1)" >&2; exit 2; }
+	gh auth status >/dev/null 2>&1 || [ -n "${GH_TOKEN:-}" ] ||
+		{ echo "check-docs: --external needs gh logged in or GH_TOKEN" >&2; exit 2; }
 	grep -ohE 'https://github\.com/sunlightlinux/[^) >`"]+' "${all[@]}" |
-		sed 's/#.*//' | sort -u |
+		sed 's/#.*//; s|/$||' | sort -u |
 		while IFS= read -r u; do
-			code=$(curl -s -o /dev/null -w '%{http_code}' -L --retry 3 --retry-delay 2 "$u")
-			[ "$code" = 200 ] || echo "unreachable ($code): $u"
+			a=$(api_path "$u") || { echo "unknown link shape: $u"; continue; }
+			code=
+			for delay in 0 5 15 30; do
+				sleep "$delay"
+				code=$(gh api -i "$a" 2>/dev/null | awk 'NR==1{print $2}')
+				case $code in 200|404|422) break ;; esac
+			done
+			case $code in
+			200) ;;
+			404|422) echo "missing ($code): $u" ;;
+			*) echo "not checked (${code:-no answer}): $u" ;;
+			esac
 		done > /tmp/check-docs-ext.$$
 	if [ -s /tmp/check-docs-ext.$$ ]; then cat /tmp/check-docs-ext.$$; fail=1; fi
 	rm -f /tmp/check-docs-ext.$$
