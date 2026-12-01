@@ -12,8 +12,12 @@ v4.9.0 and slpam v1.13.0.
 **Not released, on branches (2026-12-01):** registration over systemd's
 Varlink interface `io.systemd.Login` as well as login1, which lets a
 login get a session with the dbus-daemon stopped (see The calls), and
-systemd JSON user records read at login. slpam `dev/features-20261201`,
-slinit `dev/logind-20261201`. Nothing below describes them as shipped.
+systemd JSON user records read at login. On the daemon's side the same
+branch adds the interface's List calls and grants a session's
+`ExtraDeviceAccess` (udev `xaccess-<ID>` devices), as systemd-logind
+does. slpam `dev/features-20261201`, slinit `dev/logind-20261201`; the
+daemon's man page there says how far systemd's own `pam_systemd.so` was
+tested against it. Nothing below describes them as shipped.
 
 ## Scope
 
