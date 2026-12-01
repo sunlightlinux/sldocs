@@ -1,5 +1,10 @@
 # sldocs
 
+[![check docs](https://github.com/sunlightlinux/sldocs/actions/workflows/check-docs.yml/badge.svg?branch=main)](https://github.com/sunlightlinux/sldocs/actions/workflows/check-docs.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
+<sub>Part of **[Sunlight Linux](https://github.com/sunlightlinux)** · [slinit](https://github.com/sunlightlinux/slinit) · [slpam](https://github.com/sunlightlinux/slpam) · [slinstaller](https://github.com/sunlightlinux/slinstaller) · [slkernel](https://github.com/sunlightlinux/slkernel) · [slpkgs](https://github.com/sunlightlinux/slpkgs) · **sldocs** · [slmanifests](https://github.com/sunlightlinux/slmanifests)</sub>
+
 **Documentation for [Sunlight Linux](https://github.com/sunlightlinux):
 what the system must do, how it is specified, what is planned, the
 configuration known to work, and what was learned when things went
@@ -11,9 +16,9 @@ Plain Markdown with no code, build or tests, checked out at `docs/` by the
 
 | Project | Details |
 |---------|---------|
-| Covers | slinit v4.1.0 / v4.0.6, slpam v1.11.0, slinstaller v2.3.1, slkernel `nf5`, as of 2026-11-28 (first content written that day) |
+| Covers | slinit, slpam, slinstaller and slkernel; each document names the releases it was checked against, so this page does not (first content: 2026-11-28) |
 | Contents | Six document kinds, one directory each: requirements, specs, plans, config, ai, findings (see [Layout](#layout)) |
-| Checks | [check-docs](.github/workflows/check-docs.yml) CI: template sections, status lines, relative links, pinned links and no typographic quotes, offline on every push to `main`; the same plus a fetch of every `github.com/sunlightlinux` link on pull requests and weekly |
+| Checks | [check-docs](.github/workflows/check-docs.yml) CI: template sections, status lines, relative links, pinned links and no typographic quotes, offline on every push to `main`; the same plus a check, through the GitHub API, that every `github.com/sunlightlinux` link exists, on pull requests and weekly |
 | Not checked | Whether a claim is true: the script checks form, links and pinning, the reviewer reads the evidence |
 | Requires | Nothing to read it; `bash` to run `.github/scripts/check-docs.sh` |
 | License | Apache 2.0 ([LICENSE](LICENSE)) |
