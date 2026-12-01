@@ -9,15 +9,19 @@ applied by slinit-logind; the same work adds systemd's CreateSession
 checks (see Open questions). Both were released on 2026-11-30, in slinit
 v4.9.0 and slpam v1.13.0.
 
-**Not released, on branches (2026-12-01):** registration over systemd's
-Varlink interface `io.systemd.Login` as well as login1, which lets a
-login get a session with the dbus-daemon stopped (see The calls), and
-systemd JSON user records read at login. On the daemon's side the same
-branch adds the interface's List calls and grants a session's
-`ExtraDeviceAccess` (udev `xaccess-<ID>` devices), as systemd-logind
-does. slpam `dev/features-20261201`, slinit `dev/logind-20261201`; the
-daemon's man page there says how far systemd's own `pam_systemd.so` was
-tested against it. Nothing below describes them as shipped.
+**Registration over Varlink (2026-12-01): the module's half is
+released, the daemon's is not.** slpam 1.14.0 (released 2026-12-01)
+registers over systemd's Varlink interface `io.systemd.Login` first and
+over login1 when the daemon does not serve it, and applies systemd JSON
+user records at login. The daemon's half (the Varlink socket, which
+lets a login get a session with the dbus-daemon stopped, its List
+calls, and the grant of a session's `ExtraDeviceAccess` to udev
+`xaccess-<ID>` devices) is on slinit's `dev/logind-20261201`, for a
+release after 4.10.0: slinit 4.10.0, cut the same night from another
+branch, does not have it, and against it slpam 1.14.0 registers over
+login1 as before. The daemon's man page on that branch says how far
+systemd's own `pam_systemd.so` was tested against it. Nothing below
+describes the daemon's half as shipped.
 
 ## Scope
 
@@ -70,17 +74,19 @@ links there and does not repeat it:
 | `ReleaseSession` | At close, and only for a session this PAM handle created. | Allowed from inside the session it names, or from root. |
 | `Inhibit` | Only with `inhibit=` or `XDG_SESSION_INHIBIT`. | Rules in slinit-logind(8), "Who may call what". |
 
-On the unreleased branches named in Status, the module first tries
+Since slpam 1.14.0 the module first tries
 `io.systemd.Login.CreateSession` on `/run/systemd/io.systemd.Login`,
 when it has no resource limits to send (the Varlink interface has no
 field for them, as in `pam_systemd`), and falls back to the calls above
 when the socket is absent or the method unknown. A failure after the
 request was sent is not retried over D-Bus, since the daemon may already
-have created the session. The rules are in slpam's DESIGN.md, "Varlink
-first, then D-Bus", on that branch; slpam's integration suite logs in
-through `login -f` and sshd against slinit-logind from that branch with
-the dbus-daemon stopped by `SIGSTOP` (`tests/integration/run.py`, class
-`Varlink`).
+have created the session. The rules are in
+[slpam's DESIGN.md, "Varlink first, then D-Bus"](https://github.com/sunlightlinux/slpam/blob/v1.14.0/docs/DESIGN.md#varlink-first-then-d-bus);
+slpam's integration suite logs in through `login -f` and sshd against
+slinit-logind from slinit's `dev/logind-20261201` with the dbus-daemon
+stopped by `SIGSTOP` (`tests/integration/run.py`, class `Varlink`),
+and skips those cases against a daemon without the socket (4.10.0 and
+before).
 
 Sources: the module's calls are in
 [`src/login1.c`](https://github.com/sunlightlinux/slpam/blob/v1.11.0/src/login1.c).
