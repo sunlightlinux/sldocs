@@ -134,6 +134,13 @@ api_path() {
 	ref=${rest%%/*}; path=${rest#"$ref"}; path=${path#/}
 	case $kind in
 	commit) echo "repos/sunlightlinux/$repo/commits/$ref" ;;
+	# A workflow page or its status badge (README badges): ask for the
+	# workflow by file name, dropping /badge.svg and any ?query.
+	actions)
+		[ "$ref" = workflows ] || return 1
+		path=${path%%\?*}; path=${path%/badge.svg}
+		[ -n "$path" ] || return 1
+		echo "repos/sunlightlinux/$repo/actions/workflows/$path" ;;
 	blob|tree)
 		if [ -n "$path" ]; then echo "repos/sunlightlinux/$repo/contents/$path?ref=$ref"
 		else echo "repos/sunlightlinux/$repo/commits/$ref"; fi ;;
