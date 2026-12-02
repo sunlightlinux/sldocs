@@ -24,6 +24,13 @@ Checked against the repository:
   (`git cat-file -t <tag>` prints `commit`), each on the commit that
   writes the `localversion` file, and each is reachable from the matching
   branch (`git branch -r --contains <tag>`).
+  *Update 2026-12-02:* two tags have been added since, `n3` and `nf6`,
+  both on commits dated 2026-12-01. Each passes the same checks, read
+  through the GitHub API: `git/ref/tags/<tag>` has object type `commit`
+  (lightweight), `contents/localversion?ref=<tag>` is
+  `-lowlatency-sunlight-n3` and `-nf6`, `contents/Makefile` says
+  `7.3.0`, and `compare/<tag>...next` (`...next-full`) is `behind_by` 0,
+  so each is reachable from its branch.
 - At every tag, `git show <tag>:localversion` is
   `-lowlatency-sunlight-<n|nf><N>` and the top of `Makefile` says
   `7.3.0` (`VERSION = 7`, `PATCHLEVEL = 3`, `SUBLEVEL = 0`). The leading
@@ -41,6 +48,10 @@ Checked against the repository:
 - What `nf` stands for is not written down anywhere in the repository.
   "next-full" is the reading the README's branch table supports; treat it
   as that, not as a definition.
+  *Update 2026-12-02:* `next` has now been tagged three times and
+  `next-full` six (`git ls-remote --tags` lists `n1`..`n3` and
+  `nf1`..`nf6`); `n3` and `nf6` share a date, and the numbers still do
+  not correspond.
 
 ### Tags are the only stable name
 
@@ -83,6 +94,12 @@ not apply and the suffix comes from the file alone.
   So the current revisions follow `<N>`. Whether earlier revisions did
   cannot be checked: both templates arrived in slpkgs as one commit,
   with no history of `n1` or `nf1` .. `nf4`. Nothing enforces the match.
+  *Update 2026-12-02:* at slpkgs `next` [`d081672`][tpl-next-n3],
+  `linux-next` has `revision=3`, distfile `...-n3.tar.gz` and
+  `_kernver="7.3.0-lowlatency-sunlight-n3"`, and
+  [`linux-next-full`][tpl-next-full-nf6] has `revision=6`,
+  `...-nf6.tar.gz` and `_kernver` equal to the `nf6` tag: the revisions
+  still follow `<N>`.
 - Responsibility, not implementation: who decides when `7.3.0` becomes
   the next Linux version, and whether old tags are kept installable.
 
@@ -90,3 +107,5 @@ not apply and the suffix comes from the file alone.
 [patches]: https://github.com/sunlightlinux/slkernel/blob/199ffbb2262230be3186607e14f647cd2af80b06/PATCHES.md
 [tpl-next]: https://github.com/sunlightlinux/slpkgs/blob/21a8fc38ba87061cb9328e69643749ba6e5f66a6/srcpkgs/linux-next/template
 [tpl-next-full]: https://github.com/sunlightlinux/slpkgs/blob/21a8fc38ba87061cb9328e69643749ba6e5f66a6/srcpkgs/linux-next-full/template
+[tpl-next-n3]: https://github.com/sunlightlinux/slpkgs/blob/d0816728815e1ab09aa555af2d94d74696159e9e/srcpkgs/linux-next/template
+[tpl-next-full-nf6]: https://github.com/sunlightlinux/slpkgs/blob/d0816728815e1ab09aa555af2d94d74696159e9e/srcpkgs/linux-next-full/template
