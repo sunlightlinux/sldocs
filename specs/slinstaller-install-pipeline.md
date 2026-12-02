@@ -10,6 +10,17 @@ result is booted in manual VM and bare-metal installs, which are not
 recorded per release; see
 [requirements/slinstaller-installed-system-boots-slinit.md](../requirements/slinstaller-installed-system-boots-slinit.md).
 
+*Update 2026-12-02:* re-read at v2.9.0. `allStages()` is unchanged from
+v2.6.0 (`diff` of the function between the two tags), as are
+`defaultPackages` and the four directories `bootsSlinit` looks in, and
+`system.IsSlinitSystem` still looks only in `/usr/lib/slinit.d` (the
+second open question stands). Not described here, per slinstaller's
+CHANGELOG: 2.7.0 builds the generic initramfs without graphics drivers
+and gives the layouts slinstaller writes a 1G ESP; 2.8.0 adds
+`networkManager`, which sets the target up on NetworkManager instead of
+dhcpcd, so the `network` row below is the default case only; 2.9.0 adds
+`edition`, which can install more than the default package set.
+
 ## Scope
 
 Covers: the order of the install stages, which of them can be resumed

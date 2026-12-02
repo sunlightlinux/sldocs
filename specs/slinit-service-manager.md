@@ -7,6 +7,14 @@ is an overview: it says what slinit inherits, from where, and where it
 deliberately differs. The reference for every directive, option and
 command is slinit's own manual, linked below, and is not restated here.
 
+*Update 2026-12-02:* v4.13.0 was tagged later on 2026-12-01 (14:09 UTC,
+after the sentence above was written) and is the newest feature
+release; v4.0.6 is still the newest 4.0.x. Its CHANGELOG entry, and
+4.12.0's, add a faster `slinitctl` start and `slinitctl boot-time` for
+normal users, nothing this overview describes. At v4.13.0
+`pkg/control/protocol.go` still has `CPVersion` 7 and
+`MinCompatVersion` 1. The measured sizes below were not re-measured.
+
 ## Scope
 
 Covers slinit the daemon (PID 1, system manager, per-user manager,
