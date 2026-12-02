@@ -67,6 +67,17 @@ could lock users out or make a session wrongly "active" waits.
 | Display manager (greeter, then user session) | none | **no** |
 | Console login on a real VT, and the X display to VT lookup against a real server | none | **no** |
 
+**Update 2026-12-02.** Re-read at slpam v1.14.0. The real-daemon job in
+[tests.yml](https://github.com/sunlightlinux/slpam/blob/v1.14.0/.github/workflows/tests.yml)
+now pins `SLINIT_TAG: v4.9.0` and adds the session-limit cases
+(`SLPAM_E2E_LIMITS=1`). What a display manager asks of slinit-logind is
+now covered against the real daemon
+(`test_a_display_manager_hands_its_vt_to_the_user`: greeter on seat0's
+VT, the user's session beside it, a second session refused); the display
+manager's own PAM stacks and VT switching are not
+([TESTING.md, "What none of it shows"](https://github.com/sunlightlinux/slpam/blob/v1.14.0/docs/TESTING.md#what-none-of-it-shows)).
+The two **no** rows above therefore still stand.
+
 slpam's README describes what each suite covers
 ([Testing](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#testing)).
 The CI results for the v1.11.0 commit could not be read from GitHub
