@@ -88,7 +88,8 @@ section still calls moving the `RealDaemon` pin for the limit cases a
 to-do, but
 [tests.yml @ v1.14.0](https://github.com/sunlightlinux/slpam/blob/v1.14.0/.github/workflows/tests.yml)
 already runs them against `SLINIT_TAG: v4.9.0`; the TODO is behind its
-own CI, not the other way round.
+own CI, not the other way round. slpam's main corrected the TODO after the
+tag (`4ce6e5b`), so this holds for v1.14.0 only.
 
 ### 6. slinit's own open items
 
