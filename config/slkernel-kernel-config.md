@@ -6,6 +6,12 @@ step only, run on 2026-11-28 against tags `n2` and `nf5` with the
 slpkgs file at `21a8fc3`; no built kernel was booted for this document
 — see "How it was verified"
 
+*Update 2026-12-02:* tags `n3` and `nf6` were cut on 2026-12-01 and are
+not covered: the configuration step was not re-run against them. The
+input file is unchanged; its git blob is `c80d1dd` for both packages at
+`21a8fc3` and at slpkgs `next` `d081672`, whose templates build `n3` and
+`nf6`. What `olddefconfig` makes of it in those trees was not checked.
+
 **Status: this document gives the configuration's source, not a copy of
 it.** The `.config` is a file in slpkgs, published on its `next` branch
 on 2026-11-28; until then it was on no public branch, and the first
