@@ -1,5 +1,7 @@
 # <topic>
 
+**Status:** <what this record covers, and as of when>
+
 ## What agents are given
 
 Which context, which tools, which repositories. Be specific: an agent
