@@ -79,6 +79,17 @@ slpam records the same in
 [TODO.md @ v1.11.0](https://github.com/sunlightlinux/slpam/blob/v1.11.0/TODO.md),
 section 5.
 
+**Update 2026-12-02.** Re-read at slpam v1.14.0: the gap is the same.
+[TODO.md @ v1.14.0](https://github.com/sunlightlinux/slpam/blob/v1.14.0/TODO.md),
+section 5, adds that CI now covers the VT hand-off a display manager asks
+of slinit-logind, and still lists a display manager itself, a console
+login on a real VT and the X display path as covered nowhere. The same
+section still calls moving the `RealDaemon` pin for the limit cases a
+to-do, but
+[tests.yml @ v1.14.0](https://github.com/sunlightlinux/slpam/blob/v1.14.0/.github/workflows/tests.yml)
+already runs them against `SLINIT_TAG: v4.9.0`; the TODO is behind its
+own CI, not the other way round.
+
 ### 6. slinit's own open items
 
 **Open.** A `VirtualTTY` close hang seen once in CI and not reproduced
@@ -88,6 +99,10 @@ failure seen once, only after a soft reboot.
 
 Source:
 [doc/roadmap.md @ v4.1.0, "Open now"](https://github.com/sunlightlinux/slinit/blob/v4.1.0/doc/roadmap.md#open-now).
+
+**Update 2026-12-02.** The "Open now" section is unchanged, word for
+word, at
+[v4.13.0](https://github.com/sunlightlinux/slinit/blob/v4.13.0/doc/roadmap.md#open-now).
 
 ### Closed
 
@@ -131,6 +146,10 @@ run in parallel; it is about the module, not the package.
 
 - **Item 1 needs a machine that can run a UEFI VM**; none was made for
   2.2.0 or 2.3.0.
+  **Update 2026-12-02.** Item 1 is closed, and the second half of this
+  risk was wrong for the same reason it was (see [Closed](#closed)).
+  The need for a UEFI VM now falls on item 2, whose ISO wants a VM
+  install to check it.
 - **Item 4 is two pieces of work in two repositories.** slpam's TODO
   says so: "Plan both halves or elogind stays installed regardless of
   how good the module is."
