@@ -1,0 +1,140 @@
+# Twice a week, compare each document with the code it cites as that
+# code is today, and write in the run summary what no longer holds.
+#
+# Why this exists: documents under specs/, requirements/ and config/
+# cite files at a tag or commit, and check-docs.yml proves the pin
+# exists. The pin keeps the citation true and lets the code walk away:
+# a spec read at v4.1.0 goes on describing v4.1.0 while main moves, and
+# nothing says so. .github/scripts/drift.sh fetches every cited file at
+# its pin and on the project's development branch. What needs no
+# judgement it reports itself (a cited file that is gone, a cited
+# heading that no longer exists). For a document whose cited files
+# changed, Claude is shown the document and the diffs and asked which
+# statements the diffs contradict.
+#
+# It is advice, not a gate: a report is a reason to read the document
+# beside the code, not a verdict. The model sees diffs of the cited
+# files only, capped, never the whole tree.
+#
+# Cost: one request per document to Claude Haiku 5.5, of the document
+# and up to 60 kB of diffs, and only for a document whose input changed:
+# each input is hashed, and the hashes already answered are kept in the
+# Actions cache. A run in which no cited file and no document moved
+# sends nothing. At most MAX_DOCS documents are asked about per run; the
+# rest wait for the next one. Twice a week and not once, because a cache
+# entry not read for seven days is deleted, and a scheduled run that
+# starts late would then pay for every document again.
+#
+# Security: runs from main on a schedule or by hand, never on a pull
+# request. The texts are data, the model has no tools, and its answer
+# goes only to the summary.
+#
+# Setup: repository secret ANTHROPIC_API_KEY.
+name: check drift
+
+on:
+  schedule:
+    - cron: '37 5 * * 1,4'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Ask about every document, also those already checked"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    name: documents against the code they cite
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MAX_DOCS: 8
+    steps:
+      - uses: actions/checkout@v7
+      # The request itself: one copy for all the sunlightlinux
+      # repositories. Checked out, not used as an action, because this
+      # job asks once per document.
+      - uses: actions/checkout@v7
+        with:
+          repository: sunlightlinux/slinit
+          sparse-checkout: .github/actions/ask-claude
+          path: _slinit
+      - name: Compare every cited file with its development branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/drift.sh "$RUNNER_TEMP/drift"
+      - name: Restore the inputs already answered
+        uses: actions/cache/restore@v6
+        with:
+          path: .drift-seen
+          key: drift-seen-${{ github.run_id }}
+          restore-keys: drift-seen-
+      - name: Ask Claude about each document whose input changed
+        id: ask
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          FORCE: ${{ inputs.force && '1' || '' }}
+        run: |
+          set -u
+          d=$RUNNER_TEMP/drift
+          touch .drift-seen
+          {
+            echo "## Documents against the code they cite"
+            echo
+            if [ -s "$d/found.md" ]; then
+              echo "### Found without asking"
+              echo
+              cat "$d/found.md"
+              echo
+              echo "_A pinned link still opens; these say that the project's development branch no longer has what it shows._"
+              echo
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          asked=0 skipped=0 waiting=0 new=0
+          for f in "$d"/*.txt; do
+            [ -e "$f" ] || continue
+            name=$(basename "$f" .txt)
+            hash=$(cat .github/scripts/drift-system.txt "$f" | sha256sum | cut -c1-32)
+            if [ -z "$FORCE" ] && grep -qxF "$hash" .drift-seen; then
+              skipped=$((skipped + 1)); continue
+            fi
+            if [ "$asked" -ge "$MAX_DOCS" ]; then
+              waiting=$((waiting + 1)); continue
+            fi
+            asked=$((asked + 1))
+            echo "::group::$name"
+            : > "$RUNNER_TEMP/ask.out"
+            SYSTEM_FILE=.github/scripts/drift-system.txt USER_FILE="$f" \
+            MODEL=claude-haiku-5-5 EFFORT=medium MAX_TOKENS=2000 MAX_INPUT_BYTES=120000 \
+            TITLE="" ANSWER_FILE="$RUNNER_TEMP/answer.md" GITHUB_OUTPUT="$RUNNER_TEMP/ask.out" \
+              bash _slinit/.github/actions/ask-claude/ask.sh
+            echo "::endgroup::"
+            if grep -qx 'answered=true' "$RUNNER_TEMP/ask.out"; then
+              grep -qxF "$hash" .drift-seen || { echo "$hash" >> .drift-seen; new=$((new + 1)); }
+              {
+                echo "### $(sed -n '1s/^===== THE DOCUMENT: \(.*\) =====$/\1/p' "$f")"
+                echo
+                cat "$RUNNER_TEMP/answer.md"
+                echo
+              } >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "- \`$name\`: no answer; it is asked again next time." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+          {
+            echo
+            echo "_Asked about $asked documents; $skipped unchanged since they were last answered; $waiting left for the next run. Answers written by claude-haiku-5-5 from the document and capped diffs of the files it cites; check them against the code._"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+      # A new key each time: a cache entry cannot be overwritten, and
+      # restore-keys picks the newest.
+      - name: Remember the inputs answered
+        if: steps.ask.outputs.new != '0'
+        uses: actions/cache/save@v6
+        with:
+          path: .drift-seen
+          key: drift-seen-${{ github.run_id }}
