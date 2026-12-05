@@ -22,6 +22,13 @@ Both levels have therefore been met on one machine. The status stays
 "partially met": no automated check covers either level, and nothing
 records them on a second machine.
 
+**Update 2026-12-05.** The sddm revision named in the first paragraph is
+the one that was read, not the current one: on slpkgs' `next` at
+`1458fe5` the
+[template](https://github.com/sunlightlinux/slpkgs/blob/1458fe54e3dc4ebfbe657f61f3496f9fcd33ce42/srcpkgs/sddm/template)
+is 0.21.0_5 and still rewrites the greeter's session line to
+`pam_slinit.so` (its `vsed` line). Not re-checked on a running machine.
+
 ## What is required
 
 The requirement has two levels. Only the first is close to met.
@@ -44,8 +51,10 @@ elogind's daemon is already not running on Sunlight. The package stays
 only for what it ships besides the daemon: `pam_elogind.so` above all.
 That keeps a second login1 implementation installed next to the one in
 use, and makes the desktop packages depend on it. The
-[slpam README](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#why-this-repository-exists)
-states the problem, and slinit's
+[slpam DESIGN.md](https://github.com/sunlightlinux/slpam/blob/v1.12.0/docs/DESIGN.md#why-this-repository-exists)
+states the problem (until 2026-12-05 this linked the same section in the
+README at v1.11.0; it moved in v1.12.0, which adds `kde-plasma` to the
+packages it names), and slinit's
 [roadmap](https://github.com/sunlightlinux/slinit/blob/v4.1.0/doc/roadmap.md)
 records the module as shipped and the package as still needed.
 

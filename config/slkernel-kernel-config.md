@@ -12,6 +12,17 @@ input file is unchanged; its git blob is `c80d1dd` for both packages at
 `21a8fc3` and at slpkgs `next` `d081672`, whose templates build `n3` and
 `nf6`. What `olddefconfig` makes of it in those trees was not checked.
 
+*Update 2026-12-05:* tag `nf7` (its commit is dated 2026-12-04) is not
+covered either, and it changes more than the two before it. One of its
+three patches, `3f97af2`, adds a Kconfig symbol, `CONFIG_CPU_IDLE_PSD`,
+default `y` ([PATCHES.md at `nf7`][patches-nf7]). The input file does not
+name the symbol: `grep -c CPU_IDLE_PSD` on
+[the file][dotconfig-nf7] at slpkgs `next` `1458fe5`, whose template
+builds `nf7`, gives 0, and its blob is still `c80d1dd`. What the built
+kernel gets is therefore whatever `olddefconfig` chooses; the
+configuration step was not run against `nf7`, so the value is not
+recorded here.
+
 **Status: this document gives the configuration's source, not a copy of
 it.** The `.config` is a file in slpkgs, published on its `next` branch
 on 2026-11-28; until then it was on no public branch, and the first
@@ -79,7 +90,9 @@ the file and the `olddefconfig` result above:
   directory. This is the file's only change from Void's.
 
 The patches the Sunlight kernel carries, and why, are in
-[PATCHES.md][patches]. None of them is a configuration change. Two of
+[PATCHES.md][patches]. None of them is a configuration change; that
+holds for the patches up to `nf5`, and no longer from `nf7` on (see the
+2026-12-05 update at the top). Two of
 them change a *default* that a sysctl or a per-service setting can
 override (socket buffers, timer slack); PATCHES.md says which.
 
@@ -141,4 +154,6 @@ to a run someone can repeat, not to this file.
 
 [readme-config]: https://github.com/sunlightlinux/slkernel/blob/199ffbb2262230be3186607e14f647cd2af80b06/README.md#configuration
 [patches]: https://github.com/sunlightlinux/slkernel/blob/199ffbb2262230be3186607e14f647cd2af80b06/PATCHES.md
+[patches-nf7]: https://github.com/sunlightlinux/slkernel/blob/1595a33799c001996ff7f7f3e89d670d755db203/PATCHES.md
+[dotconfig-nf7]: https://github.com/sunlightlinux/slpkgs/blob/1458fe54e3dc4ebfbe657f61f3496f9fcd33ce42/srcpkgs/linux-next-full/files/x86_64-dotconfig
 [dotconfig]: https://github.com/sunlightlinux/slpkgs/blob/21a8fc38ba87061cb9328e69643749ba6e5f66a6/srcpkgs/linux-next/files/x86_64-dotconfig

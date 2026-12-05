@@ -10,6 +10,13 @@ on 2026-11-30, in slinit v4.9.0 and slpam v1.13.0. (Until 2026-12-01 this
 paragraph also called that work unreleased, as it was a few hours
 before the cut.)
 
+*Update 2026-12-05:* the links to slpam's reasoning pointed at sections
+of its README at v1.11.0. From v1.12.0 (`5d17788`) the README is a
+landing page and the reasoning is in docs/DESIGN.md, where the links
+now go, at v1.12.0. The five sections cited are word for word the same
+in the two files (`diff` of each section, whitespace aside). The links
+to the README's "Testing" section stay on v1.11.0.
+
 **Registration over Varlink: released on 2026-12-01, in slpam 1.14.0
 and slinit 4.11.0.** The module registers over systemd's Varlink
 interface `io.systemd.Login` first and over login1 when the daemon does
@@ -62,7 +69,7 @@ links there and does not repeat it:
   slinit service, not inside PID 1.
 - **The system bus.** The module never reads `DBUS_SYSTEM_BUS_ADDRESS`;
   the bus address is fixed at build time
-  ([README, "What the module does not trust"](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#what-the-module-does-not-trust)).
+  ([DESIGN.md, "What the module does not trust"](https://github.com/sunlightlinux/slpam/blob/v1.12.0/docs/DESIGN.md#what-the-module-does-not-trust)).
 
 ### The calls
 
@@ -140,7 +147,7 @@ check them:
   asks the X server for its VT, and accepts the answer only when the
   server's peer is root or the user logging in. The reason is that any
   user can bind the abstract socket name of an unserved display
-  ([README, "What the module sends"](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#what-the-module-sends)).
+  ([DESIGN.md, "What the module sends"](https://github.com/sunlightlinux/slpam/blob/v1.12.0/docs/DESIGN.md#what-the-module-sends)).
 - **slinit-logind** (3.16.0 and later):
   - It puts a virtual-console tty or `console` on `seat0` and reads the
     VT number from the tty. It refuses a contradicting seat or VT with
@@ -160,7 +167,7 @@ The module cannot tell a display manager's `XDG_*` value from one the
 user set. Keeping user-controlled input out of those variables is
 therefore the job of the PAM stack and `sshd_config`. `slpam-audit`
 checks for this
-([README, "The environment is input, so guard it"](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#the-environment-is-input-so-guard-it)).
+([DESIGN.md, "The environment is input, so guard it"](https://github.com/sunlightlinux/slpam/blob/v1.12.0/docs/DESIGN.md#the-environment-is-input-so-guard-it)).
 
 ### Cgroups and runtime directory
 
@@ -193,8 +200,10 @@ and on main `0bc90bb`. Method:
 five lines at each ref. All are the type comment, the two signatures
 and the pass-through from `CreateSessionWithPIDFD` to `CreateSession`.
 None of them reads the values. A limit set this way therefore does not
-hold on a released slinit. The module says so too
-([README](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#where-it-still-differs-from-pam_systemd)).
+hold on a slinit released before v4.9.0 (the next paragraph; until
+2026-12-05 this sentence said "on a released slinit", which stopped
+being true with that release). The module's own text said so too
+([DESIGN.md](https://github.com/sunlightlinux/slpam/blob/v1.12.0/docs/DESIGN.md#where-it-still-differs-from-pam_systemd)).
 
 Slinit commit
 [`b0cbceec`](https://github.com/sunlightlinux/slinit/commit/b0cbceec83f394ad148da80ced0432c2ad383279)
@@ -231,7 +240,7 @@ says this ("read for behaviour, not copied").
 
 These are the ones that cross the boundary between module and daemon.
 The module's own list is in
-[README, "Where it still differs from `pam_systemd`"](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#where-it-still-differs-from-pam_systemd).
+[DESIGN.md, "Where it still differs from `pam_systemd`"](https://github.com/sunlightlinux/slpam/blob/v1.12.0/docs/DESIGN.md#where-it-still-differs-from-pam_systemd).
 
 - **The module is in C, not Go.** A PAM module is loaded with `dlopen`
   into `login`, `sshd`, `gdm` and `su`. A Go shared object would put the
@@ -239,7 +248,7 @@ The module's own list is in
   those processes, and they fork. The decision is recorded in the
   [manifest](https://github.com/sunlightlinux/slmanifests/blob/b0ffa0b914abb71df8d1013b50d8835e3142ef67/default.xml)
   comment on `slpam`. The measurement behind it is in the
-  [slpam README, "C, not Go"](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#c-not-go).
+  [slpam DESIGN.md, "C, not Go"](https://github.com/sunlightlinux/slpam/blob/v1.12.0/docs/DESIGN.md#c-not-go).
 - **libdbus-1, not sd-bus.** sd-bus comes from libsystemd or libelogind,
   which is what the module exists to remove (same README).
 - **Flat cgroup layout.** Void's libelogind, linked by polkit,

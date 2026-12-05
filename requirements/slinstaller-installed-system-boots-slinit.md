@@ -82,7 +82,10 @@ What each release did verify, in its own words:
   "No install in a VM was made for this release." 2.3.1 changes only
   the Go toolchain.
 
-What does run on every push (see tests/README.md for the list): the
+What does run in CI, on pull requests and on pushes to `main` (see
+tests/README.md for the list; until 2026-12-05 this said "on every
+push", which the workflow's triggers were not at v2.1.0, at v2.3.1 or
+at v2.10.1: `pull_request`, `push` to `main` and a manual run): the
 unit suite; a whole install through every stage in a user namespace
 with real mounts and stand-in tools
 (`pkg/controller/e2e_ns_test.go`); and the `loop` job, which runs the

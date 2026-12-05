@@ -176,4 +176,7 @@ and are not listed above.
   lost, a future "make it wire-compatible" change cannot be judged.
 - **The provenance of about half of the accepted names is untraced**
   (README), so "compatible with X" cannot yet be checked name by name
-  for the other half.
+  for the other half. *Update 2026-12-05:* the README still says "about
+  half" at v4.14.1; the count it rests on, in
+  [doc/features.md](https://github.com/sunlightlinux/slinit/blob/v4.14.1/doc/features.md),
+  is 297 curated of 486 there, which leaves 189, nearer two fifths.

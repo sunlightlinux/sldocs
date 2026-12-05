@@ -31,9 +31,9 @@ init, the mirror in its xbps.d).
 Does not cover, and links instead to slinstaller's own documents:
 
 - the config format, field by field, and the validation rules:
-  [README, "The config" and "Validation rules"](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/README.md#the-config),
+  [doc/config.md, "The format" and "Validation rules"](https://github.com/sunlightlinux/slinstaller/blob/v2.4.0/doc/config.md#the-format),
   and the keys beyond clr-installer's format in
-  ["Beyond clr-installer's format"](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/README.md#beyond-clr-installers-format);
+  ["Beyond clr-installer's format"](https://github.com/sunlightlinux/slinstaller/blob/v2.4.0/doc/config.md#beyond-clr-installers-format);
 - the package structure and the front-end/core boundary:
   [doc/architecture.md](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/doc/architecture.md);
 - what is ported from clr-installer, package by package:
@@ -41,7 +41,15 @@ Does not cover, and links instead to slinstaller's own documents:
 - what the live ISO must carry:
   [doc/packaging.md](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/doc/packaging.md);
 - kernel command-line profiles:
-  [README, "Kernel settings"](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/README.md#kernel-settings).
+  [doc/config.md, "Kernel settings"](https://github.com/sunlightlinux/slinstaller/blob/v2.4.0/doc/config.md#kernel-settings).
+
+*Update 2026-12-05:* the three config links above pointed at sections of
+the README at v2.3.1. From v2.4.0 (`b1371a5`) the README is a landing
+page and those sections are in doc/config.md, where the links now go.
+Compared word by word between the two tags, "Validation rules" and
+"Kernel settings" are unchanged, "The config" (now "The format") differs
+in two relative links, and "Beyond clr-installer's format" gains the
+`services` key that 2.4.0 added.
 
 slinstaller has no man page; `slinstaller --help` and the README are
 the reference for flags.
@@ -193,7 +201,12 @@ contributors to check clr-installer "for both *behavior* and
 inconsistency had not been raised in the slinstaller repository when
 this was written. **Update 2026-12-01.** It was settled there in `85442de`, first
 released in v2.4.0: CLAUDE.md now says not to mirror clr-installer's
-package structure, type names or function layout.
+package structure, type names or function layout. **Update 2026-12-05.**
+The first sentence of this paragraph describes the documents up to
+v2.3.1. Since v2.4.0 the README no longer uses the word, and
+[doc/architecture.md](https://github.com/sunlightlinux/slinstaller/blob/v2.10.1/doc/architecture.md)
+says "Older commits and documents call the core "a port"; they mean the
+mechanisms and semantics, not the code."
 
 Other divergences, each recorded in doc/port-status.md: `xbps` replaces
 `swupd`; telemetry, the GTK GUI and ISO generation are not ported;

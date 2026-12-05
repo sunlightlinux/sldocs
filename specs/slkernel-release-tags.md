@@ -72,8 +72,11 @@ example (the tag series has never changed prefix) cannot show it.
 
 ## Deliberate divergences
 
-One, recorded in [PATCHES.md][patches] (the versioning table):
-`setlocalversion` is patched so the suffix is not followed by `+`.
+One, made by two patches recorded in [PATCHES.md][patches] (the
+versioning table): `setlocalversion` is patched so that the contents of
+`localversion` end the release string, and so that no `+` follows them.
+(Until 2026-12-05 this paragraph named the second effect only; the table
+had both patches at the pinned commit.)
 Note that
 upstream `setlocalversion` looks for an *annotated* tag matching the
 `localversion` contents; these tags are lightweight, so that lookup does
