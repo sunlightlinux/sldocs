@@ -194,12 +194,14 @@ records why it was not caught earlier.
 The module sends `MemoryMax`/`MemoryMaxScale`, `TasksMax`, `CPUWeight`,
 `IOWeight` and `RuntimeMaxUSec` as `CreateSession` properties. They come
 from `pam_set_data()` under `systemd.*`, as with `pam_systemd`.
-**slinit-logind accepts the array and ignores it** at v4.0.6, at v4.1.0
-and on main `0bc90bb`. Method:
+**slinit-logind accepted the array and ignored it** at v4.0.6, at v4.1.0
+and at commit `0bc90bb` (the tip of main on 2026-11-28); it applies the
+limits from v4.9.0, as the next paragraph says. Method, at those three
+refs:
 `git grep -n properties <ref> -- cmd/slinit-logind/session.go` gives
 five lines at each ref. All are the type comment, the two signatures
 and the pass-through from `CreateSessionWithPIDFD` to `CreateSession`.
-None of them reads the values. A limit set this way therefore does not
+None of them read the values. A limit set this way therefore does not
 hold on a slinit released before v4.9.0 (the next paragraph; until
 2026-12-05 this sentence said "on a released slinit", which stopped
 being true with that release). The module's own text said so too

@@ -47,8 +47,9 @@ the three holes that were closed on the way are in
 
 ## How it is verified
 
-Measured 2026-11-28 against `main` (c594002, which differs from v2.3.1
-only in the CI workflow, CHANGELOG and tests/README), Go 1.27.4:
+Measured 2026-11-28 against `main` as it was that day (c594002; `git
+diff --stat v2.3.1 c594002` names only the CI workflow, CHANGELOG and
+tests/README), Go 1.27.4:
 
 - `go test -count=1 -run 'TestSystemUpgradeSeesTheMirror|TestTargetReposRecordedWithoutFetching|TestSystemUpgrade$' ./pkg/controller/`
   passes. `TestSystemUpgradeSeesTheMirror` is the test 619efb9 added
@@ -80,4 +81,6 @@ when the mirror reachability check is removed.
 - slinstaller's [README](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/README.md)
   ("Interim" note: repository order) and
   [doc/packaging.md](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/doc/packaging.md)
-  section 7 (offline and hybrid installs).
+  section 7 (offline and hybrid installs). *Update 2026-12-05:* the
+  "Interim" note left the README in v2.4.0 (`b1371a5`); the link above
+  stays on v2.3.1, where it can be read.

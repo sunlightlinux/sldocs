@@ -7,6 +7,14 @@ v2.1.0 on 2026-11-21 and boots slinit as PID 1. No automated test
 covers it and no install is recorded per release (see "How it is
 verified").
 
+**Update 2026-12-05.** "No install is recorded per release" held up to
+2.8.0. The
+[2.9.0 entry](https://github.com/sunlightlinux/slinstaller/blob/v2.9.0/CHANGELOG.md#290---2026-12-01)
+records one: "Minimal KDE installed from the live KDE medium in QEMU
+boots to SDDM and into Plasma." It is one release and one edition, and
+the entry does not name the firmware or what runs as PID 1; 2.10.0 and
+2.10.1 were not read for this. Still no automated test.
+
 **Correction (2026-11-28).** The first version of this document said
 "partially met" because no 2.x release had been verified by an install
 that was then booted. That was inferred from what the repositories
