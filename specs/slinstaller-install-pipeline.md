@@ -89,10 +89,10 @@ In this order, in `cmd/slinstaller/main.go` and `config.Plan`:
    *Update 2026-12-05:* that sentence is too strong for the last check.
    A package that does not resolve refuses; a dry run that fails for
    another reason prints "could not check that the packages resolve"
-   and the install goes on, at v2.3.1 as at v2.10.2. On `main`, not yet
-   released,
-   [`a4c7b0a`](https://github.com/sunlightlinux/slinstaller/commit/a4c7b0a)
-   takes one such failure as resolved: xbps aborting only on the free
+   and the install goes on, at v2.3.1 as at v2.10.2.
+   [`a4c7b0a`](https://github.com/sunlightlinux/slinstaller/commit/a4c7b0a),
+   released in v2.10.3 a few hours after this note first called it
+   unreleased, takes one such failure as resolved: xbps aborting only on the free
    space of the scratch directory the dry run uses, which the commit
    says every desktop install hit on the live medium.
 4. **Confirmation.** `--apply` needs root and the operator retypes the
