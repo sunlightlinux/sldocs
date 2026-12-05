@@ -109,7 +109,7 @@ jobs:
             echo "::group::$name"
             : > "$RUNNER_TEMP/ask.out"
             SYSTEM_FILE=.github/scripts/drift-system.txt USER_FILE="$f" \
-            MODEL=claude-haiku-5-5 EFFORT=medium MAX_TOKENS=2000 MAX_INPUT_BYTES=120000 \
+            MODEL=claude-haiku-5-5 EFFORT=medium MAX_TOKENS=8000 MAX_INPUT_BYTES=120000 \
             TITLE="" ANSWER_FILE="$RUNNER_TEMP/answer.md" GITHUB_OUTPUT="$RUNNER_TEMP/ask.out" \
               bash _slinit/.github/actions/ask-claude/ask.sh
             echo "::endgroup::"
