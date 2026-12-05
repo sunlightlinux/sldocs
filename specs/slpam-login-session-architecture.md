@@ -209,7 +209,9 @@ being true with that release). The module's own text said so too
 
 Slinit commit
 [`b0cbceec`](https://github.com/sunlightlinux/slinit/commit/b0cbceec83f394ad148da80ced0432c2ad383279)
-(released in slinit v4.9.0) applies them to the session's
+(released in slinit v4.9.0, the first release after v4.8.0, which is
+why slpam's README and man page say "slinit-logind after 4.8.0")
+applies them to the session's
 `c<N>` cgroup: `memory.max`, `pids.max`, `cpu.weight` (or `cpu.idle`
 for `idle`), `io.weight`, and a `RuntimeMaxUSec` timer that terminates
 the session. A limit the kernel will not take is logged and the
