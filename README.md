@@ -3,7 +3,7 @@
 [![check docs](https://github.com/sunlightlinux/sldocs/actions/workflows/check-docs.yml/badge.svg?branch=main)](https://github.com/sunlightlinux/sldocs/actions/workflows/check-docs.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-<sub>Part of **[Sunlight Linux](https://github.com/sunlightlinux)** · [slinit](https://github.com/sunlightlinux/slinit) · [slpam](https://github.com/sunlightlinux/slpam) · [slinstaller](https://github.com/sunlightlinux/slinstaller) · [slkernel](https://github.com/sunlightlinux/slkernel) · [slpkgs](https://github.com/sunlightlinux/slpkgs) · **sldocs** · [slmanifests](https://github.com/sunlightlinux/slmanifests)</sub>
+<sub>Part of **[Sunlight Linux](https://github.com/sunlightlinux)** · [slinit](https://github.com/sunlightlinux/slinit) · [slpam](https://github.com/sunlightlinux/slpam) · [slinstaller](https://github.com/sunlightlinux/slinstaller) · [slkernel](https://github.com/sunlightlinux/slkernel) · [slpkgs](https://github.com/sunlightlinux/slpkgs) · [slxbps](https://github.com/sunlightlinux/slxbps) · **sldocs** · [slmanifests](https://github.com/sunlightlinux/slmanifests)</sub>
 
 **Documentation for [Sunlight Linux](https://github.com/sunlightlinux):
 what the system must do, how it is specified, what is planned, the
