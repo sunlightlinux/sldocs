@@ -324,7 +324,8 @@ never committed, so the claim rests on this account alone.
 - **Cost:** about a review per document. That is roughly what the
   writing cost, which is why the reviews were run after the writing and
   not instead of it.
-- **Rule:** in sldocs, a document an agent writes is reviewed by
+- **Rule (proposed; not yet adopted by the maintainer):** in sldocs, a
+  document an agent writes is reviewed by
   another agent before it is merged. The reviewer gets the sources and
   a verdict to give for each claim, and not the writer's reasoning. A
   document already on `main` that a review finds wrong gets a dated
