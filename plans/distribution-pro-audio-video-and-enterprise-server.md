@@ -87,6 +87,21 @@ incomplete, and two are answered elsewhere now:
 - No measurement has been published: no `cyclictest` or xrun figure
   exists in this repository or in slkernel's README. Step 1 has not
   started.
+- **A second way to do step 3.** slinit's user instance reads systemd
+  user units, and slinit's guide uses PipeWire's own units as its worked
+  example: `pipewire.service` with `pipewire.socket`, reaching the
+  session bus through `dbus.service`
+  ([doc/user-services.md, A worked example](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/user-services.md#a-worked-example)).
+  Sunlight's `pipewire` template builds with
+  `-Dsystemd-user-service=disabled`, as Void's does
+  ([pipewire/template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/pipewire/template),
+  line 15), and neither the published `pipewire` nor `wireplumber`
+  installs a file with `systemd` in its path
+  (`xbps-query -M -i -R --repository=<mirror> -f pipewire`, and the
+  same for `wireplumber`, on 2026-12-09). So step 3 can either write
+  `.slinit-user` services, as `mpd` has, or turn the upstream units on
+  in Sunlight's delta and let slinit run them. Whether the units build
+  with `-Dlibsystemd=disabled`, and run unchanged, was not tried.
 
 ## Order of work, and why that order
 
