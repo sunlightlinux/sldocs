@@ -13,10 +13,14 @@
 #   VOID    Void's repository (default below)
 #   ARCH    passed to xbps as XBPS_ARCH (default: the host's)
 #
-# Output: one line per lagging package,
-#   LAG <name> <mirror version> <template version> <Void version|-> <void-newer|void-not-newer>
-# then a summary. Exit status 0 when nothing lags, 1 when something
-# does, 2 on a usage or tool error.
+# Output: one line for each package not at its template's version,
+#   LAG <name> <mirror> <template> <Void's|-> <void-newer|void-not-newer|void-absent>
+#   AHEAD <name> <mirror> <template>
+#   NOTEMPLATE <name> <mirror>
+#   UNCOMPARED <name> <mirror> (the template's version could not be read)
+# then a summary. Exit status 0 when every package is at its template's
+# version, 1 when any line above was printed, 2 on a usage or tool
+# error.
 set -u
 export LC_ALL=C
 MIRROR=${MIRROR:-https://repo-default.ionutnechita.ro/current}
@@ -48,15 +52,16 @@ xbps-query -M -i -R --repository="$MIRROR" -s '' 2>/dev/null |
 git -C "$repo" ls-tree "$commit" srcpkgs/ |
 	awk -F'\t' '{split($1, m, " "); sub("^srcpkgs/", "", $2); print $2, m[1], m[3]}' > "$tmp/tree"
 
+declare -A tmode tobj
+while read -r n m o; do tmode[$n]=$m; tobj[$n]=$o; done < "$tmp/tree"
+
 template_of() { # NAME -> prints the source package's name, or nothing
-	local name=$1 mode obj
+	local name=$1
 	for _ in 1 2 3 4; do
-		read -r mode obj < <(awk -v n="$name" '$1 == n {print $2, $3; exit}' "$tmp/tree")
-		[ -n "${mode:-}" ] || return 0
-		if [ "$mode" = 120000 ]; then
-			name=$(git -C "$repo" cat-file -p "$obj")
+		[ -n "${tmode[$name]:-}" ] || return 0
+		if [ "${tmode[$name]}" = 120000 ]; then
+			name=$(git -C "$repo" cat-file -p "${tobj[$name]}" </dev/null)
 			name=${name%/}
-			mode=
 			continue
 		fi
 		echo "$name"
@@ -69,25 +74,31 @@ while read -r pkgver; do
 	name=${pkgver%-*}
 	version=${pkgver##*-}
 	src=$(template_of "$name")
-	if [ -z "$src" ]; then missing=$((missing + 1)); continue; fi
-	tpl=$(git -C "$repo" show "$commit:srcpkgs/$src/template" 2>/dev/null)
+	if [ -z "$src" ]; then
+		missing=$((missing + 1)); echo "NOTEMPLATE $name $version"; continue
+	fi
+	tpl=$(git -C "$repo" show "$commit:srcpkgs/$src/template" 2>/dev/null </dev/null)
 	tv=$(printf '%s\n' "$tpl" | sed -n 's/^version=\([^[:space:]#]*\).*/\1/p' | head -n1 | tr -d "\"'")
-	tr=$(printf '%s\n' "$tpl" | sed -n 's/^revision=\([0-9]*\).*/\1/p' | head -n1)
-	case $tv in ''|*'$'*) unparsed=$((unparsed + 1)); continue ;; esac
-	[ -n "$tr" ] || { unparsed=$((unparsed + 1)); continue; }
+	tr=$(printf '%s\n' "$tpl" | sed -n 's/^revision=["'\'']*\([0-9]*\).*/\1/p' | head -n1)
+	case $tv in ''|*'$'*) tr= ;; esac
+	if [ -z "$tr" ]; then
+		unparsed=$((unparsed + 1)); echo "UNCOMPARED $name $version"; continue
+	fi
 	if [ "$version" = "${tv}_$tr" ]; then same=$((same + 1)); continue; fi
-	xbps-uhelper cmpver "$version" "${tv}_$tr"
+	xbps-uhelper cmpver "$version" "${tv}_$tr" </dev/null
 	case $? in
+	0) same=$((same + 1)); continue ;;
 	1) ahead=$((ahead + 1)); echo "AHEAD $name $version ${tv}_$tr"; continue ;;
 	255) ;;
-	*) unparsed=$((unparsed + 1)); continue ;;
+	*) unparsed=$((unparsed + 1)); echo "UNCOMPARED $name $version"; continue ;;
 	esac
 	lag=$((lag + 1))
-	vv=$(xbps-query -M -i -R --repository="$VOID" -p pkgver "$name" 2>/dev/null)
+	vv=$(xbps-query -M -i -R --repository="$VOID" -p pkgver "$name" 2>/dev/null </dev/null)
 	vv=${vv##*-}
-	verdict=void-not-newer
+	verdict=void-absent
 	if [ -n "$vv" ]; then
-		xbps-uhelper cmpver "$version" "$vv"
+		verdict=void-not-newer
+		xbps-uhelper cmpver "$version" "$vv" </dev/null
 		[ $? = 255 ] && { verdict=void-newer; voidnewer=$((voidnewer + 1)); }
 	fi
 	echo "LAG $name $version ${tv}_$tr ${vv:--} $verdict"
@@ -96,4 +107,4 @@ done < "$tmp/mirror"
 total=$(wc -l < "$tmp/mirror")
 echo "mirror-lag: $MIRROR against slpkgs $ref ($(git -C "$repo" rev-parse --short=11 "$commit")):"
 echo "mirror-lag:   $total packages; $same same as the template; $lag older ($voidnewer of them older than Void's); $ahead newer; $missing with no template; $unparsed not compared"
-[ "$lag" = 0 ]
+[ $((lag + ahead + missing + unparsed)) = 0 ]

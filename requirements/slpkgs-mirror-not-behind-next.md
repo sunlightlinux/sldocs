@@ -101,12 +101,14 @@ was not checked; the build pipeline is in
 [sunlightlinux/ci](https://github.com/sunlightlinux/ci/blob/376699866371ea5bab84ddb81f0d441615ad080a/README.md).
 
 *Added 2026-12-09:* the comparison is now a command,
-`.github/scripts/mirror-lag.sh SLPKGS-CHECKOUT [REF]`, which prints one
-line per lagging package and exits 1 when any lags. Checked on the same
+`.github/scripts/mirror-lag.sh SLPKGS-CHECKOUT [REF]`. It prints a line
+for each package not at its template's version (`LAG`, with Void's
+version; `AHEAD`; `NOTEMPLATE`; `UNCOMPARED`), then a summary, and exits
+1 when it printed any, 0 when the requirement holds. Checked on the same
 build host against slpkgs `f0e2bcc26b7` (an older `next`, committed
 2026-12-09 09:21 +0200, the one checked out there) and the same mirror
-listing: 5215 same, 53 older, 1 newer, and the 54 names it reported
-were exactly those an independent count (a short Python program reading
+listing: 5215 same, 53 `LAG`, 1 `AHEAD`, and those 54 names were
+exactly the ones an independent count (a short Python program reading
 the same tree) found to differ.
 
 What would make the check part of the routine, rather than a
