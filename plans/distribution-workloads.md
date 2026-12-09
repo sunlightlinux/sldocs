@@ -16,6 +16,7 @@ plans that need it, and it sets the order of the work they share.
 |---|---|
 | Audio/video workstation, enterprise server | [distribution-pro-audio-video-and-enterprise-server.md](distribution-pro-audio-video-and-enterprise-server.md) |
 | HPC: a compute node of a cluster | [distribution-hpc-compute-node.md](distribution-hpc-compute-node.md) |
+| AI: models and agents on the running system | [distribution-ai-on-the-running-system.md](distribution-ai-on-the-running-system.md) |
 | Machine learning: GPU compute for training and inference | [distribution-machine-learning-gpu-compute.md](distribution-machine-learning-gpu-compute.md) |
 | Cloud: guest images, virtualisation and container hosts | [distribution-cloud-guest-and-host.md](distribution-cloud-guest-and-host.md) |
 
