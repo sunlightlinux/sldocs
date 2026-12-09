@@ -16,7 +16,7 @@ Plain Markdown with no code, build or tests, checked out at `docs/` by the
 
 | Project | Details |
 |---------|---------|
-| Covers | slinit, slpam, slinstaller and slkernel; each document names the releases it was checked against, so this page does not (first content: 2026-11-28) |
+| Covers | slinit, slpam, slinstaller, slkernel and slpkgs, and the distribution's workloads; each document names the releases it was checked against, so this page does not (first content: 2026-11-28) |
 | Contents | Six document kinds, one directory each: requirements, specs, plans, config, ai, findings (see [Layout](#layout)) |
 | Checks | [check-docs](.github/workflows/check-docs.yml) CI: template sections, status lines, every document linked from this page, relative links and the headings they point at, pinned links and no typographic quotes, offline on every push to `main`; the same plus a check, through the GitHub API, that every `github.com/sunlightlinux` link exists, on pull requests and weekly. [check-drift](.github/workflows/check-drift.yml), twice a week: every file a document under `specs/`, `requirements/` or `config/` cites, at its pin against the project's development branch; a cited file or heading that is gone is reported as such, and for a document whose cited files changed Claude is asked which statements the diffs contradict. Advice in the run summary, not a gate |
 | Not checked | Whether a claim is true: the script checks form, links and pinning, the reviewer reads the evidence |
@@ -57,6 +57,7 @@ findings about defects that have not yet shipped a fix.
 | **slpam** | [login without elogind](requirements/slpam-login-without-elogind.md) | [login sessions over login1](specs/slpam-login-session-architecture.md) | [dropping elogind](plans/slpam-dropping-the-elogind-package.md) | | [4 findings](#findings) |
 | **slinstaller** | [boots slinit](requirements/slinstaller-installed-system-boots-slinit.md), [Sunlight mirror](requirements/slinstaller-target-updates-from-sunlight-mirror.md) | [install pipeline](specs/slinstaller-install-pipeline.md) | | | [4 findings](#findings) |
 | **slkernel** | | [release tags](specs/slkernel-release-tags.md) | | [kernel config](config/slkernel-kernel-config.md) | |
+| **slpkgs** | [mirror not behind next](requirements/slpkgs-mirror-not-behind-next.md) | | | | |
 | **distribution** | | | [six workloads: what they share](plans/distribution-workloads.md), [HPC compute node](plans/distribution-hpc-compute-node.md), [machine learning: GPU compute](plans/distribution-machine-learning-gpu-compute.md), [cloud: guest and host](plans/distribution-cloud-guest-and-host.md), [AI on the running system](plans/distribution-ai-on-the-running-system.md), [pro audio/video and enterprise server](plans/distribution-pro-audio-video-and-enterprise-server.md) | | |
 
 ### Findings
