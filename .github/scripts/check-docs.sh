@@ -6,7 +6,9 @@
 #
 # Without arguments it runs offline: every document follows its
 # directory's TEMPLATE.md (the opening metadata line, the status
-# vocabulary, every section heading), relative links resolve, links to
+# vocabulary, every section heading), README.md links every document and
+# its per-project count of findings matches findings/, relative links
+# resolve, links to
 # Sunlight repositories are pinned to a tag or commit, and there are no
 # typographic quotes. With --external it also fetches every
 # github.com/sunlightlinux link, which proves a pinned tag, commit or
@@ -73,6 +75,23 @@ for f in $(docs); do
 		grep -qxF "$h" "$f" || err "$f" "missing section '$h' (from $d/TEMPLATE.md)"
 	done < <(grep '^## ' "$d/TEMPLATE.md")
 done
+
+# --- The README indexes every document ---------------------------------------
+# README.md is how a reader finds a document; one it does not link is
+# found only by somebody who already knows its name. The Index counts
+# findings per project ("[10 findings](#findings)") by hand, so the count
+# is checked against the files.
+for f in $(docs); do
+	grep -qF "]($f)" README.md || err README.md "does not link $f (add it to the Index)"
+done
+grep -oE '^\| \*\*[a-z0-9-]+\*\* \|.*\[[0-9]+ findings?\]\(#findings\)' README.md |
+	sed -E 's/^\| \*\*([a-z0-9-]+)\*\* \|.*\[([0-9]+) findings?\]\(#findings\).*/\1 \2/' |
+	while read -r project n; do
+		have=$(find findings -maxdepth 1 -name "$project-*.md" | wc -l)
+		[ "$have" = "$n" ] || echo "README.md: the Index says $n findings for $project; findings/ has $have"
+	done > /tmp/check-docs-index.$$
+if [ -s /tmp/check-docs-index.$$ ]; then cat /tmp/check-docs-index.$$; fail=1; fi
+rm -f /tmp/check-docs-index.$$
 
 # --- Links and characters, in every Markdown file --------------------------
 # find, not git ls-files: the check must not depend on how the tree was

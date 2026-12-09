@@ -41,7 +41,7 @@ changelog entry.
 3. Write the document, following the directory's template
 4. Run `.github/scripts/check-docs.sh` (add `--external` to fetch
    every GitHub link); it checks the template sections, the status
-   line, links and pinning — not whether a claim is true
+   line, that README.md links the document, links and pinning — not whether a claim is true
 5. Commit, push, open a Pull Request
 
 ## Updating an existing document
