@@ -1,0 +1,172 @@
+# Sunlight Linux in the cloud: as a guest, a virtualisation host and a container host
+
+**Status:** active · **Horizon:** none set. A snapshot on 2026-12-10.
+
+None of the three roles below is met as a supported, tested
+configuration. Packages and services exist for much of each; no
+recorded run shows any role working end to end. Every fact names the
+commit or tag it was read from: slpkgs `next` at
+[`0311c30`](https://github.com/sunlightlinux/slpkgs/tree/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs),
+slinit [v4.16.0](https://github.com/sunlightlinux/slinit/tree/v4.16.0),
+slinstaller [v2.11.0](https://github.com/sunlightlinux/slinstaller/tree/v2.11.0).
+What the kernel, the mirror and slinit's resource controls give every
+workload is in [the workloads plan](distribution-workloads.md) and is
+not repeated here.
+
+## Goal
+
+Three roles, each with an end state someone can check.
+
+1. **Guest.** A Sunlight image boots on a KVM/QEMU cloud, reads the
+   instance's metadata (hostname, SSH keys, network configuration) and
+   grows its root filesystem to the disk it was given. Checked by
+   booting the image under QEMU with a NoCloud seed and reading the
+   hostname, the authorised keys and the size of `/` afterwards.
+2. **Virtualisation host.** A Sunlight machine starts a KVM guest
+   through libvirt, and one through Incus, from services under slinit,
+   with no Void runit file involved.
+3. **Container host.** A Sunlight machine runs a container under
+   podman, under docker, and a pod under kubelet, from services under
+   slinit, with the cgroup controllers each runtime asks for.
+
+### What exists towards it today
+
+| Area | State on 2026-12-10 | Evidence |
+|---|---|---|
+| Cloud-init | No package. `shinit` 0.2.0_2 is "Minimalist approach to cloud-init style provisioning"; its slinit service runs once per machine, is not enabled by default, and which metadata sources it reads is not verified | [shinit template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/shinit/template), [service](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/shinit/files/shinit.slinit); `git ls-tree --name-only 0311c30 srcpkgs/ \| grep -x srcpkgs/cloud-init` prints nothing |
+| Growing the root | `cloud-guest-utils` 0.33_4 has a `resize-root` service, enabled by the template but a no-op unless `ENABLE_ROOT_GROWPART` is set in `/etc/default/growpart`; the shipped line is commented out. It resizes ext, f2fs and xfs; btrfs is not handled | [template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/cloud-guest-utils/template) (line 18), [`growpart.default`](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/cloud-guest-utils/files/growpart.default) |
+| Guest agent | `qemu-ga` is a dependency of `sunlight-base` 0.1_8 and the qemu template enables its service on install. The service starts only if `/dev/virtio-ports/org.qemu.guest_agent.0` exists | [`sunlight-base` template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/sunlight-base/template) (lines 19-26), [qemu template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/qemu/template) (lines 165-166), [`qemu-ga.slinit`](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/qemu/files/qemu-ga.slinit) |
+| Seed tooling | `cloud-localds` is in the `cloud-image-utils` subpackage of `cloud-guest-utils` | [template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/cloud-guest-utils/template) (lines 30-34) |
+| Image output | slinstaller consumes images: `image:` (tar or squashfs root) with `image-sha256`, and `disk-image:` (a whole-disk image) with `disk-image-sha256`. It does not produce a cloud image and has no cloud-init or seed support; a search of its README, CHANGELOG and `doc/` for `cloud-init`, `cloud image` and `growpart` finds nothing | [doc/config.md, lines 298-307 and 370-380](https://github.com/sunlightlinux/slinstaller/blob/v2.11.0/doc/config.md) |
+| Provider agents | Packaged, none enabled by default: `GCP-Guest-Environment` (a 2019 snapshot, 20191210_8; whether it works on today's kernel is not verified), `open-vm-tools`, `spice-vdagent`, VirtualBox guest additions | `git ls-tree -r --name-only 0311c30 srcpkgs/GCP-Guest-Environment srcpkgs/open-vm-tools` |
+| KVM host | `qemu` 11.1.3_5 (template; the [mirror's version](distribution-workloads.md#packages-template-mirror-or-void) is the same), `libvirt` 12.10.0_2 (the mirror pins 12.9.0_2), `swtpm`, `virtiofsd`, `edk2-ovmf`, `virt-manager`; kernel `KVM=m`, `KVM_INTEL=m`, `KVM_AMD=m`, `VHOST_NET=m` | built config, lines 845-847 and 9361; [libvirt template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/libvirt/template) |
+| libvirt services | 14 `.slinit` files (`libvirtd` and thirteen `virt*d`); none starts by default (each says "Not started by default"); no run of a guest under them is recorded | `git ls-tree -r --name-only 0311c30 srcpkgs/libvirt/files \| grep -c '\.slinit$'` prints 14 |
+| Xen, Incus, LXC | `xen` 4.19.1_4 (3 services), `incus` 7.6.0_2 (2), `lxc` 7.0.0_2 and `lxcfs` (1 each), `lxd` 5.20_4 (1); none starts by default. `qemu` is built with `-Dxen=disabled` | [xen files](https://github.com/sunlightlinux/slpkgs/tree/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/xen/files), [incus files](https://github.com/sunlightlinux/slpkgs/tree/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/incus/files); built config line 435 (`XEN_DOM0=y`) |
+| Container engines | `podman` 6.1.4_3, `containerd` 2.3.8_2, `moby` 29.10.1_3, `kubernetes` 1.37.0_3, `crun` 1.31_1, `runc` 1.6.0_1. Services: `podman` (API socket) and `podman-docker`, `containerd`, `docker`, and five Kubernetes ones (`kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, `kube-proxy`, `kubelet`). `cri-o` 1.36.3_2 has no service; the umbrella lists it among [the daemons without one](distribution-workloads.md#services-voids-runit-files-and-sunlights-slinit-files) | [moby files](https://github.com/sunlightlinux/slpkgs/tree/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/moby/files), [kubernetes files](https://github.com/sunlightlinux/slpkgs/tree/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/kubernetes/files); `git ls-tree -r --name-only 0311c30 srcpkgs/cri-o \| grep files` prints nothing |
+| Docker's cgroup | The `docker` service sets `cgroup = /sys/fs/cgroup/docker.service` and `delegate = cpu cpuset io memory pids hugetlb`, because dockerd judges swap-limit support from the cgroup it runs in | [`docker.slinit`](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/moby/files/docker.slinit) |
+| slinit inside containers | `slinit -o` is container mode for PID 1 in Docker, LXC or Podman. `tests/container` has 36 case files and `tests/k8s` 10; both run slinit **as the container's** PID 1. They test slinit as a container's init, not Sunlight as a container host | [slinit(8), `--container`](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit.8.md), [tests/container](https://github.com/sunlightlinux/slinit/tree/v4.16.0/tests/container/cases), [tests/k8s](https://github.com/sunlightlinux/slinit/tree/v4.16.0/tests/k8s/cases) |
+| Delegation and notify | `delegate` (since 2.6.0), `delegate-subgroup` (since 4.10.0) and `ready-notification = sd-notify` (since 4.1.0) exist. Whether podman or conmon work with slinit's sd_notify is **not tested**; no test or document in slinit v4.16.0 mentions conmon | [slinit-service(5)](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit-service.5.md) (lines 1934, 2640, 2679), [sd-notify.md](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/sd-notify.md); `git grep -il conmon v4.16.0 -- tests doc README.md` prints nothing |
+
+Two slinit tools have names that suggest more than they do.
+`slinit-nspawn` launches a root filesystem as a slinit container in new
+namespaces and registers it; it must run as root, sets up no cgroup,
+has no D-Bus and no network bridge, and filters system calls only on
+x86-64
+([slinit-nspawn(8)](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit-nspawn.8.md)).
+`slinit-machinectl` is a viewer of a registry of plain files in
+`/run/slinit/machines/`: it registers, lists and shows machines, and
+does not start or stop one; there is no machined daemon
+([slinit-machinectl(8)](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit-machinectl.8.md)).
+Neither is a way to run OCI containers.
+
+#### Kernel facts specific to the cloud roles
+
+Read from the built config, the `/boot` file of the published
+`linux-next-full-7.3.0_7` package (the method is in
+[the workloads plan](distribution-workloads.md#the-kernel-what-is-built-not-only-what-is-configured)),
+by `grep -nE '^(# )?CONFIG_<name>[ =]'`:
+
+| Symbol | Value (line) | Matters for |
+|---|---|---|
+| `ENA_ETHERNET` | `=m` (3348) | AWS network |
+| `GVE` | `# CONFIG_GVE is not set` (3446) | Google gVNIC: a guest on a gVNIC-only instance type has no driver |
+| `MICROSOFT_MANA`, `HYPERV` | `=m` (3554), `=y` (9370) | Azure |
+| `VDPA` | `# CONFIG_VDPA is not set` (9356) | vDPA offload: absent |
+| `VIRTIO_PCI`, `VIRTIO_BLK`, `VIRTIO_NET`, `VIRTIO_CONSOLE` | all `=m` (9344, 2771, 3276, 4728) | guest on KVM; `=m` means the initramfs must carry them |
+| `SECURITY_APPARMOR` | `=y` (11427) | |
+| `CONFIG_LSM` | `"landlock,yama,loadpin,safesetid,integrity"` (11454); apparmor is not in the list | |
+| `DEFAULT_SECURITY_APPARMOR` | `# ... is not set` (11452) | |
+
+slinstaller's *Hardened (AppArmor)* profile passes
+`apparmor=1 security=apparmor lockdown=integrity ... audit=1`
+([`fullscreen_kernel.go`, line 225](https://github.com/sunlightlinux/slinstaller/blob/v2.11.0/pkg/tui/fullscreen_kernel.go)).
+Those are facts. Whether AppArmor is active on a system installed with
+that profile has not been tested, and this plan does not conclude it.
+The *Containers / Cloud* profile (line 224) sets `cgroup_no_v1=all`,
+`cgroup_enable=memory` and `swapaccount=1`; no run of a container
+runtime under it is recorded.
+
+## Order of work, and why that order
+
+1. **A guest image that boots under QEMU, by hand.** Smallest role, and
+   testable without a cloud: build a disk with `slinstaller` (a
+   `disk-image` is already a supported input, so the first image can be
+   made by installing into a raw disk and compressing it), boot it
+   under QEMU with OVMF and virtio, and write down what is missing.
+   First, because every later step needs an image to boot.
+2. **Decide how metadata is read.** The options are a port of
+   cloud-init, `shinit`, or an own small provisioner; the decision
+   needs two measurements, both taken on step 1's image: what `shinit`
+   reads (not verified today), and what a NoCloud seed made by
+   `cloud-localds user-data meta-data` is read by. Until it is made,
+   hostname, keys and network cannot be set from outside the image.
+   Depends on step 1; blocks step 3's checks and every provider image.
+3. **Grow the root, and the guest agent, in that image.** Enable
+   `ENABLE_ROOT_GROWPART`, boot on a disk larger than the image, check
+   `df /`. Decide the filesystem first: `resize-root` does not handle
+   btrfs. Depends on step 1; the check of the seed is step 2's.
+4. **Host roles.** On a machine with `KVM` available: start a guest
+   under `virtqemud` and under `incus`, from services, then under Xen
+   if it is wanted at all. Independent of steps 1 to 3 except that the
+   step 1 image is a guest to run. Republishing `libvirt` on the
+   mirror (the umbrella's first step) comes before this one, so the
+   run uses what users get.
+5. **Container host checks, in order of cost.** (a) podman as a
+   service: run a container with `crun` and with `runc`, and see
+   whether conmon needs `sd_notify` at all; this is the open question
+   in the table. (b) Delegation: run a container with a memory and a
+   pids limit under `docker`, and under `kubelet`, and read the
+   cgroup files, because dockerd's swap check shows the runtime
+   decides from the cgroup it sits in. (c) A kubelet with a container
+   runtime: `cri-o` needs a service first (the umbrella's step 4).
+   Depends on none of the guest work.
+6. **Images per provider, last.** One per provider that is wanted (a
+   KVM cloud first, then AWS and Azure, whose drivers are built; GCP
+   needs `GVE` or an image restricted to instance types with another
+   NIC). Last, because each repeats steps 1 to 3 with that provider's
+   metadata service, and the decision in step 2 is what they share.
+
+## What is deliberately not in scope
+
+- **A cloud marketplace listing, an image signing scheme, or a published
+  image.** This plan stops at an image that boots and provisions in the
+  lab.
+- **Proprietary cloud agents beyond what is packaged.** No agent is
+  written here; `GCP-Guest-Environment` and the VMware and VirtualBox
+  agents are only listed.
+- **A hardening claim.** The AppArmor facts above are recorded, not
+  resolved; a hardened profile is a separate plan.
+- **Orchestrators other than what is packaged.** No k3s, k0s, rke2,
+  kubeadm, buildkit, Kata or Firecracker package exists at `0311c30`;
+  this plan does not add them (`git ls-tree --name-only 0311c30
+  srcpkgs/ | grep -E '/(k3s|k0s|rke2|kubeadm|buildkit)$'` prints
+  nothing).
+- **Architectures other than x86_64**, as in the umbrella.
+- **GPU passthrough and live migration**, beyond what the umbrella
+  lists.
+
+## Known risks
+
+- **The metadata decision can double the work.** A cloud-init port
+  brings Python and a large surface; `shinit` is small and its sources
+  are unknown; an own tool is code to maintain. Step 2 exists so this
+  is chosen by measurement and not by habit.
+- **`=m` virtio drivers.** The built config has the virtio drivers as
+  modules. An image whose initramfs lacks them does not find its root
+  on a cloud. Whether the installer's initramfs carries them is not
+  verified; step 1 finds out.
+- **Void's runit files remain.** Every package above that has a
+  `.slinit` file also still ships its runit directory under `/etc/sv`.
+  Only a service linked into `/usr/lib/slinit.d/boot.d` starts at boot
+  (what `vslinit ... enable` does, see
+  [the workloads plan](distribution-workloads.md#services-voids-runit-files-and-sunlights-slinit-files));
+  whether anything on an installed system still reads `/etc/sv` was not
+  checked, and step 4 should look.
+- **The mirror pins `libvirt`.** A host tested on Void's or the
+  template's build is not the build a user installs; see the umbrella.
+- **Tests that look relevant are not.** The slinit container and
+  Kubernetes tests are slinit's own; a pass there says nothing about
+  Sunlight as a container host.
+- **One maintainer.** Three roles, six workloads (see the umbrella);
+  the container and virtualisation roles can wait on the guest image
+  without loss, and that is why it is first.

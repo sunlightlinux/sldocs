@@ -17,6 +17,7 @@ plans that need it, and it sets the order of the work they share.
 | Audio/video workstation, enterprise server | [distribution-pro-audio-video-and-enterprise-server.md](distribution-pro-audio-video-and-enterprise-server.md) |
 | HPC: a compute node of a cluster | [distribution-hpc-compute-node.md](distribution-hpc-compute-node.md) |
 | Machine learning: GPU compute for training and inference | [distribution-machine-learning-gpu-compute.md](distribution-machine-learning-gpu-compute.md) |
+| Cloud: guest images, virtualisation and container hosts | [distribution-cloud-guest-and-host.md](distribution-cloud-guest-and-host.md) |
 
 AI and machine learning are two plans and not one on purpose: machine
 learning needs a GPU stack (drivers, compute runtimes, frameworks),
@@ -158,7 +159,16 @@ user gets. Where they differ, the plan says so.
 Void's templates start daemons with runit directories (`files/<name>/run`).
 Sunlight's delta adds a `*.slinit` file beside them and installs it with
 `vslinit` (the munge, nfs-utils, qemu and libvirt templates at `0311c30`
-call both `vsv` and `vslinit` for each daemon). A package that comes from
+call both `vsv` and `vslinit` for each daemon). `vslinit <name>`
+installs `files/<name>.slinit` as `/usr/lib/slinit.d/<name>`, with its
+helper scripts; `vslinit <name> enable` also links it into
+`/usr/lib/slinit.d/boot.d`, which the boot target waits for, and that
+is what "enabled on install" means below. A `files/<name>.slinit-user`
+becomes a user service in `/usr/lib/slinit.d/user` (`mpd`, `mopidy`
+and `synergy` have one); the audio/video plan's PipeWire services would
+be of that kind
+([`_vslinit` in common/environment/setup/install.sh](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/common/environment/setup/install.sh),
+lines 38-88). A package that comes from
 Void (third situation above) has no slinit service; neither does a
 Sunlight template that never got one. Each workload plan lists the
 daemons it needs in that state; across the plans they are:
