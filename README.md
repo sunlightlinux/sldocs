@@ -57,7 +57,7 @@ findings about defects that have not yet shipped a fix.
 | **slpam** | [login without elogind](requirements/slpam-login-without-elogind.md) | [login sessions over login1](specs/slpam-login-session-architecture.md) | [dropping elogind](plans/slpam-dropping-the-elogind-package.md) | | [4 findings](#findings) |
 | **slinstaller** | [boots slinit](requirements/slinstaller-installed-system-boots-slinit.md), [Sunlight mirror](requirements/slinstaller-target-updates-from-sunlight-mirror.md) | [install pipeline](specs/slinstaller-install-pipeline.md) | | | [4 findings](#findings) |
 | **slkernel** | | [release tags](specs/slkernel-release-tags.md) | | [kernel config](config/slkernel-kernel-config.md) | |
-| **distribution** | | | [six workloads: what they share](plans/distribution-workloads.md), [machine learning: GPU compute](plans/distribution-machine-learning-gpu-compute.md), [pro audio/video and enterprise server](plans/distribution-pro-audio-video-and-enterprise-server.md) | | |
+| **distribution** | | | [six workloads: what they share](plans/distribution-workloads.md), [HPC compute node](plans/distribution-hpc-compute-node.md), [machine learning: GPU compute](plans/distribution-machine-learning-gpu-compute.md), [pro audio/video and enterprise server](plans/distribution-pro-audio-video-and-enterprise-server.md) | | |
 
 ### Findings
 
