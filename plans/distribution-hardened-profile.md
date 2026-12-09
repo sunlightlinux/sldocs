@@ -9,9 +9,9 @@ AppArmor's userspace cannot be installed beside Sunlight's init
 The installer offers a kernel profile named *Hardened (AppArmor)*.
 [The audio/video and server plan](distribution-pro-audio-video-and-enterprise-server.md)
 names "hardened defaults" for the server edition in its order of work,
-and the cloud plan left this as "a separate plan"
+and the cloud plan leaves hardening out of its scope and points here
 ([its scope](distribution-cloud-guest-and-host.md#what-is-deliberately-not-in-scope)). This is
-that plan. It is about mandatory access control and the kernel's own
+the plan for it. It is about mandatory access control and the kernel's own
 protections on a whole system; slinit's per-service sandboxing is a
 means here, not the subject.
 
@@ -91,7 +91,9 @@ is lockdown and audit.
    profile that does not parse is logged as an error and the boot goes
    on, without that profile. It loads with `apparmor_parser -r`, as
    slinit's own `apparmor-load` does, so a restart of the service
-   reloads instead of failing. Small, and without it nothing else in this plan has effect.
+   reloads instead of failing, and with `-C` (complain mode) until step
+   5 moves profiles to enforce; Void's script loads them in the mode each
+   declares, which this service does not copy. Small, and without it nothing else in this plan has effect.
 3. **Make the profile install what it promises.** The *Hardened* profile
    installs `apparmor` and enables that service, or its name and
    description stop saying AppArmor. That is slinstaller's decision; the

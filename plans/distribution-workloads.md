@@ -111,8 +111,8 @@ So a package is in one of four situations, and they differ:
 - in neither: not installable.
 
 The table is the packages the workload plans build their order of work
-on (a plan that names a package only in passing gives its state in
-place, with the query below), queried on
+on; a package a plan names only in passing is not in it, and its
+repository state is not recorded unless that plan gives it. Queried on
 2026-12-09 against the two repositories as an installed system sees
 them (Sunlight's `x86_64-repodata` last modified 2026-12-09 20:00:41
 GMT, Void's 19:35:24 GMT):

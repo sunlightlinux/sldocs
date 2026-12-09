@@ -116,7 +116,11 @@ for an agent should know it serves more than the read-only socket does.
 ### Actuation
 
 At v4.16.0 a program that is not root cannot change the system
-manager's services at all; no narrower grant exists. Any mechanism
+manager's services at all: the control socket is mode 0600 and
+checks its peer (the Observation table's last row), and no narrower
+grant was found (`git grep -niE 'socket-(group|mode)|polkit|authoriz'
+v4.16.0 -- doc/man/slinit.8.md doc/man/slinitctl.8.md` prints one
+line, a socket-activation template named `polkit-agent-helper`). Any mechanism
 proposed to give one must meet all of these:
 
 - **A1. The grant is a file root writes** and the agent cannot: an

@@ -117,7 +117,11 @@ a measured result long before native packages could.
   and nothing checks it today.
 - **Secure Boot and lockdown.** Under `lockdown=integrity` a DKMS-built
   module cannot load today ([the hardened profile](distribution-hardened-profile.md#order-of-work-and-why-that-order),
-  step 6); under Secure Boot without lockdown, whether DKMS signs with a
-  key the firmware trusts was not checked.
+  step 6). Without lockdown it loads unsigned, tainting the kernel,
+  since this build forces neither module signatures (1078) nor lockdown
+  (`LOCK_DOWN_KERNEL_FORCE_NONE`, 11440); in mainline Linux, Secure Boot
+  by itself does not turn lockdown on (distributions that do so carry
+  their own patch), and whether this kernel carries one was not
+  checked.
 - **Hardware.** Every step needs a real GPU of the right vendor; none is
   recorded as available for this work.

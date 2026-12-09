@@ -282,24 +282,25 @@ sentence anyone acts on.
 ### Documents checked by their writer, and wrong anyway
 
 *Added 2026-12-09.* On the night of 2026-12-09, an agent wrote six
-distribution plans, a requirement and a spec in sldocs, reading every
-fact from pinned sources as it went. Independent reviews, each a fresh
+distribution plans, a requirement and a spec in sldocs, citing pinned
+sources for its facts (the commits on `dev/features-20261210`).
+Independent reviews, each a fresh
 agent given the documents, the pinned sources and one instruction (a
 verdict for every claim: right, wrong, unsupported, overstated), then
-found wrong, unsupported or overstated claims in every one except the
-requirement, whose counts held. The corrections are in the commits, with
+found wrong, unsupported or overstated claims in every one; in the
+requirement only in its wording, its counts held. The corrections are in the commits, with
 what was wrong:
 
 - [`aef956d`](https://github.com/sunlightlinux/sldocs/commit/aef956dfa6f6b8c37cc35ea1276686c3879af230):
-  four wrong claims in three plans. Among them: slinit's three CI
+  four wrong claims in two plans, and overstated ones in a third. Among them: slinit's three CI
   workflows were said to share one action, when only one uses it, and
   a grep was said to find "only socket activation and logind" when it
   printed one unrelated line.
 - [`2c2880c`](https://github.com/sunlightlinux/sldocs/commit/2c2880cc029a3a68a958d6fe4ed0217dcdcca17b):
-  a directive set said to have "grown since v4.11.0" was already all
+  a directive set said to have grown since v4.11.0 was already all
   there in v4.11.0, and a row of the audio/video plan, on `main` since
   2026-12-01, was wrong (PipeWire's runit and autostart files). The
-  same agent had re-read that row 22 minutes earlier (by commit time), in
+  branch had re-read that row 22 minutes earlier (by commit time), in
   [`e7e3246`](https://github.com/sunlightlinux/sldocs/commit/e7e32468d84c4a652be4dbd2e88d3c5458172915),
   and written that "every row still holds".
 - [`d894057`](https://github.com/sunlightlinux/sldocs/commit/d8940576793d6b60df4a869fc7b6416cb2415757):
@@ -313,7 +314,7 @@ what was wrong:
 
 The draft of the agent-interface spec also said that a user without
 root could run `slinitctl list --json` over the read-only socket,
-because `--json` "is only an output form". The review built slinit and
+reasoning that `--json` only changes the output. The review built slinit and
 showed that the command goes to the root-only socket. That draft was
 never committed, so the claim rests on this account alone.
 
@@ -321,12 +322,11 @@ never committed, so the claim rests on this account alone.
   re-reading. The errors were in claims the writer had checked: the
   check followed its own reasoning to the source and stopped where the
   source agreed.
-- **Cost:** about a review per document. That is roughly what the
-  writing cost, which is why the reviews were run after the writing and
-  not instead of it.
+- **Cost:** a review per document, run after the writing; review time
+  was not measured.
 - **Rule (proposed; not yet adopted by the maintainer):** in sldocs, a
-  document an agent writes is reviewed by
-  another agent before it is merged. The reviewer gets the sources and
+  document an agent writes is reviewed by another agent before it is
+  merged. The reviewer gets the sources and
   a verdict to give for each claim, and not the writer's reasoning. A
   document already on `main` that a review finds wrong gets a dated
   correction, not a quiet edit.

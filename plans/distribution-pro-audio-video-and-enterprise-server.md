@@ -49,7 +49,8 @@ commitment exists for any component.
 slkernel `main` at [`2913b09`](https://github.com/sunlightlinux/slkernel/blob/2913b09b8f664193621841059c60b14b91134179/README.md)
 and slinit [v4.16.0](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit-service.5.md);
 nothing in it has moved towards either target. Two rows were wrong or
-incomplete, and two are answered elsewhere now:
+incomplete, two are answered elsewhere now, and the last bullets record
+what is new around them:
 
 - The default kernel is now `linux-next-full` (tag `nf7`,
   `7.3.0-lowlatency-sunlight-nf7`); its dotconfig is byte-identical to
@@ -98,9 +99,10 @@ incomplete, and two are answered elsewhere now:
   line 15), and neither the published `pipewire` nor `wireplumber`
   installs a file with `systemd` in its path
   (`xbps-query -M -i -R --repository=<mirror> -f pipewire`, and the
-  same for `wireplumber`, on 2026-12-09). So step 3 can either write
-  `.slinit-user` services, as `mpd` has, or turn the upstream units on
-  in Sunlight's delta and let slinit run them. Whether the units build
+  same for `wireplumber`, on 2026-12-09). `wireplumber`'s template sets no systemd
+  option (line 7), so what keeps its unit out was not established. So
+  step 3 can either write `.slinit-user` services, as `mpd` has, or turn
+  the upstream units on in Sunlight's delta and let slinit run them. Whether the units build
   with `-Dlibsystemd=disabled`, and run unchanged, was not tried.
 
 ## Order of work, and why that order

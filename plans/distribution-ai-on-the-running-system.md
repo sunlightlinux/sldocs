@@ -111,8 +111,10 @@ a model can be packaged but is not a service.
 
 ## Known risks
 
-- **Prompt injection through the system's own data.** Anything an agent
-  reads can have been written by someone else, any local user included;
+- **Prompt injection through the system's own data.** Much of what an
+  agent reads (service names, descriptions, log lines, environment
+  values) can have been written by someone else, any local user
+  included;
   an agent that reads it and acts can be steered by it. The spec's
   principle 3 says what to trust instead
   ([the spec, Principles](../specs/slinit-agent-interface.md#principles)).
