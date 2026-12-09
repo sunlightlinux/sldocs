@@ -42,13 +42,6 @@ pipeline {
         buildDiscarder(logRotator(numToKeepStr: '50'))
     }
 
-    // The checks look for typographic quotes with grep -P '\x{201C}'; in
-    // the agent's default C locale grep rejects that pattern, and the
-    // check passes without having looked.
-    environment {
-        LC_ALL = 'C.UTF-8'
-    }
-
     stages {
         stage('Templates, links, pinning') {
             steps {

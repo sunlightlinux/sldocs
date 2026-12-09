@@ -19,6 +19,10 @@
 # It cannot check that a claim is true. That is still the reader's job.
 
 set -u
+# The typographic-quote check below matches code points with grep -P;
+# in the C locale grep rejects that pattern (exit 2) and the check
+# passed without having looked, as it did on the Jenkins agents.
+export LC_ALL=C.UTF-8
 cd "$(dirname "$0")/../.."
 
 fail=0
