@@ -8,9 +8,8 @@
 # directory's TEMPLATE.md (the opening metadata line, the status
 # vocabulary, every section heading), README.md links every document and
 # its per-project count of findings matches findings/, relative links
-# resolve, links to
-# Sunlight repositories are pinned to a tag or commit, and there are no
-# typographic quotes. With --external it also fetches every
+# resolve, links to Sunlight repositories are pinned to a tag or commit,
+# and there are no typographic quotes. With --external it also fetches every
 # github.com/sunlightlinux link, which proves a pinned tag, commit or
 # path exists on GitHub and not only in somebody's checkout. It does
 # not prove a commit is reachable from a branch or tag: GitHub serves a
@@ -69,6 +68,14 @@ for f in $(docs); do
 	ai)
 		echo "$meta" | grep -q '\*\*Status:\*\*' || err "$f" "no '**Status:**' under the title" ;;
 	esac
+
+	# A metadata line copied from the template still offers its choices
+	# ("active | done | abandoned") or holds a "<placeholder>"; the
+	# vocabulary check above would take the first choice for an answer.
+	echo "$meta" | grep -qE '\*\*Status:\*\* [a-z ]+ \| [a-z]' &&
+		err "$f" "the status under the title still lists the template's choices; keep the one that is true"
+	echo "$meta" | grep -qE '<[a-z][^>]*>' &&
+		err "$f" "the metadata under the title still holds a <placeholder> from the template"
 
 	# Every section the template asks for, under the same heading.
 	while IFS= read -r h; do

@@ -38,7 +38,9 @@ changelog entry.
 
 1. Fork the repository
 2. Create a branch (`git checkout -b docs/boot-requirements`)
-3. Write the document, following the directory's template
+3. Start the document with `.github/scripts/new-doc.sh <directory> <name>
+   "<title>"`, which copies the directory's template and fills in the
+   title only; then write it, and link it from `README.md`
 4. Run `.github/scripts/check-docs.sh` (add `--external` to fetch
    every GitHub link); it checks the template sections, the status
    line, that README.md links the document, links and pinning — not whether a claim is true

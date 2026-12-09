@@ -128,10 +128,16 @@ Splitting later is a `git mv` if this turns out wrong.
 ## Contributing
 
 Contributions are Markdown. [CONTRIBUTING.md](CONTRIBUTING.md) says where a
-document goes and what makes one worth having; run
-`.github/scripts/check-docs.sh` (add `--external` to fetch every GitHub link)
-before opening a pull request. Vulnerabilities in the system itself go to the
-repository that holds the code; see [SECURITY.md](SECURITY.md).
+document goes and what makes one worth having. Three scripts help:
+
+| Script | Does |
+|---|---|
+| `.github/scripts/new-doc.sh <directory> <name> "<title>"` | starts a document from its directory's template, title filled in, everything else left for the author |
+| `.github/scripts/status.sh [--older-than DAYS] [directory...]` | lists every document with the status it gives itself and the date of its last change |
+| `.github/scripts/check-docs.sh [--external]` | the checks CI runs; `--external` also fetches every GitHub link. Run it before opening a pull request |
+
+Vulnerabilities in the system itself go to the repository that holds the
+code; see [SECURITY.md](SECURITY.md).
 LLM-assisted work follows [CLAUDE.md](CLAUDE.md).
 
 ## License
