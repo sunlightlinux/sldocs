@@ -134,7 +134,8 @@ runtime under it is recorded.
   written here; `GCP-Guest-Environment` and the VMware and VirtualBox
   agents are only listed.
 - **A hardening claim.** The AppArmor facts above are recorded, not
-  resolved; a hardened profile is a separate plan.
+  resolved; a hardened profile is a separate plan,
+  [the hardened profile](distribution-hardened-profile.md).
 - **Orchestrators other than what is packaged.** No k3s, k0s, rke2,
   kubeadm, buildkit, Kata or Firecracker package exists at `0311c30`;
   this plan does not add them (`git ls-tree --name-only 0311c30

@@ -58,7 +58,7 @@ findings about defects that have not yet shipped a fix.
 | **slinstaller** | [boots slinit](requirements/slinstaller-installed-system-boots-slinit.md), [Sunlight mirror](requirements/slinstaller-target-updates-from-sunlight-mirror.md) | [install pipeline](specs/slinstaller-install-pipeline.md) | | | [4 findings](#findings) |
 | **slkernel** | | [release tags](specs/slkernel-release-tags.md) | | [kernel config](config/slkernel-kernel-config.md) | |
 | **slpkgs** | [mirror not behind next](requirements/slpkgs-mirror-not-behind-next.md) | | | | |
-| **distribution** | | | [six workloads: what they share](plans/distribution-workloads.md), [HPC compute node](plans/distribution-hpc-compute-node.md), [machine learning: GPU compute](plans/distribution-machine-learning-gpu-compute.md), [cloud: guest and host](plans/distribution-cloud-guest-and-host.md), [AI on the running system](plans/distribution-ai-on-the-running-system.md), [pro audio/video and enterprise server](plans/distribution-pro-audio-video-and-enterprise-server.md) | | |
+| **distribution** | | | [six workloads: what they share](plans/distribution-workloads.md), [HPC compute node](plans/distribution-hpc-compute-node.md), [machine learning: GPU compute](plans/distribution-machine-learning-gpu-compute.md), [cloud: guest and host](plans/distribution-cloud-guest-and-host.md), [AI on the running system](plans/distribution-ai-on-the-running-system.md), [the hardened profile](plans/distribution-hardened-profile.md), [pro audio/video and enterprise server](plans/distribution-pro-audio-video-and-enterprise-server.md) | | |
 
 ### Findings
 
