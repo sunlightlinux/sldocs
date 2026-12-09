@@ -15,6 +15,15 @@ normal users, nothing this overview describes. At v4.13.0
 `pkg/control/protocol.go` still has `CPVersion` 7 and
 `MinCompatVersion` 1. The measured sizes below were not re-measured.
 
+*Update 2026-12-09:* the feature line has moved on to v4.16.0
+(2026-12-08), through v4.14.0 (2026-12-02), v4.14.1 (2026-12-05) and
+v4.15.0 (2026-12-07); v4.0.6 is still the newest 4.0.x. At v4.16.0
+`pkg/control/protocol.go` still has `CPVersion` 7 and
+`MinCompatVersion` 1. v4.14.0 and v4.15.0 bring more of systemd's
+semantics to units loaded directly (their CHANGELOG ledes list what
+changes); this overview was not re-read against them, so a statement
+below about where slinit differs from systemd may be out of date.
+
 ## Scope
 
 Covers slinit the daemon (PID 1, system manager, per-user manager,

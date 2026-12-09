@@ -5,6 +5,14 @@ cases that caught the one shipped regression are **not run by CI**, so
 a regression of the same kind can again ship unnoticed. v4.0.4 did not
 meet it.
 
+*Update 2026-12-09:* that gap is closed from v4.15.0. Since
+[`632a9ef6`](https://github.com/sunlightlinux/slinit/commit/632a9ef677d6967e9adca7b1f755087067b9efd6)
+(2026-12-06) CI runs the container suite, cases 18 and 26 included,
+under Docker and rootless Podman (the `container` job of
+[`tests.yml` at v4.16.0](https://github.com/sunlightlinux/slinit/blob/v4.16.0/.github/workflows/tests.yml)).
+The statement above, and the "hand" in the table below, were true at
+v4.1.0 and are kept as they were.
+
 ## What is required
 
 Running as PID 1 of a machine or a container, or as a user instance,
@@ -35,8 +43,8 @@ the failure — see the finding below.
 
 | Check | What it covers | Run by |
 |---|---|---|
-| [`tests/container/cases/18-pids-limit.sh`](https://github.com/sunlightlinux/slinit/blob/v4.1.0/tests/container/cases/18-pids-limit.sh) | container PID 1 under `--pids-limit 25`, a service forking past it | **hand** (`tests/container/run.sh`, needs Docker or Podman) |
-| [`tests/container/cases/26-pids-limit-cgroup-hidden.sh`](https://github.com/sunlightlinux/slinit/blob/v4.1.0/tests/container/cases/26-pids-limit-cgroup-hidden.sh) | the same with the cgroup hidden, so slinit cannot read the limit | **hand** |
+| [`tests/container/cases/18-pids-limit.sh`](https://github.com/sunlightlinux/slinit/blob/v4.1.0/tests/container/cases/18-pids-limit.sh) | container PID 1 under `--pids-limit 25`, a service forking past it | **hand** (`tests/container/run.sh`, needs Docker or Podman) at v4.1.0; **CI** (container, Docker and Podman) from v4.15.0 |
+| [`tests/container/cases/26-pids-limit-cgroup-hidden.sh`](https://github.com/sunlightlinux/slinit/blob/v4.1.0/tests/container/cases/26-pids-limit-cgroup-hidden.sh) | the same with the cgroup hidden, so slinit cannot read the limit | **hand** at v4.1.0; **CI** from v4.15.0 |
 | [`tests/functional/cases/327-user-instance-low-nproc.sh`](https://github.com/sunlightlinux/slinit/blob/v4.1.0/tests/functional/cases/327-user-instance-low-nproc.sh) | a user instance under `ulimit -u 20` | CI (functional, QEMU) |
 | [`tests/functional/cases/318-thread-count-flat.sh`](https://github.com/sunlightlinux/slinit/blob/v4.1.0/tests/functional/cases/318-thread-count-flat.sh) | the thread count does not grow with the number of children, loggers or idle sockets | CI (functional) |
 | `TestCapThreadReserve` and neighbours in [`cmd/slinit/threadbudget_test.go`](https://github.com/sunlightlinux/slinit/blob/v4.1.0/cmd/slinit/threadbudget_test.go) | the reserve-sizing arithmetic | CI (unit) |
@@ -44,7 +52,7 @@ the failure — see the finding below.
 CI is
 [`.github/workflows/tests.yml`](https://github.com/sunlightlinux/slinit/blob/v4.1.0/.github/workflows/tests.yml),
 whose header states that the container tier is deliberately not run
-there. Results of the hand-run container suite are not recorded
+there (at v4.1.0; from v4.15.0 it is, see the update at the top). Results of the hand-run container suite are not recorded
 anywhere checkable; the v4.0.5 commits report case 18 passing five
 times in a row and the suite passing 24/24 at the time
 ([`705063f`](https://github.com/sunlightlinux/slinit/commit/705063f438170be9f34b22562a158be6d0dbfae0)).
