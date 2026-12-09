@@ -53,7 +53,7 @@ findings about defects that have not yet shipped a fix.
 
 | | requirements | specs | plans | config | findings |
 |---|---|---|---|---|---|
-| **slinit** | [task limits](requirements/slinit-pid1-survives-task-limits.md), [signals](requirements/slinit-pid1-survives-signals.md), [LTS fixes only](requirements/slinit-lts-fixes-only.md) | [service manager](specs/slinit-service-manager.md) | [4.0 LTS and 4.1](plans/release-slinit-4x-lts.md) | | [10 findings](#findings) |
+| **slinit** | [task limits](requirements/slinit-pid1-survives-task-limits.md), [signals](requirements/slinit-pid1-survives-signals.md), [LTS fixes only](requirements/slinit-lts-fixes-only.md) | [service manager](specs/slinit-service-manager.md), [agent interface (proposed)](specs/slinit-agent-interface.md) | [4.0 LTS and 4.1](plans/release-slinit-4x-lts.md) | | [10 findings](#findings) |
 | **slpam** | [login without elogind](requirements/slpam-login-without-elogind.md) | [login sessions over login1](specs/slpam-login-session-architecture.md) | [dropping elogind](plans/slpam-dropping-the-elogind-package.md) | | [4 findings](#findings) |
 | **slinstaller** | [boots slinit](requirements/slinstaller-installed-system-boots-slinit.md), [Sunlight mirror](requirements/slinstaller-target-updates-from-sunlight-mirror.md) | [install pipeline](specs/slinstaller-install-pipeline.md) | | | [4 findings](#findings) |
 | **slkernel** | | [release tags](specs/slkernel-release-tags.md) | | [kernel config](config/slkernel-kernel-config.md) | |

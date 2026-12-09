@@ -71,7 +71,8 @@ is not a service. Acting is all-or-nothing (root or nothing).
 
 ## Order of work, and why that order
 
-1. **Write the agent contract as a spec** (`specs/`, status *proposed*):
+1. **Write the agent contract as a spec** (`specs/`, status *proposed*;
+   drafted as [slinit for programs that act on a system](../specs/slinit-agent-interface.md)):
    which of the surfaces above an agent reads, what each promises
    (linking STABILITY.md rather than restating it), what an agent must
    never be given (the read-write control socket as a whole, the
