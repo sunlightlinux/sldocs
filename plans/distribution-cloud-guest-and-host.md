@@ -1,6 +1,6 @@
 # Sunlight Linux in the cloud: as a guest, a virtualisation host and a container host
 
-**Status:** active · **Horizon:** none set. A snapshot on 2026-12-10.
+**Status:** active · **Horizon:** none set. A snapshot on 2026-12-09.
 
 None of the three roles below is met as a supported, tested
 configuration. Packages and services exist for much of each; no
@@ -31,7 +31,7 @@ Three roles, each with an end state someone can check.
 
 ### What exists towards it today
 
-| Area | State on 2026-12-10 | Evidence |
+| Area | State on 2026-12-09 | Evidence |
 |---|---|---|
 | Cloud-init | No package. `shinit` 0.2.0_2 is "Minimalist approach to cloud-init style provisioning"; its slinit service runs once per machine, is not enabled by default, and which metadata sources it reads is not verified | [shinit template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/shinit/template), [service](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/shinit/files/shinit.slinit); `git ls-tree --name-only 0311c30 srcpkgs/ \| grep -x srcpkgs/cloud-init` prints nothing |
 | Growing the root | `cloud-guest-utils` 0.33_4 has a `resize-root` service, enabled by the template but a no-op unless `ENABLE_ROOT_GROWPART` is set in `/etc/default/growpart`; the shipped line is commented out. It resizes ext, f2fs and xfs; btrfs is not handled | [template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/cloud-guest-utils/template) (line 18), [`growpart.default`](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/cloud-guest-utils/files/growpart.default) |

@@ -44,7 +44,7 @@ When this plan is done:
 No latency has been measured on any Sunlight kernel. No three-year
 commitment exists for any component.
 
-**Update 2026-12-10.** Every row was read again against slpkgs `next` at
+**Update 2026-12-09.** Every row was read again against slpkgs `next` at
 [`0311c30`](https://github.com/sunlightlinux/slpkgs/tree/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs),
 slkernel `main` at [`2913b09`](https://github.com/sunlightlinux/slkernel/blob/2913b09b8f664193621841059c60b14b91134179/README.md)
 and slinit [v4.16.0](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit-service.5.md);

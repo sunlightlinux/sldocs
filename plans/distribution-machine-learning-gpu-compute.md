@@ -1,6 +1,6 @@
 # Sunlight Linux for machine learning: GPU compute for training and inference
 
-**Status:** active · **Horizon:** none set. A snapshot on 2026-12-10.
+**Status:** active · **Horizon:** none set. A snapshot on 2026-12-09.
 Not met: no GPU computation has been run on a Sunlight system, and no
 machine-learning framework that uses a GPU is packaged.
 
@@ -36,7 +36,7 @@ Kernel symbols are from the configuration of the published
 [the workloads plan describes](distribution-workloads.md#the-kernel-what-is-built-not-only-what-is-configured)
 ("built config, line N").
 
-| Area | State on 2026-12-10 | Evidence |
+| Area | State on 2026-12-09 | Evidence |
 |---|---|---|
 | NVIDIA driver | `nvidia` 620.85.02 is a `repository="nonfree"` template: it repackages NVIDIA's `.run` installer. `nvidia-dkms` builds the open kernel modules shipped in it (`kernel-open/`) with DKMS; there is no separate `nvidia-open` package. The Sunlight mirror has no `nonfree` repository, so the driver comes from Void's (`void-repo-nonfree` enables it); slinstaller never enables it (no `nonfree` in its source at v2.11.0) | [nvidia/template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/nvidia/template) |
 | Building it for Sunlight's kernel | DKMS needs the kernel's headers: `linux-next-full-headers` 7.3.0_7 is on the Sunlight mirror, and its template installs `objtool` for exactly this ("needed to build external modules with dkms"). `dkms` itself comes from Void. **Whether `nvidia-dkms` 620.85.02 builds against 7.3.0 was not tested.** Built config: `CONFIG_MODULE_SIG=y` (1077), `# CONFIG_MODULE_SIG_FORCE is not set` (1078), so an unsigned module loads; under Secure Boot with lockdown this was not checked | [linux-next-full/template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/linux-next-full/template) |

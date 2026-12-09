@@ -1,6 +1,6 @@
 # AI on the running system: models as services, and an init system an agent can read and drive
 
-**Status:** active · **Horizon:** none set. A snapshot on 2026-12-10.
+**Status:** active · **Horizon:** none set. A snapshot on 2026-12-09.
 Not met: no model runs as a service on a Sunlight system, and no agent
 reads or drives one. The pieces below exist; the contract between them
 does not.
@@ -51,7 +51,7 @@ packages at slpkgs `next`
 with the repository each installs from in
 [the workloads plan's table](distribution-workloads.md#packages-template-mirror-or-void).
 
-| Area | State on 2026-12-10 | Evidence |
+| Area | State on 2026-12-09 | Evidence |
 |---|---|---|
 | Models as packages | `whisper.cpp` 1.9.6 is built with its HTTP server (`-DWHISPER_BUILD_SERVER=ON`) on the system `ggml` 1.2.0, whose only GPU backend is Vulkan. Neither is on the Sunlight mirror; both are on Void's. No model file is packaged (the package's README points to a download). `llama.cpp`, `ollama`, `onnxruntime` have no template. No slinit service runs a model | [whisper.cpp/template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/whisper.cpp/template), [README.voidlinux](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/whisper.cpp/files/README.voidlinux) |
 | Bounding a service | Memory, CPU, device and pressure controls per service: [the workloads plan's table](distribution-workloads.md#slinit-the-resource-controls-every-workload-uses) | slinit-service(5) |

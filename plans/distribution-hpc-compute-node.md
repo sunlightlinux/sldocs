@@ -1,6 +1,6 @@
 # Sunlight Linux as an HPC compute node
 
-**Status:** active · **Horizon:** none set. A snapshot on 2026-12-10.
+**Status:** active · **Horizon:** none set. A snapshot on 2026-12-09.
 The target below is not met: no Sunlight system has joined a Slurm
 cluster, and no MPI job over an RDMA fabric has been run on one.
 
@@ -38,7 +38,7 @@ and
 for the three states. Versions come from `version=` in each template;
 whether a binary package was built was not checked unless a row says so.
 
-| Area | State on 2026-12-10 | Evidence |
+| Area | State on 2026-12-09 | Evidence |
 |---|---|---|
 | Scheduler | `slurm-wlm` 19.05.5.1 revision 5, a Void template. It has no `files/` directory, so no `slurmd`, `slurmctld` or `slurmdbd` service of any kind, runit or slinit. Not on the Sunlight mirror ([table](distribution-workloads.md#packages-template-mirror-or-void)). Its `XXX` comment lists `ofed` among what is not built in. The release date of this version was not verified. | [template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/slurm-wlm/template); `git ls-tree -r --name-only 0311c30 srcpkgs/slurm-wlm` lists `template`, `update` and four musl patches |
 | Authentication | `munge` has a slinit service (`munged -F`, runs as `munge:munge`). It is "Not started by default". The key is not generated: the README tells the administrator to create `/etc/munge/munge.key` by hand, owned by `munge`, mode 600. There is no method to give every node the same key. | [munge.slinit](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/munge/files/munge.slinit), [README.voidlinux](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/munge/files/README.voidlinux) |

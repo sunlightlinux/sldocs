@@ -1,6 +1,6 @@
 # Six workloads on one base: what they share, and in what order the shared work goes
 
-**Status:** active · **Horizon:** none set. A snapshot on 2026-12-10;
+**Status:** active · **Horizon:** none set. A snapshot on 2026-12-09;
 every fact below names the commit, tag or package it was read from.
 
 On 2026-12-09 the maintainer named the workloads Sunlight is meant to
@@ -56,7 +56,7 @@ value read from the file is an input, and can differ from the kernel:
 the file sets `CONFIG_PREEMPT_VOLUNTARY=y`, the built kernel has
 `CONFIG_PREEMPT=y`.
 
-On 2026-12-10 the built configuration was read from the published
+On 2026-12-09 (about 21:30 UTC) the built configuration was read from the published
 package itself, `linux-next-full-7.3.0_7.x86_64.xbps` (171477587 bytes,
 sha256 `d333bbb8a257cb1db3942d4df2d4ff6cb304a6657e061b62d2c2bb618531e5f6`)
 on the Sunlight mirror:
@@ -103,7 +103,7 @@ So a package is in one of four situations, and they differ:
 - in neither: not installable.
 
 The table is every package the workload plans name, queried on
-2026-12-10 against the two repositories as an installed system sees
+2026-12-09 against the two repositories as an installed system sees
 them (Sunlight's `x86_64-repodata` last modified 2026-12-09 20:00:41
 GMT, Void's 19:35:24 GMT):
 
