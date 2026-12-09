@@ -135,6 +135,7 @@ document goes and what makes one worth having. Three scripts help:
 |---|---|
 | `.github/scripts/new-doc.sh <directory> <name> "<title>"` | starts a document from its directory's template, title filled in, everything else left for the author |
 | `.github/scripts/status.sh [--older-than DAYS] [directory...]` | lists every document with the status it gives itself and the date of its last change |
+| `.github/scripts/mirror-lag.sh SLPKGS-CHECKOUT [REF]` | the measurement of [mirror not behind next](requirements/slpkgs-mirror-not-behind-next.md): every mirror package against its template, and Void's version for each that lags; needs a Void or Sunlight machine |
 | `.github/scripts/check-docs.sh [--external]` | the checks CI runs; `--external` also fetches every GitHub link. Run it before opening a pull request |
 
 Vulnerabilities in the system itself go to the repository that holds the

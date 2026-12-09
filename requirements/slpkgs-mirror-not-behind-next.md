@@ -100,10 +100,19 @@ appeared. Whether a build of any of them was under way at the time
 was not checked; the build pipeline is in
 [sunlightlinux/ci](https://github.com/sunlightlinux/ci/blob/376699866371ea5bab84ddb81f0d441615ad080a/README.md).
 
-What would make this check part of the routine, rather than a
-measurement someone remembers to repeat, is open: it needs an slpkgs
-checkout and `xbps-uhelper`, which a Sunlight build machine has, and
-the publishing step is the natural place to run it.
+*Added 2026-12-10:* the comparison is now a command,
+`.github/scripts/mirror-lag.sh SLPKGS-CHECKOUT [REF]`, which prints one
+line per lagging package and exits 1 when any lags. Checked on the same
+build host against slpkgs `f0e2bcc26b7` (an older `next`, committed
+2026-12-09 09:21 +0200, the one checked out there) and the same mirror
+listing: 5215 same, 53 older, 1 newer, and the 54 names it reported
+were exactly those an independent count (a short Python program reading
+the same tree) found to differ.
+
+What would make the check part of the routine, rather than a
+measurement someone remembers to repeat, is still open: it needs an
+slpkgs checkout and `xbps-uhelper`, which a Sunlight build machine has,
+and the publishing step is the natural place to run it.
 
 ## Related
 
