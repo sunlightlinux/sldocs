@@ -8,7 +8,8 @@
 # directory's TEMPLATE.md (the opening metadata line, the status
 # vocabulary, every section heading), README.md links every document and
 # its per-project count of findings matches findings/, relative links
-# resolve, links to Sunlight repositories are pinned to a tag or commit,
+# resolve and a link to a heading names one that exists, links to
+# Sunlight repositories are pinned to a tag or commit,
 # and there are no typographic quotes. With --external it also fetches every
 # github.com/sunlightlinux link, which proves a pinned tag, commit or
 # path exists on GitHub and not only in somebody's checkout. It does
@@ -101,6 +102,22 @@ if [ -s /tmp/check-docs-index.$$ ]; then cat /tmp/check-docs-index.$$; fail=1; f
 rm -f /tmp/check-docs-index.$$
 
 # --- Links and characters, in every Markdown file --------------------------
+
+# The anchors GitHub gives the headings of a Markdown file: the heading's
+# text lower-cased, every character that is not a letter, digit, space,
+# hyphen or underscore dropped, each space made a hyphen (runs are not
+# collapsed: "a -- b" is "a----b"), and "-1", "-2" added to repeats.
+# Headings in fenced code are not headings. Explicit <a id="..."> and
+# <a name="..."> anchors count too.
+anchors() {
+	awk '/^[[:space:]]*```/{c=!c; next} !c && /^#{1,6} /' "$1" |
+		sed -E 's/^#+ +//; s/ +#* *$//' |
+		sed -E 's/\[([^]]*)\]\([^)]*\)/\1/g' |
+		tr '[:upper:]' '[:lower:]' |
+		sed -E 's/[^[:alnum:] _-]//g; s/ /-/g' |
+		awk '{ n = seen[$0]++; print (n ? $0 "-" n : $0) }'
+	grep -oE '<a (id|name)="[^"]+"' "$1" | sed -E 's/.*="([^"]+)"/\1/'
+}
 # find, not git ls-files: the check must not depend on how the tree was
 # checked out (repo(1) leaves a .git file pointing elsewhere), and a
 # command that fails here must not leave an empty list that passes.
@@ -115,13 +132,23 @@ for f in "${all[@]}"; do
 		err "$f" "typographic quote on line(s) $(grep -nP '[\x{2018}\x{2019}\x{201C}\x{201D}]' "$f" | cut -d: -f1 | tr '\n' ' ')"
 	fi
 
-	# Relative links resolve. Fenced code is skipped.
+	# Relative links resolve, and a link to a heading (`file.md#heading`,
+	# or `#heading` in the same file) names a heading that exists there.
+	# Fenced code is skipped.
 	awk '/^[[:space:]]*```/{c=!c; next} !c' "$f" |
 		grep -oE '\]\([^)]+\)' | sed -E 's/^\]\(//; s/\)$//; s/[[:space:]]+".*"$//' |
 		while IFS= read -r l; do
-			case $l in http://*|https://*|mailto:*|\#*) continue ;; esac
+			case $l in http://*|https://*|mailto:*) continue ;; esac
 			p=${l%%#*}
-			[ -e "$dir/$p" ] || echo "$f: broken relative link '$l'"
+			if [ -n "$p" ] && [ ! -e "$dir/$p" ]; then
+				echo "$f: broken relative link '$l'"; continue
+			fi
+			case $l in *'#'*) ;; *) continue ;; esac
+			t=$f; [ -z "$p" ] || t=$dir/$p
+			case $t in *.md) ;; *) continue ;; esac
+			[ -f "$t" ] || continue
+			anchors "$t" | grep -qxF -- "${l#*#}" ||
+				echo "$f: link '$l' names no heading of ${t#./}"
 		done
 	# Reference-style definitions too.
 	grep -oE '^\[[^]]+\]: [^ ]+' "$f" | sed -E 's/^\[[^]]+\]: //' |
