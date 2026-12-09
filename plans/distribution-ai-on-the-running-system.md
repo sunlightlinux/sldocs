@@ -64,9 +64,12 @@ with the repository each installs from in
 | Varlink | slinit-logind answers Varlink (since 4.11.0); no Varlink interface of PID 1 is documented in slinit's manual pages | [slinit-logind(8), VARLINK INTERFACE](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit-logind.8.md) |
 | Models used today | Only in slinit's CI, three workflows (failure triage, a CHANGELOG check at release, a weekly upstream watch), each sending text to the API and getting text back: the release check through the `ask-claude` action, the other two with their own `curl`. That is maintenance, described under [ai/](../ai/agents-practice.md) | [.github/actions/ask-claude](https://github.com/sunlightlinux/slinit/tree/v4.16.0/.github/actions/ask-claude); [ci-triage.yml](https://github.com/sunlightlinux/slinit/blob/v4.16.0/.github/workflows/ci-triage.yml) line 220, [upstream-watch.yml](https://github.com/sunlightlinux/slinit/blob/v4.16.0/.github/workflows/upstream-watch.yml) line 262 |
 
-So a non-root program can see the service list and states, in a stable
-machine-readable form, and the metrics if they are switched on; it
-cannot read the journal or follow events. A model can be packaged but
+So a non-root program can see the service list and states, through
+the read-only socket, in a stable form only if it speaks the binary
+control protocol (`list --json` and `status --json` are root's), and
+the metrics if they are switched on; it cannot read the journal or
+follow events. The details, and the gaps, are in
+[the agent interface spec](../specs/slinit-agent-interface.md#observation). A model can be packaged but
 is not a service. Acting is all-or-nothing (root or nothing).
 
 ## Order of work, and why that order

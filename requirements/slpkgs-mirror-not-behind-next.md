@@ -88,9 +88,9 @@ For example:
 | `tailscale` | 1.104.7_2 | 1.106.4_2 | 1.106.4_1 |
 
 The other lagging ones differ from Void only by revision, where
-Sunlight's template raises the revision above Void's (the commit
-"srcpkgs: keep revisions above Void's after rebasing" on `next` does
-this for `cups` and `openjdk11`, for example); there Void's build is
+Sunlight's template raises the revision above Void's (seven commits on
+`next` titled "srcpkgs: keep revisions above Void's after rebasing on
+<sha>" do this, for `cups` and `openjdk11` among others); there Void's build is
 not newer, and the mirror is only behind its own template.
 
 How long each has lagged is not known: `next` is rebased onto Void,
