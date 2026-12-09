@@ -15,6 +15,7 @@ plans that need it, and it sets the order of the work they share.
 | Workload | Its plan |
 |---|---|
 | Audio/video workstation, enterprise server | [distribution-pro-audio-video-and-enterprise-server.md](distribution-pro-audio-video-and-enterprise-server.md) |
+| Machine learning: GPU compute for training and inference | [distribution-machine-learning-gpu-compute.md](distribution-machine-learning-gpu-compute.md) |
 
 AI and machine learning are two plans and not one on purpose: machine
 learning needs a GPU stack (drivers, compute runtimes, frameworks),
