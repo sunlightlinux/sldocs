@@ -100,7 +100,7 @@ appeared. Whether a build of any of them was under way at the time
 was not checked; the build pipeline is in
 [sunlightlinux/ci](https://github.com/sunlightlinux/ci/blob/376699866371ea5bab84ddb81f0d441615ad080a/README.md).
 
-*Added 2026-12-10:* the comparison is now a command,
+*Added 2026-12-09:* the comparison is now a command,
 `.github/scripts/mirror-lag.sh SLPKGS-CHECKOUT [REF]`, which prints one
 line per lagging package and exits 1 when any lags. Checked on the same
 build host against slpkgs `f0e2bcc26b7` (an older `next`, committed

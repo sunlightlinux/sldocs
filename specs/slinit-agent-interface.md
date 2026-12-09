@@ -5,7 +5,7 @@ surfaces under "Observation" exist in slinit
 [v4.16.0](https://github.com/sunlightlinux/slinit/tree/v4.16.0), and
 this document only says which of them an agent uses and on what
 promise; everything under "Actuation" is a set of requirements for a
-mechanism that does not exist. Drafted 2026-12-10 as step 1 of
+mechanism that does not exist. Drafted 2026-12-09 as step 1 of
 [the AI plan](../plans/distribution-ai-on-the-running-system.md#order-of-work-and-why-that-order);
 not reviewed by the maintainer.
 

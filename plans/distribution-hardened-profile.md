@@ -107,6 +107,8 @@ is lockdown and audit.
    loads a chosen set, and whether through `apparmor-load` per service or
    the boot-time load, has to be decided with step 2, since step 2's
    service embodies the answer; until then it loads what Void loads.
+   Whatever is loaded starts in complain mode and moves to enforce one
+   profile at a time, each after a boot that shows its service working.
    (`xbps-query -R -f apparmor | grep -c '^/etc/apparmor.d/'`.)
 6. **Out-of-tree modules under lockdown**, before step 3 ships the
    profile to real users: a decision on keys (a secondary or machine
@@ -138,7 +140,7 @@ is lockdown and audit.
 
 - **A profile that breaks a service on boot.** A profile in enforce mode
   that is wrong stops a daemon from working, and at boot that can be
-  the network or the login. Step 5 starts in complain mode, and step 2's
+  the network or the login. Step 5 starts every profile in complain mode, and step 2's
   service must not stop the boot when one profile fails to parse; it
   must say so.
 - **The order of the boot.** A profile loaded after its service has

@@ -156,7 +156,10 @@ The template column is slpkgs `next` at
 
 Two rows are the second situation: `nfs-utils` and `libvirt` are on the
 mirror at an older version than their template, so an installed system
-gets Sunlight's older build until the mirror republishes them. The
+gets Sunlight's older build until the mirror republishes them. They
+are two of the lagging packages
+[the mirror requirement](../requirements/slpkgs-mirror-not-behind-next.md)
+lists. The
 template's version is what the plans describe; the mirror's is what a
 user gets. Where they differ, the plan says so.
 
@@ -235,7 +238,11 @@ in its own order.
    measured on what the mirror ships. The rule that makes the second
    situation possible is the open `bestmatching` question in
    [the install pipeline spec](../specs/slinstaller-install-pipeline.md#open-questions);
-   this step does not decide it, it removes the two cases that exist.
+   this step does not decide it, it removes the two cases among the
+   packages these plans name. The mirror lags in more packages than
+   these (73 measured, most not in any workload):
+   [the mirror requirement](../requirements/slpkgs-mirror-not-behind-next.md)
+   owns that, and this step is the workloads' share of it.
 2. **One measured baseline on one machine**, shared by all plans: the
    audio/video plan's step 1 (`cyclictest` under load) plus, on the same
    boot, a CPU-bound and a memory-bound benchmark (for example

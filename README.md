@@ -18,7 +18,7 @@ Plain Markdown with no code, build or tests, checked out at `docs/` by the
 |---------|---------|
 | Covers | slinit, slpam, slinstaller, slkernel and slpkgs, and the distribution's workloads; each document names the releases it was checked against, so this page does not (first content: 2026-11-28) |
 | Contents | Six document kinds, one directory each: requirements, specs, plans, config, ai, findings (see [Layout](#layout)) |
-| Checks | [check-docs](.github/workflows/check-docs.yml) CI: template sections, status lines, every document linked from this page, relative links and the headings they point at, pinned links and no typographic quotes, offline on every push to `main`; the same plus a check, through the GitHub API, that every `github.com/sunlightlinux` link exists, on pull requests and weekly. [check-drift](.github/workflows/check-drift.yml), twice a week: every file a document under `specs/`, `requirements/` or `config/` cites, at its pin against the project's development branch; a cited file or heading that is gone is reported as such, and for a document whose cited files changed Claude is asked which statements the diffs contradict. Advice in the run summary, not a gate |
+| Checks | [check-docs](.github/workflows/check-docs.yml) CI: template sections, status lines, every document linked from this page and its finding counts, relative links and the headings they point at, pinned links and no typographic quotes, offline on every push to `main`; the same plus a check, through the GitHub API, that every `github.com/sunlightlinux` link exists, on pull requests and weekly. [check-drift](.github/workflows/check-drift.yml), twice a week: every file a document under `specs/`, `requirements/` or `config/` cites, at its pin against the project's development branch; a cited file or heading that is gone is reported as such, and for a document whose cited files changed Claude is asked which statements the diffs contradict. Advice in the run summary, not a gate |
 | Not checked | Whether a claim is true: the script checks form, links and pinning, the reviewer reads the evidence |
 | Requires | Nothing to read it; `bash` to run `.github/scripts/check-docs.sh` |
 | License | Apache 2.0 ([LICENSE](LICENSE)) |
@@ -53,7 +53,7 @@ findings about defects that have not yet shipped a fix.
 
 | | requirements | specs | plans | config | findings |
 |---|---|---|---|---|---|
-| **slinit** | [task limits](requirements/slinit-pid1-survives-task-limits.md), [signals](requirements/slinit-pid1-survives-signals.md), [LTS fixes only](requirements/slinit-lts-fixes-only.md) | [service manager](specs/slinit-service-manager.md), [agent interface (proposed)](specs/slinit-agent-interface.md) | [4.0 LTS and 4.1](plans/release-slinit-4x-lts.md) | | [10 findings](#findings) |
+| **slinit** | [task limits](requirements/slinit-pid1-survives-task-limits.md), [signals](requirements/slinit-pid1-survives-signals.md), [LTS fixes only](requirements/slinit-lts-fixes-only.md) | [service manager](specs/slinit-service-manager.md), [agent interface](specs/slinit-agent-interface.md) | [4.0 LTS and 4.1](plans/release-slinit-4x-lts.md) | | [10 findings](#findings) |
 | **slpam** | [login without elogind](requirements/slpam-login-without-elogind.md) | [login sessions over login1](specs/slpam-login-session-architecture.md) | [dropping elogind](plans/slpam-dropping-the-elogind-package.md) | | [4 findings](#findings) |
 | **slinstaller** | [boots slinit](requirements/slinstaller-installed-system-boots-slinit.md), [Sunlight mirror](requirements/slinstaller-target-updates-from-sunlight-mirror.md) | [install pipeline](specs/slinstaller-install-pipeline.md) | | | [4 findings](#findings) |
 | **slkernel** | | [release tags](specs/slkernel-release-tags.md) | | [kernel config](config/slkernel-kernel-config.md) | |
@@ -129,7 +129,7 @@ Splitting later is a `git mv` if this turns out wrong.
 ## Contributing
 
 Contributions are Markdown. [CONTRIBUTING.md](CONTRIBUTING.md) says where a
-document goes and what makes one worth having. Three scripts help:
+document goes and what makes one worth having. These scripts help:
 
 | Script | Does |
 |---|---|

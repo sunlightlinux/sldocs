@@ -33,9 +33,9 @@ When this plan is done:
 |---|---|---|
 | Kernel preemption | Full preemption (`CONFIG_PREEMPT=y`, `PREEMPT_DYNAMIC`, `HZ=1000`) in the built 7.3.0 kernels; not `PREEMPT_RT` | [slkernel README, Configuration](https://github.com/sunlightlinux/slkernel/blob/45ee791c1cbbddc010a1f7990310ecfddc6aef02/README.md#configuration) |
 | Kernel config | Void's dotconfig, adapted; it still sets `CONFIG_DEBUG_PREEMPT=y` (line 11864) and `CONFIG_NO_HZ_FULL=y`, `CONFIG_CPU_ISOLATION=y`, `CONFIG_IRQ_FORCED_THREADING=y` | [x86_64-dotconfig on slpkgs `next`](https://github.com/sunlightlinux/slpkgs/blob/61da2d4eaf2b1b7222f0183322b96c925a572eeb/srcpkgs/linux-next/files/x86_64-dotconfig) |
-| Real-time scheduling per service | slinit sets `sched-policy` (fifo, rr, deadline), `sched-priority`, `cpu-affinity` and `rlimit-rtprio` on a service | [slinit-service(5) at v4.11.0](https://github.com/sunlightlinux/slinit/blob/v4.11.0/doc/man/slinit-service.5.md) |
+| Real-time scheduling per service | slinit sets `sched-policy` (fifo, rr, deadline), `sched-priority`, `cpu-affinity` and `rlimit-rtprio` on a service (*incomplete: see the update of 2026-12-09 below*) | [slinit-service(5) at v4.11.0](https://github.com/sunlightlinux/slinit/blob/v4.11.0/doc/man/slinit-service.5.md) |
 | Audio packages | PipeWire 1.6.12 (with `libjack-pipewire`), WirePlumber 0.5.19, JACK 1.9.22, rtkit 0.14 are templates on slpkgs `next`; whether each is built and on the mirror was not checked | [srcpkgs on slpkgs `next`](https://github.com/sunlightlinux/slpkgs/tree/61da2d4eaf2b1b7222f0183322b96c925a572eeb/srcpkgs) |
-| Audio services | rtkit ships a slinit service (`rtkit.slinit`); PipeWire and WirePlumber ship only Void's runit and desktop-autostart files, no slinit user service | [rtkit files](https://github.com/sunlightlinux/slpkgs/tree/61da2d4eaf2b1b7222f0183322b96c925a572eeb/srcpkgs/rtkit/files), [pipewire files](https://github.com/sunlightlinux/slpkgs/tree/61da2d4eaf2b1b7222f0183322b96c925a572eeb/srcpkgs/pipewire/files) |
+| Audio services | rtkit ships a slinit service (`rtkit.slinit`); PipeWire and WirePlumber ship only Void's runit and desktop-autostart files, no slinit user service (*wrong in part: see the update of 2026-12-09 below*) | [rtkit files](https://github.com/sunlightlinux/slpkgs/tree/61da2d4eaf2b1b7222f0183322b96c925a572eeb/srcpkgs/rtkit/files), [pipewire files](https://github.com/sunlightlinux/slpkgs/tree/61da2d4eaf2b1b7222f0183322b96c925a572eeb/srcpkgs/pipewire/files) |
 | Real-time limits for users | JACK installs `limits.d/jack.conf` (`@audio rtprio 99`, `memlock unlimited`) and pam-base's `system-auth` runs `pam_limits.so`; whether the limits reach a PipeWire started by slinit's user manager was not checked | [jack-limitsd.conf](https://github.com/sunlightlinux/slpkgs/blob/61da2d4eaf2b1b7222f0183322b96c925a572eeb/srcpkgs/jack/files/jack-limitsd.conf), [system-auth](https://github.com/sunlightlinux/slpkgs/blob/61da2d4eaf2b1b7222f0183322b96c925a572eeb/srcpkgs/pam-base/files/system-auth) |
 | Init system support line | slinit 4.0.x is long-term support "until six months after the next LTS line is released"; no end date, and no three-year commitment | [slinit SECURITY.md at v4.11.0](https://github.com/sunlightlinux/slinit/blob/v4.11.0/SECURITY.md#supported-versions), [the 4.0 LTS plan](release-slinit-4x-lts.md) |
 | Kernel support line | slkernel follows AOSP `android-mainline`, which moves to each new Linux release; there is no long-term kernel line | [slkernel README](https://github.com/sunlightlinux/slkernel/blob/45ee791c1cbbddc010a1f7990310ecfddc6aef02/README.md) |
@@ -88,7 +88,6 @@ incomplete, and two are answered elsewhere now:
   exists in this repository or in slkernel's README. Step 1 has not
   started.
 
-
 ## Order of work, and why that order
 
 The two targets share the base and differ in what they need from it:
@@ -132,7 +131,8 @@ branches, so it is taken early and executed last.
    written way to bring a security fix from `next` into it.
 6. **Installer profiles.** A workstation profile (the audio group, the
    user services, the latency kernel) and a server profile (no desktop,
-   hardened defaults) in slinstaller, both installing from the frozen
+   hardened defaults; *2026-12-09:* see
+   [the hardened profile](distribution-hardened-profile.md)) in slinstaller, both installing from the frozen
    branch.
 7. **Publish the commitment.** The release, its three-year end date and
    what is covered, in SECURITY.md of each project and on the

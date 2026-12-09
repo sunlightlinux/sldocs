@@ -10,7 +10,7 @@ repository a package comes from, slinit's resource controls) is in
 [the workloads plan](distribution-workloads.md) and is not repeated
 here. This plan is about the GPU: the driver, the compute runtime, and
 the framework above them. Serving a model as a service of the running
-system is in the AI plan.
+system is in [the AI plan](distribution-ai-on-the-running-system.md).
 
 ## Goal
 
@@ -39,7 +39,7 @@ Kernel symbols are from the configuration of the published
 | Area | State on 2026-12-09 | Evidence |
 |---|---|---|
 | NVIDIA driver | `nvidia` 620.85.02 is a `repository="nonfree"` template: it repackages NVIDIA's `.run` installer. `nvidia-dkms` builds the open kernel modules shipped in it (`kernel-open/`) with DKMS; there is no separate `nvidia-open` package. The Sunlight mirror has no `nonfree` repository, so the driver comes from Void's build (`void-repo-nonfree` enables it), revision 1, whose `nvidia-powerd` has only the runit service; the slinit service Sunlight's template adds (revision 2, lines 209-210) reaches no user; slinstaller never enables it (no `nonfree` in its source at v2.11.0) | [nvidia/template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/nvidia/template) |
-| Building it for Sunlight's kernel | DKMS needs the kernel's headers: `linux-next-full-headers` 7.3.0_7 is on the Sunlight mirror, and its template installs `objtool` for exactly this ("needed to build external modules with dkms"). `dkms` itself comes from Void. **Whether `nvidia-dkms` 620.85.02 builds against 7.3.0 was not tested.** Built config: `CONFIG_MODULE_SIG=y` (1077), `# CONFIG_MODULE_SIG_FORCE is not set` (1078), so an unsigned module loads; under Secure Boot with lockdown this was not checked | [linux-next-full/template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/linux-next-full/template) |
+| Building it for Sunlight's kernel | DKMS needs the kernel's headers: `linux-next-full-headers` 7.3.0_7 is on the Sunlight mirror, and its template installs `objtool` for exactly this ("needed to build external modules with dkms"). `dkms` itself comes from Void. **Whether `nvidia-dkms` 620.85.02 builds against 7.3.0 was not tested.** Built config: `CONFIG_MODULE_SIG=y` (1077), `# CONFIG_MODULE_SIG_FORCE is not set` (1078), so an unsigned module loads without lockdown; with `lockdown=integrity` it does not, and no key a user could sign with is trusted: see [the hardened profile, Lockdown](distribution-hardened-profile.md#what-exists-towards-it-today) | [linux-next-full/template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/linux-next-full/template) |
 | CUDA | The driver package carries the CUDA *driver* library (`libcuda.so`) and MPS; the CUDA toolkit, cuDNN and NCCL have no template | `git ls-tree` of `srcpkgs/` at `0311c30`: no `cuda*`, `cudnn`, `nccl` |
 | NVIDIA in containers | `nvidia-container-toolkit` and `libnvidia-container` 1.17.5 are templates (main repository, x86_64), not on the Sunlight mirror, on Void's | [nvidia-container-toolkit/template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/nvidia-container-toolkit/template) |
 | NVIDIA around the driver | slinit-logind implements elogind's `HandleNvidiaSleep=` (tells the driver around suspend); slinstaller has a kernel profile *NVIDIA GPU (proprietary)* that blocks nouveau and sets `nvidia-drm.modeset=1` | [slinit-logind(8) at v4.16.0](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit-logind.8.md), [kernel profiles](https://github.com/sunlightlinux/slinstaller/blob/v2.11.0/pkg/tui/fullscreen_kernel.go) |
@@ -102,7 +102,7 @@ a measured result long before native packages could.
   here.
 - **NPUs.** Intel's driver is built and has no user space; AMD's has
   no driver. Neither is planned until a GPU path works.
-- **Model serving as a system service**: the AI plan.
+- **Model serving as a system service**: [the AI plan](distribution-ai-on-the-running-system.md).
 
 ## Known risks
 
@@ -115,8 +115,9 @@ a measured result long before native packages could.
   `nonfree`, its headers from Sunlight's mirror, DKMS from Void's main
   repository: a mismatch between them is a broken GPU after an update,
   and nothing checks it today.
-- **Secure Boot.** Whether DKMS signs the modules it builds, and with a
-  key the firmware trusts, was not checked; with lockdown, a module
-  without such a signature would not load.
+- **Secure Boot and lockdown.** Under `lockdown=integrity` a DKMS-built
+  module cannot load today ([the hardened profile](distribution-hardened-profile.md#order-of-work-and-why-that-order),
+  step 6); under Secure Boot without lockdown, whether DKMS signs with a
+  key the firmware trusts was not checked.
 - **Hardware.** Every step needs a real GPU of the right vendor; none is
   recorded as available for this work.

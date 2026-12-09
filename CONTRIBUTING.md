@@ -33,6 +33,9 @@ changelog entry.
   fine, provided the document says so in its first lines.
 - **One source for each fact.** A number copied into a second document
   is a number that will eventually disagree with itself. Link instead.
+- **Dates are UTC.** A measurement, a snapshot or a dated note carries
+  the UTC date it was made on, which is not always the date on the
+  clock of whoever made it.
 
 ## Submitting Changes
 
@@ -43,7 +46,8 @@ changelog entry.
    title only; then write it, and link it from `README.md`
 4. Run `.github/scripts/check-docs.sh` (add `--external` to fetch
    every GitHub link); it checks the template sections, the status
-   line, that README.md links the document, links and pinning — not whether a claim is true
+   line, that README.md links the document, links and pinning — not
+   whether a claim is true
 5. Commit, push, open a Pull Request
 
 ## Updating an existing document
