@@ -44,6 +44,34 @@ When this plan is done:
 No latency has been measured on any Sunlight kernel. No three-year
 commitment exists for any component.
 
+**Update 2026-12-10.** Every row was read again against slpkgs `next` at
+[`0311c30`](https://github.com/sunlightlinux/slpkgs/tree/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs),
+slkernel `main` at [`2913b09`](https://github.com/sunlightlinux/slkernel/blob/2913b09b8f664193621841059c60b14b91134179/README.md)
+and slinit [v4.16.0](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit-service.5.md);
+each still holds, and nothing in it has moved towards either target.
+What is new around it:
+
+- The default kernel is now `linux-next-full` (tag `nf7`,
+  `7.3.0-lowlatency-sunlight-nf7`); its dotconfig is byte-identical to
+  `linux-next`'s (`git diff` of the two files at `0311c30` is empty), so
+  the kernel-config row applies to both, at the same line numbers.
+- The preemption row is right about the built kernel, and that is
+  derived, not observed: the file sets `CONFIG_PREEMPT_VOLUNTARY=y`
+  (line 136), and `make olddefconfig` on 7.3.0 turns it into
+  `CONFIG_PREEMPT=y`. slkernel's README, Configuration, records how
+  that was measured and that no built kernel's `/proc/config.gz` was
+  read. Step 1 should read it from the running kernel.
+- slinit's per-service scheduling grew since v4.11.0: `sched-policy`
+  also takes `batch`, `idle` and `other`, and `sched-runtime`,
+  `sched-deadline`, `sched-period` and `sched-reset-on-fork` exist
+  (slinit-service(5), lines 3017-3037 at v4.16.0).
+- PipeWire and WirePlumber still ship no slinit service; JACK's limits
+  file and `pam_limits.so` in `system-auth` are unchanged.
+- No measurement has been published: no `cyclictest` or xrun figure
+  exists in this repository or in slkernel's README. Step 1 has not
+  started.
+
+
 ## Order of work, and why that order
 
 The two targets share the base and differ in what they need from it:
