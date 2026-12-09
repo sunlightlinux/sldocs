@@ -48,25 +48,42 @@ commitment exists for any component.
 [`0311c30`](https://github.com/sunlightlinux/slpkgs/tree/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs),
 slkernel `main` at [`2913b09`](https://github.com/sunlightlinux/slkernel/blob/2913b09b8f664193621841059c60b14b91134179/README.md)
 and slinit [v4.16.0](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit-service.5.md);
-each still holds, and nothing in it has moved towards either target.
-What is new around it:
+nothing in it has moved towards either target. Two rows were wrong or
+incomplete, and two are answered elsewhere now:
 
 - The default kernel is now `linux-next-full` (tag `nf7`,
   `7.3.0-lowlatency-sunlight-nf7`); its dotconfig is byte-identical to
   `linux-next`'s (`git diff` of the two files at `0311c30` is empty), so
   the kernel-config row applies to both, at the same line numbers.
-- The preemption row is right about the built kernel, and that is
-  derived, not observed: the file sets `CONFIG_PREEMPT_VOLUNTARY=y`
-  (line 136), and `make olddefconfig` on 7.3.0 turns it into
-  `CONFIG_PREEMPT=y`. slkernel's README, Configuration, records how
-  that was measured and that no built kernel's `/proc/config.gz` was
-  read. Step 1 should read it from the running kernel.
-- slinit's per-service scheduling grew since v4.11.0: `sched-policy`
-  also takes `batch`, `idle` and `other`, and `sched-runtime`,
-  `sched-deadline`, `sched-period` and `sched-reset-on-fork` exist
-  (slinit-service(5), lines 3017-3037 at v4.16.0).
-- PipeWire and WirePlumber still ship no slinit service; JACK's limits
-  file and `pam_limits.so` in `system-auth` are unchanged.
+- **Preemption, now observed.** The row was derived (the dotconfig
+  sets `CONFIG_PREEMPT_VOLUNTARY=y` and `make olddefconfig` on 7.3.0
+  turns it into `CONFIG_PREEMPT=y`). The configuration of the published
+  `linux-next-full` package has since been read, and it has
+  `CONFIG_PREEMPT=y`: see
+  [the workloads plan, The kernel](distribution-workloads.md#the-kernel-what-is-built-not-only-what-is-configured).
+  The row holds. Step 1 should still read `/proc/config.gz` on the
+  machine it measures.
+- **The scheduling row was incomplete.** It lists `fifo`, `rr` and
+  `deadline`; at v4.11.0 `sched-policy` already took `batch`, `idle` and
+  `other` too, and `sched-runtime`, `sched-deadline`, `sched-period` and
+  `sched-reset-on-fork` existed (slinit-service(5) at v4.11.0, lines
+  2660-2680). Nothing was added since; at v4.16.0 they are lines
+  3017-3037.
+- **The audio services row was wrong.** It said PipeWire and
+  WirePlumber "ship only Void's runit and desktop-autostart files". At
+  `0311c30`, WirePlumber has no runit file at all; PipeWire's runit
+  directory is installed only as an example, under
+  `/usr/share/examples/sv`; and both install their `.desktop` files into
+  `/usr/share/applications`, not an autostart directory
+  ([pipewire/template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/pipewire/template),
+  lines 68-71;
+  [wireplumber/template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/wireplumber/template),
+  line 22). So nothing starts either of them by itself; the rest of the
+  row stands: no slinit user service.
+- **The audio packages row's "not checked"** is answered in
+  [the workloads plan's package table](distribution-workloads.md#packages-template-mirror-or-void).
+- JACK's limits file and `pam_limits.so` in `system-auth` are
+  unchanged.
 - No measurement has been published: no `cyclictest` or xrun figure
   exists in this repository or in slkernel's README. Step 1 has not
   started.

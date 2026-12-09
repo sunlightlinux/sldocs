@@ -135,8 +135,8 @@ The template column is slpkgs `next` at
 | `tuned` | 2.28.0_1 | 2.28.0_1 | — | HPC |
 | `charliecloud` | 0.45.2_1 | — | 0.45.2_1 | HPC |
 | `podman` | 6.1.4_3 | 6.1.4_3 | 6.1.4_1 | HPC, cloud |
-| `dkms` | 3.3.0 | — | 3.3.0_1 | machine learning |
-| `nvidia`, `nvidia-dkms` | 620.85.02, `repository="nonfree"` | — (the mirror has no `nonfree` repository) | 620.85.02_1 in `nonfree` | machine learning |
+| `dkms` | 3.3.0_1 | — | 3.3.0_1 | machine learning |
+| `nvidia`, `nvidia-dkms` | 620.85.02_2, `repository="nonfree"`; Sunlight's delta adds a slinit service for `nvidia-powerd` | — (the mirror has no `nonfree` repository) | 620.85.02_1 in `nonfree`, Void's build, with the runit service only | machine learning |
 | `nvidia-container-toolkit` | 1.17.5_2 | — | 1.17.5_2 | machine learning |
 | `ROCm-SMI`, `ocl-icd`, `mesa-opencl` | 7.0.1_1, 2.3.5_1, 26.2.8_1 | same | same | machine learning |
 | `python3-numpy`, `jupyterlab` | 2.5.3_1, 4.6.6_1 | same | same | machine learning |
@@ -169,14 +169,14 @@ becomes a user service in `/usr/lib/slinit.d/user` (`mpd`, `mopidy`
 and `synergy` have one); the audio/video plan's PipeWire services would
 be of that kind
 ([`_vslinit` in common/environment/setup/install.sh](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/common/environment/setup/install.sh),
-lines 38-88). A package that comes from
+lines 38-89). A package that comes from
 Void (third situation above) has no slinit service; neither does a
 Sunlight template that never got one. Each workload plan lists the
 daemons it needs in that state; across the plans they are:
 
 | Daemon | Package | State at `0311c30` | Plan |
 |---|---|---|---|
-| `pipewire`, `wireplumber` | pipewire, wireplumber | runit and desktop autostart only | audio/video |
+| `pipewire`, `wireplumber` | pipewire, wireplumber | none: PipeWire's runit directory is installed only as an example (`/usr/share/examples/sv`), WirePlumber has none, and their `.desktop` files go to `/usr/share/applications`, not autostart | audio/video |
 | `slurmd`, `slurmctld`, `slurmdbd` | slurm-wlm | no service of any kind (`files/` does not exist) | HPC |
 | `opensm` | opensm | no service of any kind | HPC |
 | `crio` | cri-o | no service of any kind | cloud |
@@ -212,8 +212,8 @@ lines 195-229. Among them: *Audio/Video Workstation*, *Realtime*,
 *HPC / Compute*, *AMD Instinct (GPU compute)*, *NVIDIA GPU
 (proprietary)*, *Virtualization Host (KVM)*, *GPU Passthrough (VFIO)*,
 *VM Guest*, *Containers / Cloud*. The editions (`edition:` in the same
-document) are `minimal-server`, `server` and `kde-minimal`; none is
-for a workload above.
+document) are `minimal-server`, `server` and `kde-minimal`; `server` is
+the enterprise server's, and none is for the other five.
 
 A profile is a command line, not a tested configuration: no profile
 has a recorded run of a workload on it.
@@ -228,8 +228,8 @@ in its own order.
    Sunlight builds it or Void's build is the intended one. First,
    because it is cheap and because everything a plan measures later is
    measured on what the mirror ships. The rule that makes the second
-   situation possible is the open `bestmatching` decision in
-   [the mirror requirement](../requirements/slinstaller-target-updates-from-sunlight-mirror.md);
+   situation possible is the open `bestmatching` question in
+   [the install pipeline spec](../specs/slinstaller-install-pipeline.md#open-questions);
    this step does not decide it, it removes the two cases that exist.
 2. **One measured baseline on one machine**, shared by all plans: the
    audio/video plan's step 1 (`cyclictest` under load) plus, on the same
@@ -256,8 +256,8 @@ in its own order.
 
 - **Anything a single workload needs and no other does.** It is in that
   workload's plan.
-- **The `bestmatching` decision itself**: it belongs to the mirror
-  requirement, which records it as open.
+- **The `bestmatching` decision itself**: the install pipeline spec
+  records it as an open question.
 - **Architectures other than x86_64**, as in the audio/video and server
   plan.
 - **A support commitment for any workload.** The enterprise server plan
@@ -271,7 +271,8 @@ in its own order.
   says so; a reader should run the three commands above before acting
   on a row.
 - **Nonfree packages.** The Sunlight mirror has no `nonfree`
-  repository, so the NVIDIA driver comes from Void's, unchanged; a
+  repository, so the NVIDIA driver comes from Void's build, without the
+  `nvidia-powerd` slinit service Sunlight's template adds; a
   Sunlight build of it means signing and distributing NVIDIA's binary,
   which is a licensing question before it is a technical one.
 - **One maintainer, six workloads.** The order above exists so that work
