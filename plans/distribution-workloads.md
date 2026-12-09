@@ -28,6 +28,11 @@ init system). The first is mostly packaging; the second is mostly
 slinit. How agents are used to *maintain* the code is a third thing,
 and is in [ai/](../ai/agents-practice.md), not here.
 
+One plan cuts across the workloads rather than being one:
+[the hardened profile](distribution-hardened-profile.md), on AppArmor,
+lockdown and the kernel's protections, which the server and the cloud
+hosts need most.
+
 ## Goal
 
 Every workload plan can say, for each piece it needs, which of three
