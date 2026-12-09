@@ -5,8 +5,8 @@ Not met: no model runs as a service on a Sunlight system, and no agent
 reads or drives one. The pieces below exist; the contract between them
 does not.
 
-AI is one of the workloads the maintainer named on 2026-12-09. What it
-shares with the others is in [the workloads plan](distribution-workloads.md).
+AI is one of the workloads named in [the workloads plan](distribution-workloads.md),
+which also holds what it shares with the others.
 Three things are easy to confuse, and this plan is only the third:
 
 - **Agents that maintain the code**: how Claude and other agents are
@@ -56,17 +56,18 @@ with the repository each installs from in
 | Models as packages | `whisper.cpp` 1.9.6 is built with its HTTP server (`-DWHISPER_BUILD_SERVER=ON`) on the system `ggml` 1.2.0, whose only GPU backend is Vulkan. Neither is on the Sunlight mirror; both are on Void's. No model file is packaged (the package's README points to a download). `llama.cpp`, `ollama`, `onnxruntime` have no template. No slinit service runs a model | [whisper.cpp/template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/whisper.cpp/template), [README.voidlinux](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/whisper.cpp/files/README.voidlinux) |
 | Bounding a service | Memory, CPU, device and pressure controls per service: [the workloads plan's table](distribution-workloads.md#slinit-the-resource-controls-every-workload-uses) | slinit-service(5) |
 | Observing without root | `/run/slinit-ro.socket` (since 4.12.0): any local user may connect; it answers the boot-time report and, since 4.14.0, the service list, `is-system-running` and a loaded service's state: names, states, types and how each service last stopped, no PIDs, no command line, environment, log or file | [slinit(8), FILES](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit.8.md#files) |
-| Machine-readable state | `slinitctl list --json` and `status --json` (since 4.15.0), one object per service; the keys are a stable surface (not removed or renamed, new ones may appear). The metrics endpoint's `/status` serves the same state as JSON | [slinitctl(8)](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinitctl.8.md), [STABILITY.md, Command line and Metrics](https://github.com/sunlightlinux/slinit/blob/v4.16.0/STABILITY.md#command-line) |
+| Machine-readable state | `slinitctl list --json` and `status --json` (since 4.15.0), one object per service; the keys are a stable surface (not removed or renamed, new ones may appear). The metrics endpoint's `/status` serves JSON as well, with the fields of `/metrics`, not those of `list --json` | [slinitctl(8)](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinitctl.8.md), [STABILITY.md, Command line and Metrics](https://github.com/sunlightlinux/slinit/blob/v4.16.0/STABILITY.md#command-line) |
 | Metrics | `--metrics-listen` serves Prometheus metrics (boot time, services by state, per service up, last start failed, start duration, restarts); empty by default, so off unless configured. A unix socket is created mode 0666 | [slinit(8), `--metrics-listen`](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit.8.md) |
-| Events | `slinit-monitor` subscribes to a service's push notifications and runs a command on each. Pressure events (`memory-pressure-watch` and the CPU and I/O ones) are emitted, and `slinit-monitor` prints them as `unknown(5)`, `unknown(6)`, `unknown(7)`: it does not name them yet | [slinit-monitor(8)](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit-monitor.8.md), [slinit-service(5), pressure](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit-service.5.md) |
-| Journal | `slinit-journalctl --output=json` (and `json-pretty`); the journal's JSONL fields may be added, never removed or retyped | [slinit-journalctl(8)](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit-journalctl.8.md), [STABILITY.md, On-disk formats](https://github.com/sunlightlinux/slinit/blob/v4.16.0/STABILITY.md#on-disk-formats) |
-| Acting | The control socket `/run/slinit.socket` is root's alone ([slinitctl(8)](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinitctl.8.md) on `boot-time`); the protocol is version 7 (`CPVersion`, [pkg/control/protocol.go](https://github.com/sunlightlinux/slinit/blob/v4.16.0/pkg/control/protocol.go), line 66) and a stable surface. No way to grant a non-root program control of some services only was found: a search of slinit(8), slinitctl(8) and slinit-service(5) for a control-socket group, mode or polkit action finds none | `git grep -niE 'socket-(group\|mode)\|polkit\|authoriz' v4.16.0 -- doc/man/slinit.8.md doc/man/slinitctl.8.md` finds only socket activation and logind |
+| Events | `slinit-monitor` subscribes to a service's push notifications and runs a command on each; it connects to the control socket, so for the system manager it runs as root. Pressure events (`memory-pressure-watch` and the CPU and I/O ones) are emitted, and `slinit-monitor` prints them as `unknown(5)`, `unknown(6)`, `unknown(7)`: it does not name them yet | [slinit-monitor(8)](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit-monitor.8.md), [slinit-service(5), pressure](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit-service.5.md) |
+| Journal | `slinit-journalctl --output=json` (and `json-pretty`). Only root and PID 1's own user are served journal queries; the read-only socket serves none. STABILITY.md's promise (JSONL fields added, never removed or retyped) is about the journal files on disk, not this output | [slinit-journalctl(8)](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit-journalctl.8.md), [STABILITY.md, On-disk formats](https://github.com/sunlightlinux/slinit/blob/v4.16.0/STABILITY.md#on-disk-formats) |
+| Acting | The control socket `/run/slinit.socket` is root's alone ([slinitctl(8)](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinitctl.8.md) on `boot-time`); the protocol is version 7 (`CPVersion`, [pkg/control/protocol.go](https://github.com/sunlightlinux/slinit/blob/v4.16.0/pkg/control/protocol.go), line 66) and a stable surface. No way to grant a non-root program control of some services only was found: a search of slinit(8) and slinitctl(8) for a control-socket group, mode or polkit action finds none. slinit-logind's `org.freedesktop.systemd1` is a compatibility stub for per-user activation, not a way to drive system services | `git grep -niE 'socket-(group\|mode)\|polkit\|authoriz' v4.16.0 -- doc/man/slinit.8.md doc/man/slinitctl.8.md` prints one line, slinit.8.md:748, a socket-activation template named `polkit-agent-helper`; [slinit-logind(8)](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit-logind.8.md), lines 35 and 53 |
 | Varlink | slinit-logind answers Varlink (since 4.11.0); no Varlink interface of PID 1 is documented in slinit's manual pages | [slinit-logind(8), VARLINK INTERFACE](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit-logind.8.md) |
-| Models used today | Only in slinit's CI, three workflows (failure triage, a CHANGELOG check at release, a weekly upstream watch), through one action that sends text and gets text back: the model has no tools and changes nothing. That is maintenance, described under [ai/](../ai/agents-practice.md) | [.github/actions/ask-claude](https://github.com/sunlightlinux/slinit/tree/v4.16.0/.github/actions/ask-claude) |
+| Models used today | Only in slinit's CI, three workflows (failure triage, a CHANGELOG check at release, a weekly upstream watch), each sending text to the API and getting text back: the release check through the `ask-claude` action, the other two with their own `curl`. That is maintenance, described under [ai/](../ai/agents-practice.md) | [.github/actions/ask-claude](https://github.com/sunlightlinux/slinit/tree/v4.16.0/.github/actions/ask-claude); [ci-triage.yml](https://github.com/sunlightlinux/slinit/blob/v4.16.0/.github/workflows/ci-triage.yml) line 220, [upstream-watch.yml](https://github.com/sunlightlinux/slinit/blob/v4.16.0/.github/workflows/upstream-watch.yml) line 262 |
 
-So observation is largely there, in stable machine-readable forms; a
-model can be packaged but is not a service; and acting is all-or-nothing
-(root or nothing).
+So a non-root program can see the service list and states, in a stable
+machine-readable form, and the metrics if they are switched on; it
+cannot read the journal or follow events. A model can be packaged but
+is not a service. Acting is all-or-nothing (root or nothing).
 
 ## Order of work, and why that order
 
@@ -78,15 +79,17 @@ model can be packaged but is not a service; and acting is all-or-nothing
    purpose), and how an action is attributed. First, because steps 2-5
    are each a piece of it, and a piece built before the whole is
    designed gets designed by accident.
-2. **Close the observation gaps** the table shows: `slinit-monitor`
-   names the pressure events; one documented way to follow every
-   service's events, not one subscription per service. Small, in slinit,
+2. **Close the observation gaps** the table shows: a way for a
+   non-root reader to get the journal and the events it is allowed to
+   see (today only root and PID 1's user can); `slinit-monitor` names
+   the pressure events; one documented way to follow every service's
+   events, not one subscription per service. Small, in slinit,
    and useful to people as well as agents.
 3. **Scoped actuation**, as a security design before any code: a
    non-root identity allowed `start`, `stop`, `restart` on a named set of
    services and nothing else, with the threat model written down (an
-   agent's input includes log lines that anyone who can make a service
-   print can influence). Candidates to compare: a second socket with a
+   agent's input includes log lines, and any local user can write to
+   the journal through `/dev/log`, which slinit serves by default). Candidates to compare: a second socket with a
    per-service allow list, a polkit action per verb, a broker service.
    Before step 5, because acting with root is the default this plan
    exists to avoid.
@@ -119,9 +122,13 @@ model can be packaged but is not a service; and acting is all-or-nothing
 
 - **Prompt injection through the system's own data.** Service names,
   log lines and environment values can be chosen by whoever controls a
-  service; an agent that reads them and acts can be steered by them. The
-  contract (step 1) has to treat everything an agent reads as data, as
-  the CI workflows already do by giving the model no tools.
+  service, and any local user can put a line in the journal through
+  `/dev/log` ([slinit(8), `--syslog-socket`](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit.8.md)).
+  An agent that reads them and acts can be steered by them. The
+  contract (step 1) has to treat what an agent reads as data: trust the
+  sender's uid and pid, which the kernel supplies, never the text. That
+  the CI workflows give their model no tools is no precedent here: it
+  stops output from acting, which an acting agent by definition does.
 - **A stable surface is a promise.** Each surface an agent relies on
   binds slinit's future versions (STABILITY.md); the contract should use
   the stable surfaces that exist and add few.

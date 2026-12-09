@@ -50,12 +50,12 @@ Three roles, each with an end state someone can check.
 Two slinit tools have names that suggest more than they do.
 `slinit-nspawn` launches a root filesystem as a slinit container in new
 namespaces and registers it; it must run as root, sets up no cgroup,
-has no D-Bus and no network bridge, and filters system calls only on
+has no D-Bus and no networkd/resolved bridge, and filters system calls only on
 x86-64
 ([slinit-nspawn(8)](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit-nspawn.8.md)).
-`slinit-machinectl` is a viewer of a registry of plain files in
-`/run/slinit/machines/`: it registers, lists and shows machines, and
-does not start or stop one; there is no machined daemon
+`slinit-machinectl` reads and edits a registry of plain files in
+`/run/slinit/machines/`: its commands are `register`, `unregister`,
+`list`, `status` and `show`, and none starts or stops a machine
 ([slinit-machinectl(8)](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit-machinectl.8.md)).
 Neither is a way to run OCI containers.
 
@@ -89,9 +89,8 @@ runtime under it is recorded.
 ## Order of work, and why that order
 
 1. **A guest image that boots under QEMU, by hand.** Smallest role, and
-   testable without a cloud: build a disk with `slinstaller` (a
-   `disk-image` is already a supported input, so the first image can be
-   made by installing into a raw disk and compressing it), boot it
+   testable without a cloud: build a disk with `slinstaller` (whether it can install into a raw disk file, rather than a block
+   device, is the first thing to find out), boot it
    under QEMU with OVMF and virtio, and write down what is missing.
    First, because every later step needs an image to boot.
 2. **Decide how metadata is read.** The options are a port of
@@ -139,7 +138,7 @@ runtime under it is recorded.
 - **Orchestrators other than what is packaged.** No k3s, k0s, rke2,
   kubeadm, buildkit, Kata or Firecracker package exists at `0311c30`;
   this plan does not add them (`git ls-tree --name-only 0311c30
-  srcpkgs/ | grep -E '/(k3s|k0s|rke2|kubeadm|buildkit)$'` prints
+  srcpkgs/ | grep -iE '/(k3s|k0s|rke2|kubeadm|buildkit|kata(-.*)?|firecracker)$'` prints
   nothing).
 - **Architectures other than x86_64**, as in the umbrella.
 - **GPU passthrough and live migration**, beyond what the umbrella
@@ -155,10 +154,13 @@ runtime under it is recorded.
   modules. An image whose initramfs lacks them does not find its root
   on a cloud. Whether the installer's initramfs carries them is not
   verified; step 1 finds out.
-- **Void's runit files remain.** Every package above that has a
-  `.slinit` file also still ships its runit directory under `/etc/sv`.
-  Only a service linked into `/usr/lib/slinit.d/boot.d` starts at boot
-  (what `vslinit ... enable` does, see
+- **Void's runit files remain.** The packages above that have a
+  `.slinit` file mostly still ship their runit directory under `/etc/sv`
+  (`cloud-guest-utils` ships a runit core-service in
+  `/etc/runit/core-services` instead). What starts at boot is a service
+  linked into `/usr/lib/slinit.d/boot.d` (what `vslinit ... enable`
+  does) or into `/etc/slinit.d/boot.d` (what `slinitctl enable` does;
+  see
   [the workloads plan](distribution-workloads.md#services-voids-runit-files-and-sunlights-slinit-files));
   whether anything on an installed system still reads `/etc/sv` was not
   checked, and step 4 should look.
