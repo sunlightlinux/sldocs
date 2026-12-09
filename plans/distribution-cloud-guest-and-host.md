@@ -39,7 +39,7 @@ Three roles, each with an end state someone can check.
 | Seed tooling | `cloud-localds` is in the `cloud-image-utils` subpackage of `cloud-guest-utils` | [template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/cloud-guest-utils/template) (lines 30-34) |
 | Image output | slinstaller consumes images: `image:` (tar or squashfs root) with `image-sha256`, and `disk-image:` (a whole-disk image) with `disk-image-sha256`. It does not produce a cloud image and has no cloud-init or seed support; a search of its README, CHANGELOG and `doc/` for `cloud-init`, `cloud image` and `growpart` finds nothing | [doc/config.md, lines 298-307 and 370-380](https://github.com/sunlightlinux/slinstaller/blob/v2.11.0/doc/config.md) |
 | Provider agents | Packaged, none enabled by default: `GCP-Guest-Environment` (a 2019 snapshot, 20191210_8; whether it works on today's kernel is not verified), `open-vm-tools`, `spice-vdagent`, VirtualBox guest additions | `git ls-tree -r --name-only 0311c30 srcpkgs/GCP-Guest-Environment srcpkgs/open-vm-tools` |
-| KVM host | `qemu` 11.1.3_5 (template; the [mirror's version](distribution-workloads.md#packages-template-mirror-or-void) is the same), `libvirt` 12.10.0_2 (the mirror pins 12.9.0_2), `swtpm`, `virtiofsd`, `edk2-ovmf`, `virt-manager`; kernel `KVM=m`, `KVM_INTEL=m`, `KVM_AMD=m`, `VHOST_NET=m` | built config, lines 845-847 and 9361; [libvirt template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/libvirt/template) |
+| KVM host | `qemu` 11.1.3_5 (template; the [mirror's version](distribution-workloads.md#packages-template-mirror-or-void) is the same), `libvirt` 12.10.0_2 (the mirror has an older one, see the same table), `swtpm`, `virtiofsd`, `edk2-ovmf`, `virt-manager`; kernel `KVM=m`, `KVM_INTEL=m`, `KVM_AMD=m`, `VHOST_NET=m` | built config, lines 845-847 and 9361; [libvirt template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/libvirt/template) |
 | libvirt services | 14 `.slinit` files (`libvirtd` and thirteen `virt*d`); none starts by default (each says "Not started by default"); no run of a guest under them is recorded | `git ls-tree -r --name-only 0311c30 srcpkgs/libvirt/files \| grep -c '\.slinit$'` prints 14 |
 | Xen, Incus, LXC | `xen` 4.19.1_4 (3 services), `incus` 7.6.0_2 (2), `lxc` 7.0.0_2 and `lxcfs` (1 each), `lxd` 5.20_4 (1); none starts by default. `qemu` is built with `-Dxen=disabled` | [xen files](https://github.com/sunlightlinux/slpkgs/tree/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/xen/files), [incus files](https://github.com/sunlightlinux/slpkgs/tree/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/incus/files); built config line 435 (`XEN_DOM0=y`) |
 | Container engines | `podman` 6.1.4_3, `containerd` 2.3.8_2, `moby` 29.10.1_3, `kubernetes` 1.37.0_3, `crun` 1.31_1, `runc` 1.6.0_1. Services: `podman` (API socket) and `podman-docker`, `containerd`, `docker`, and five Kubernetes ones (`kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, `kube-proxy`, `kubelet`). `cri-o` 1.36.3_2 has no service; the umbrella lists it among [the daemons without one](distribution-workloads.md#services-voids-runit-files-and-sunlights-slinit-files) | [moby files](https://github.com/sunlightlinux/slpkgs/tree/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/moby/files), [kubernetes files](https://github.com/sunlightlinux/slpkgs/tree/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/kubernetes/files); `git ls-tree -r --name-only 0311c30 srcpkgs/cri-o \| grep files` prints nothing |
@@ -73,16 +73,11 @@ by `grep -nE '^(# )?CONFIG_<name>[ =]'`:
 | `MICROSOFT_MANA`, `HYPERV` | `=m` (3554), `=y` (9370) | Azure |
 | `VDPA` | `# CONFIG_VDPA is not set` (9356) | vDPA offload: absent |
 | `VIRTIO_PCI`, `VIRTIO_BLK`, `VIRTIO_NET`, `VIRTIO_CONSOLE` | all `=m` (9344, 2771, 3276, 4728) | guest on KVM; `=m` means the initramfs must carry them |
-| `SECURITY_APPARMOR` | `=y` (11427) | |
-| `CONFIG_LSM` | `"landlock,yama,loadpin,safesetid,integrity"` (11454); apparmor is not in the list | |
-| `DEFAULT_SECURITY_APPARMOR` | `# ... is not set` (11452) | |
 
-slinstaller's *Hardened (AppArmor)* profile passes
-`apparmor=1 security=apparmor lockdown=integrity ... audit=1`
-([`fullscreen_kernel.go`, line 225](https://github.com/sunlightlinux/slinstaller/blob/v2.11.0/pkg/tui/fullscreen_kernel.go)).
-Those are facts. Whether AppArmor is active on a system installed with
-that profile has not been tested, and this plan does not conclude it.
-The *Containers / Cloud* profile (line 224) sets `cgroup_no_v1=all`,
+AppArmor, lockdown and slinstaller's *Hardened (AppArmor)* profile are
+in [the hardened profile](distribution-hardened-profile.md).
+The installer's *Containers / Cloud* profile
+([`fullscreen_kernel.go`, line 224](https://github.com/sunlightlinux/slinstaller/blob/v2.11.0/pkg/tui/fullscreen_kernel.go)) sets `cgroup_no_v1=all`,
 `cgroup_enable=memory` and `swapaccount=1`; no run of a container
 runtime under it is recorded.
 
@@ -133,8 +128,7 @@ runtime under it is recorded.
 - **Proprietary cloud agents beyond what is packaged.** No agent is
   written here; `GCP-Guest-Environment` and the VMware and VirtualBox
   agents are only listed.
-- **A hardening claim.** The AppArmor facts above are recorded, not
-  resolved; a hardened profile is a separate plan,
+- **A hardening claim.** That is
   [the hardened profile](distribution-hardened-profile.md).
 - **Orchestrators other than what is packaged.** No k3s, k0s, rke2,
   kubeadm, buildkit, Kata or Firecracker package exists at `0311c30`;
@@ -166,7 +160,8 @@ runtime under it is recorded.
   whether anything on an installed system still reads `/etc/sv` was not
   checked, and step 4 should look.
 - **The mirror pins `libvirt`.** A host tested on Void's or the
-  template's build is not the build a user installs; see the umbrella.
+  template's build is not the build a user installs; see the umbrella
+  and [the mirror requirement](../requirements/slpkgs-mirror-not-behind-next.md).
 - **Tests that look relevant are not.** The slinit container and
   Kubernetes tests are slinit's own; a pass there says nothing about
   Sunlight as a container host.

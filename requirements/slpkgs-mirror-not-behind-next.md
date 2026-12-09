@@ -83,9 +83,11 @@ For example:
 | `libgcrypt` | 1.12.2_1 | 1.12.4_1 | 1.12.4_1 |
 | `xz` | 5.8.4_1 | 5.8.5_1 | 5.8.5_1 |
 | `firefox` | 161.0.1_1 | 162.0_1 | 162.0_1 |
-| `nfs-utils` | 3.1.1_2 | 3.2.1_2 | 3.2.1_1 |
-| `libvirt` | 12.9.0_2 | 12.10.0_2 | 12.10.0_1 |
 | `tailscale` | 1.104.7_2 | 1.106.4_2 | 1.106.4_1 |
+
+`nfs-utils` and `libvirt`, which workloads depend on, are in
+[the workloads plan's table](../plans/distribution-workloads.md#packages-template-mirror-or-void),
+from the same repodata.
 
 The other lagging ones differ from Void only by revision, where
 Sunlight's template raises the revision above Void's (seven commits on

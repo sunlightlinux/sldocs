@@ -11,6 +11,9 @@ None of them is met today. Each has, or will have, a plan of its own;
 this page holds what they have in common, so that a fact about the
 kernel, the package mirror or slinit is stated once and linked from the
 plans that need it, and it sets the order of the work they share.
+The plans' own tables repeat a template's version beside a package for
+readability; where one disagrees with the table below, the table below
+is the one that was measured.
 
 | Workload | Its plan |
 |---|---|
@@ -107,7 +110,9 @@ So a package is in one of four situations, and they differ:
   Void's runit service and no slinit service;
 - in neither: not installable.
 
-The table is every package the workload plans name, queried on
+The table is the packages the workload plans build their order of work
+on (a plan that names a package only in passing gives its state in
+place, with the query below), queried on
 2026-12-09 against the two repositories as an installed system sees
 them (Sunlight's `x86_64-repodata` last modified 2026-12-09 20:00:41
 GMT, Void's 19:35:24 GMT):
@@ -184,7 +189,7 @@ daemons it needs in that state; across the plans they are:
 
 | Daemon | Package | State at `0311c30` | Plan |
 |---|---|---|---|
-| `pipewire`, `wireplumber` | pipewire, wireplumber | none: PipeWire's runit directory is installed only as an example (`/usr/share/examples/sv`), WirePlumber has none, and their `.desktop` files go to `/usr/share/applications`, not autostart | audio/video |
+| `pipewire`, `wireplumber` | pipewire, wireplumber | none, and nothing starts either by itself: [the audio/video plan's update of 2026-12-09](distribution-pro-audio-video-and-enterprise-server.md) | audio/video |
 | `slurmd`, `slurmctld`, `slurmdbd` | slurm-wlm | no service of any kind (`files/` does not exist) | HPC |
 | `opensm` | opensm | no service of any kind | HPC |
 | `crio` | cri-o | no service of any kind | cloud |
