@@ -7,7 +7,10 @@ this document only says which of them an agent uses and on what
 promise; everything under "Actuation" is a set of requirements for a
 mechanism that does not exist. Drafted 2026-12-09 as step 1 of
 [the AI plan](../plans/distribution-ai-on-the-running-system.md#order-of-work-and-why-that-order);
-not reviewed by the maintainer.
+not reviewed by the maintainer. **Update 2026-12-10:** gap O1 is closed
+in slinit v4.17.0, and `/status` no longer gives PIDs to every peer
+([below](#update-2026-12-10-o1-and-the-metrics-pids-in-v4170)); the
+Observation table still describes v4.16.0.
 
 ## Scope
 
@@ -112,6 +115,37 @@ The metrics endpoint's `/status` gives PIDs to whoever can reach it,
 including every local user when it is a unix socket. That is not a gap
 this specification closes, but an operator who turns the endpoint on
 for an agent should know it serves more than the read-only socket does.
+
+#### Update 2026-12-10: O1 and the metrics PIDs in v4.17.0
+
+The table and the paragraphs above describe v4.16.0 and are left as
+written. In [v4.17.0](https://github.com/sunlightlinux/slinit/tree/v4.17.0),
+released 2026-12-10, two of their statements no longer hold:
+
+- **O1 is met.** A user's `slinitctl --system list --json` and
+  `status --json <name>` go to the read-only socket
+  ([cmd/slinitctl/main.go](https://github.com/sunlightlinux/slinit/blob/v4.17.0/cmd/slinitctl/main.go),
+  line 1599) and are built from the replies it already gave, so its
+  closed list of commands is unchanged. `list --json` has root's keys
+  without `pid`; `status --json` has *name*, *description*, *state*,
+  *slinit_state*, *target*, *type*, *stop_reason* and *reason*, for
+  two services at most, and leaves out what that socket cannot give
+  ([jsonout.go](https://github.com/sunlightlinux/slinit/blob/v4.17.0/cmd/slinitctl/jsonout.go), line 163;
+  [main.go](https://github.com/sunlightlinux/slinit/blob/v4.17.0/cmd/slinitctl/main.go), line 8472;
+  [slinitctl(8)](https://github.com/sunlightlinux/slinit/blob/v4.17.0/doc/man/slinitctl.8.md), lines 541 and 984).
+  Container case 36 runs both as `nobody` against slinit as PID 1
+  ([tests/container/cases/36-unprivileged-boot-time.sh](https://github.com/sunlightlinux/slinit/blob/v4.17.0/tests/container/cases/36-unprivileged-boot-time.sh),
+  line 78); it passed on 2026-12-10 on the code of the release.
+- **`/status` gives PIDs only to a unix-socket peer that is root or
+  the manager's own user**, the peers the control socket takes; a TCP
+  peer never gets them ([pkg/metrics/server.go](https://github.com/sunlightlinux/slinit/blob/v4.17.0/pkg/metrics/server.go),
+  lines 169-185; [STABILITY.md](https://github.com/sunlightlinux/slinit/blob/v4.17.0/STABILITY.md), lines 170-172). The
+  paragraph above about the metrics endpoint is therefore true of
+  v4.16.0 and earlier only.
+
+O2, O3 and every requirement under Actuation are unchanged: nothing in
+v4.17.0 addresses them. The packages are on the Sunlight mirror as
+`slinit-4.17.0_1`; no installed system is recorded as upgraded.
 
 ### Actuation
 
