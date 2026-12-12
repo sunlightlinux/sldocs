@@ -100,7 +100,7 @@ so the commit dates of the template changes (2026-12-07 to 2026-12-09
 for those above) are when they were last rebased, not when they first
 appeared. Whether a build of any of them was under way at the time
 was not checked; the build pipeline is in
-[sunlightlinux/ci](https://github.com/sunlightlinux/ci/blob/376699866371ea5bab84ddb81f0d441615ad080a/README.md).
+[sunlightlinux/ci](https://github.com/sunlightlinux/ci/blob/d67b18247b30123b69684667f882fd981238ff56/README.md).
 
 *Added 2026-12-09:* the comparison is now a command,
 `.github/scripts/mirror-lag.sh SLPKGS-CHECKOUT [REF]`. It prints a line
