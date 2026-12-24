@@ -16,9 +16,10 @@ full. The reviewer's harness built the module's bus code against a
 socket that listened with a backlog of 0 and already had one connection
 queued: `timeout 40` killed it (exit 124), and `/proc/<pid>/wchan` read
 `unix_wait_for_peer`. The same harness against a socket whose queue had
-room returned after the ten-second bound, as designed. On a real system
-the queue fills by itself: every login that gives up leaves its
-connection queued.
+room returned after the ten-second bound, as designed.
+
+On a real system the queue fills by itself: every login that gives up
+leaves its connection queued.
 
 ## Cause
 
@@ -52,8 +53,8 @@ between the two still blocks, and `TODO.md` says so.
   socket's path, in the session's scratch directory, was 103 bytes long:
   libdbus gave up on it without trying to connect (`strace` showed no
   `connect()` from it), and Python could not even bind the longer ones
-  ("AF_UNIX path too long"). Under `/tmp/claude-1000/` the old code waited past 15
-  s and the new one returned at once. A measurement that shows no
+  ("AF_UNIX path too long"). Under `/tmp/claude-1000/` the old code waited
+  past 15 s and the new one returned at once. A measurement that shows no
   difference may not have reached the code at all.
 
 ## What would have found it faster
@@ -61,6 +62,7 @@ between the two still blocks, and `TODO.md` says so.
 Filling the queue instead of stopping the daemon. The e2e case
 `test_a_bus_whose_queue_is_full_does_not_hold_the_login` (slpam
 [`71e27c5`](https://github.com/sunlightlinux/slpam/commit/71e27c5),
-after v1.13.0; released in v1.14.0 on 2026-12-01) builds a module whose bus is a socket nobody accepts on,
-fills its queue and requires the login to fail in under five seconds;
-with the probe removed it waits out its 60-second limit.
+after v1.13.0; released in v1.14.0 on 2026-12-01) builds a module whose
+bus is a socket nobody accepts on, fills its queue and requires the
+login to fail in under five seconds; with the probe removed it waits
+out its 60-second limit.

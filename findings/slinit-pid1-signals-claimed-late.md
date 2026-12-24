@@ -44,13 +44,18 @@ further twist: it loads no boot services, so the loop's "is anything
 still active" check read its own empty service set as a collapse,
 exited `Run`, and closed the signal channel.
 
-Fixes: `eventloop.SetupEarlySignals()` is the first thing `main` does,
-and the loop adopts that channel; `rebootOnSignalWhileBlocked` registers
-its own channel for the two windows where the loop is not running; and
-an empty service set in rescue mode is no longer a collapse. SIGCHLD is
-deliberately not claimed early: with no reader before `Run`, orphan
-reaping would fill os/signal's buffer during boot, and a full buffer
-drops sends — including the Ctrl+Alt+Del this exists to catch.
+Fixes:
+
+- `eventloop.SetupEarlySignals()` is the first thing `main` does, and
+  the loop adopts that channel;
+- `rebootOnSignalWhileBlocked` registers its own channel for the two
+  windows where the loop is not running; and
+- an empty service set in rescue mode is no longer a collapse.
+
+SIGCHLD is deliberately not claimed early: with no reader before
+`Run`, orphan reaping would fill os/signal's buffer during boot, and a
+full buffer drops sends — including the Ctrl+Alt+Del this exists to
+catch.
 
 ## Why it was not caught earlier
 
@@ -98,7 +103,9 @@ With `-no-reboot`, success is "QEMU exits". Against a build before
 working notes; not re-run for this document).
 
 It is outside `cases/` on purpose, and neither `run-tests.sh` nor CI
-runs it: it must be run by hand. In-guest coverage of the reachable
+runs it: it must be run by hand.
+
+In-guest coverage of the reachable
 half is case
 [`225-pid1-signal-survival`](https://github.com/sunlightlinux/slinit/blob/v4.1.0/tests/functional/cases/225-pid1-signal-survival.sh)
 and the unit test `TestShutdownSignalSet` in `pkg/eventloop`, which

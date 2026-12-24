@@ -6,7 +6,9 @@ slinit-logind · **Fixed in:**
 released in v4.0.6 (2026-11-28). The same change is on `main` as
 [`0bc90bb`](https://github.com/sunlightlinux/slinit/commit/0bc90bb060f8cb9e33c665868b2e5e0ad433e054),
 which is after v4.1.0 and was not yet in a 4.1.x tag when this was
-written; **Update 2026-12-01.** it is in v4.1.1, tagged 2026-11-28.
+written.
+
+> **Update 2026-12-01.** It is in v4.1.1, tagged 2026-11-28.
 
 This document covers the slinit-logind daemon. The PAM module's side
 of the same test belongs to slpam.
@@ -32,6 +34,8 @@ failed with EBUSY. The code at v4.0.5 was
 and the comment above it said the scope would be left "for the
 reaper". There was no reaper. `TerminateSession` leaked the same way:
 its SIGKILL through `cgroup.kill` landed after the `rmdir`.
+
+### The fix
 
 The fix (`cmd/slinit-logind/scopereaper.go`) watches a scope that could
 not be removed through its `cgroup.events` (inotify `IN_MODIFY`, which

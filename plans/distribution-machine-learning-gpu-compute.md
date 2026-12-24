@@ -51,6 +51,65 @@ Kernel symbols are from the configuration of the published
 | Peer-to-peer between devices | `# CONFIG_PCI_P2PDMA is not set` (2353) | built config |
 | Giving a service the GPU | slinit can confine a service's device access and grant it named devices (`device-policy`, `device-allow`; [the workloads plan's table](distribution-workloads.md#slinit-the-resource-controls-every-workload-uses)); no Sunlight service uses it for a GPU yet | slinit-service(5) at v4.16.0 |
 
+> **Update 2026-12-24.** The table was read again against slpkgs `next`
+> at
+> [`362e7f2`](https://github.com/sunlightlinux/slpkgs/tree/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs),
+> the Sunlight mirror and the built config of the published
+> `linux-next-full-7.3.0_21` package (tag `nf18`); how each was read is
+> in the workloads plan's notes of this date under
+> [the kernel](distribution-workloads.md#the-kernel-what-is-built-not-only-what-is-configured)
+> and [packages](distribution-workloads.md#packages-template-mirror-or-void).
+> No GPU computation has been run that this repository records; what
+> moved is where packages come from and a few kernel symbols:
+>
+> - **NVIDIA driver.** The Sunlight mirror has a `nonfree`
+>   subrepository now, with Sunlight's build of `nvidia` and
+>   `nvidia-dkms` 620.85.02_3 (the template is revision 3;
+>   `vslinit nvidia-powerd` is its line 210), and the published `nvidia`
+>   package contains `usr/lib/slinit.d/nvidia-powerd`. It still reaches
+>   a user only if they add that repository by hand:
+>   `void-repo-nonfree` at `362e7f2` writes Void's `nonfree` URL, and
+>   slinstaller v2.12.0 has no `nonfree` in its source. The evidence is
+>   in [the workloads plan's risk note](distribution-workloads.md#known-risks).
+> - **Building it for Sunlight's kernel.** `linux-next-full-headers`
+>   7.3.0_21 and `dkms` 3.3.0_1 are both on the Sunlight mirror, so
+>   `dkms` no longer comes from Void. The headers' template still
+>   installs `objtool` (line 297). Whether `nvidia-dkms` 620.85.02
+>   builds against this kernel was not tested for this update either.
+>   Built config: `CONFIG_MODULE_SIG=y` (1142),
+>   `# CONFIG_MODULE_SIG_FORCE is not set` (1143).
+> - **NVIDIA in containers.** `nvidia-container-toolkit` and
+>   `libnvidia-container` 1.17.5_2 are on the Sunlight mirror.
+> - **AMD kernel side.** Same values, new lines:
+>   `CONFIG_DRM_AMDGPU=m` (7506), `CONFIG_HSA_AMD=y` (7529),
+>   `CONFIG_HSA_AMD_SVM=y` (7530), `CONFIG_HMM_MIRROR=y` (1423),
+>   `CONFIG_DEVICE_PRIVATE=y` (1425).
+> - **Intel, and AMD's NPU.** `CONFIG_DRM_XE=m` (7835),
+>   `CONFIG_DRM_I915=m` (7599), `CONFIG_DRM_ACCEL_IVPU=m` (8007) as
+>   before; `CONFIG_DRM_ACCEL_AMDXDNA=m` (8004), so AMD's NPU driver is
+>   built now. No user space for either NPU was looked for.
+> - **Vendor-neutral compute.** On the Sunlight mirror: `ocl-icd`
+>   2.3.5_1, `mesa-opencl` 26.2.8_2, `vulkan-loader` 1.4.370.0_1, and
+>   now `clinfo` too. `ggml` is 1.3.0 in the template and on the
+>   mirror, still built with `-DGGML_VULKAN=ON` and no CUDA or HIP
+>   option (template lines 6-7).
+> - **Frameworks.** `python3-scipy`, `python3-scikit-learn` and
+>   `python3-pandas` are on the Sunlight mirror now. Still no template
+>   whose name contains `torch`, `tensorflow`, `jax` or `onnx` as a
+>   framework (`NoiseTorch`, `mathjax` and `mathjax2` are the only
+>   matches).
+> - **Peer-to-peer between devices.** `CONFIG_PCI_P2PDMA=y` (2429).
+>
+> Checked and unchanged: no `cuda*`, `cudnn`, `nccl`, `hip*` or `rocm-*`
+> template but `ROCm-SMI` (7.0.1_1, on the mirror), no `nvidia-open`
+> package, the *NVIDIA GPU (proprietary)* and *AMD Instinct (GPU
+> compute)* profiles in slinstaller v2.12.0, `HandleNvidiaSleep=` in
+> slinit-logind(8) and `device-policy` and `device-allow` in
+> slinit-service(5) at v4.23.1. Not checked: whether a Sunlight service
+> now uses `device-allow` for a GPU, and level-zero, the compute
+> runtime and oneAPI beyond the absence of templates named
+> `level-zero*`, `oneapi*` and `intel-compute*`.
+
 So the kernel side is in place for AMD and Intel, the NVIDIA kernel
 module has a build path that has not been run, and above the driver
 there is nothing GPU-specific except Vulkan and OpenCL.
@@ -102,6 +161,11 @@ a measured result long before native packages could.
   here.
 - **NPUs.** Intel's driver is built and has no user space; AMD's has
   no driver. Neither is planned until a GPU path works.
+
+  > **Update 2026-12-24.** AMD's is built now:
+  > `CONFIG_DRM_ACCEL_AMDXDNA=m` (line 8004 of the built config of
+  > `linux-next-full-7.3.0_21`). The scope is unchanged.
+
 - **Model serving as a system service**: [the AI plan](distribution-ai-on-the-running-system.md).
 
 ## Known risks
@@ -115,6 +179,15 @@ a measured result long before native packages could.
   `nonfree`, its headers from Sunlight's mirror, DKMS from Void's main
   repository: a mismatch between them is a broken GPU after an update,
   and nothing checks it today.
+
+  > **Update 2026-12-24.** All three can come from Sunlight's mirror
+  > now: the headers and `dkms` from its main repository, the driver
+  > from its `nonfree` subrepository, if the owner adds that one by
+  > hand (the note under the table above). With `void-repo-nonfree`
+  > the driver is still Void's. Nothing was found that checks the
+  > three against each other; that was not searched for beyond the
+  > templates named here.
+
 - **Secure Boot and lockdown.** Under `lockdown=integrity` a DKMS-built
   module cannot load today ([the hardened profile](distribution-hardened-profile.md#order-of-work-and-why-that-order),
   step 6). Without lockdown it loads unsigned, tainting the kernel,
@@ -123,5 +196,18 @@ a measured result long before native packages could.
   by itself does not turn lockdown on (distributions that do so carry
   their own patch), and whether this kernel carries one was not
   checked.
+
+  > **Update 2026-12-24.** In the built config of
+  > `linux-next-full-7.3.0_21` the two symbols have the same values at
+  > lines 1143 and 12169. What changed around them is in
+  > [the hardened profile's notes of this date](distribution-hardened-profile.md#what-exists-towards-it-today):
+  > `CONFIG_SECONDARY_TRUSTED_KEYRING=y` and
+  > `CONFIG_INTEGRITY_MACHINE_KEYRING=y` are set. Whether that lets a
+  > DKMS-built module load under `lockdown=integrity` was not tested.
+  > On the Secure Boot patch: slkernel's
+  > [PATCHES.md](https://github.com/sunlightlinux/slkernel/blob/5d64fdd0ae4dfd9675d166b02aa617a045414c79/PATCHES.md)
+  > has no line matching `lock.?down` or `secure.?boot` (`grep -ciE`
+  > prints 0); the kernel source itself was not read.
+
 - **Hardware.** Every step needs a real GPU of the right vendor; none is
   recorded as available for this work.

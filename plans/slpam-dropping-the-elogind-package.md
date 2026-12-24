@@ -40,6 +40,7 @@ It adds no new commitment.
      [TODO.md, section 5](https://github.com/sunlightlinux/slpam/blob/v1.11.0/TODO.md)
      records as undoing an area's runtime directory
      ([`pam-base/files/system-login`](https://github.com/sunlightlinux/slpkgs/blob/21a8fc38ba87061cb9328e69643749ba6e5f66a6/srcpkgs/pam-base/files/system-login)).
+
      `mainline-check` still carries Void's stack with `pam_elogind.so`
      ([at `6dcf0aa`](https://github.com/sunlightlinux/slpkgs/blob/6dcf0aa0ff33fc01cda56d3520b68561876d75e9/srcpkgs/pam-base/files/system-login)).
    - `sddm-greeter`: done on slpkgs' `next` (sddm 0.21.0_3). The
@@ -57,8 +58,8 @@ It adds no new commitment.
      templates on the pushed tree name `pam_elogind.so`
      (`git grep -l pam_elogind 6dcf0aa -- 'srcpkgs/*/files/*'
      'srcpkgs/*/patches/*' 'srcpkgs/*/template'`; lightdm's comes from
-     `srcpkgs/lightdm/patches/pam-modules.patch`). Whether Sunlight ships them at all has not
-     been checked.
+     `srcpkgs/lightdm/patches/pam-modules.patch`). Whether Sunlight
+     ships them at all has not been checked.
 
    Publishing the slpkgs delta came first within this step; it was
    pushed as slpkgs' `next` branch on 2026-11-28, so the done items
@@ -107,6 +108,27 @@ It adds no new commitment.
   login1-over-D-Bus path, or loses session tracking entirely. The
   roadmap calls it distribution work. It does not block removing the
   `elogind` package.
+
+  > **Update 2026-12-24.** This was taken up outside the plan, and by
+  > another route than rebuilding. slpam ships `libslinit-login` since
+  > v1.12.0 (2026-11-29): the sd-login, sd-daemon and journal-writer
+  > calls libelogind 252 exports, answered from slinit-logind's records
+  > ([LIBSLINIT-LOGIN.md](https://github.com/sunlightlinux/slpam/blob/v1.16.0/docs/LIBSLINIT-LOGIN.md),
+  > which also says what it leaves out: sd-bus and sd-event). On
+  > slpkgs' `next` at `4bc29a2` the
+  > [`slpam` template](https://github.com/sunlightlinux/slpkgs/blob/4bc29a263925abbef1ba4f6c8c2cd9aaac94c302/srcpkgs/slpam/template)
+  > has a subpackage `libslinit-login-elogind` that installs
+  > `libelogind.so.0` as a link to it and replaces the `libelogind`
+  > package, and `sunlight-base` depends on that subpackage. At the
+  > same commit polkit is still built with
+  > `-Dsession_tracking=elogind` and gdm with
+  > `-Dlogind-provider=elogind`: they were not rebuilt without
+  > libelogind, they are given another library under its name. What
+  > is recorded of that on a running system is one line in slpam's
+  > [CHANGELOG, 1.12.0](https://github.com/sunlightlinux/slpam/blob/v1.16.0/CHANGELOG.md):
+  > "On a Sunlight VM, polkitd ran on the library in place of
+  > libelogind and took the same 56 decisions". Nothing read for this
+  > update records gdm, mutter, NetworkManager or pulseaudio on it.
 - **Enforcing session resource limits in slinit-logind.** elogind
   refuses limits too, so dropping it loses nothing here. (Since done, and
   released in slinit v4.9.0 on 2026-11-30.)
@@ -122,12 +144,13 @@ It adds no new commitment.
   greeter that gets no session fails visibly, but only on a machine
   running that display manager.
 - **The package delta is reapplied each time Sunlight re-imports
-  Void's void-packages tree.**
-  Sunlight's changes to `pam-base` and `sddm` are a delta on top of
-  Void's templates. A Void change to the line that the delta rewrites
-  could quietly undo the migration. `slpam-audit` on a freshly built
-  image is the check that would catch it. The sddm template's `vsed`
-  does **not** fail the build when its pattern no longer matches:
+  Void's void-packages tree.** Sunlight's changes to `pam-base` and
+  `sddm` are a delta on top of Void's templates. A Void change to the
+  line that the delta rewrites could quietly undo the migration.
+  `slpam-audit` on a freshly built image is the check that would catch
+  it.
+
+  The sddm template's `vsed` does **not** fail the build when its pattern no longer matches:
   xbps-src's `vsed` (`common/environment/setup/vsed.sh`) only warns
   that the file did not change, unless `XBPS_STRICT` is set. So a Void
   change to that line would ship a greeter back on `pam_elogind.so`
@@ -149,7 +172,9 @@ The sections above are the plan as written before this date and are
 left as they were. This is what was done against it, and how each part
 was checked.
 
-**slinit side, published.** What step 2 called the inventory came out
+### slinit side, published
+
+What step 2 called the inventory came out
 as three files the elogind package provided and slinit-logind used: the
 `org.freedesktop.login1` bus policy, the `org.freedesktop.login1.chvt`
 polkit action, and the uaccess/seat udev rules with
@@ -157,13 +182,16 @@ polkit action, and the uaccess/seat udev rules with
 [v4.3.0](https://github.com/sunlightlinux/slinit/blob/v4.3.0/CHANGELOG.md),
 with a `slinit-logind uaccess-device` helper for hotplugged devices, and
 [v4.4.0](https://github.com/sunlightlinux/slinit/blob/v4.4.0/CHANGELOG.md)
-adds `slinit-loginctl` in place of elogind's `loginctl`. The bus policy
-turned out to be a blocker the plan did not name: the only other login1
+adds `slinit-loginctl` in place of elogind's `loginctl`.
+
+The bus policy turned out to be a blocker the plan did not name: the only other login1
 policy on the demo machine let non-root callers read and nothing else,
 so without elogind's file a desktop session could not call
 `TakeControl` or `Inhibit`.
 
-**Package side, published 2026-11-29.** On slpkgs `next` as of
+### Package side, published 2026-11-29
+
+On slpkgs `next` as of
 [b7a77e0](https://github.com/sunlightlinux/slpkgs/commit/b7a77e033a24afb6455d2c3f60da264ec8f8a05c),
 and the packages built from those templates (slinit, slinit-loginctl and
 slinit-openrc-shims 4.4.0_1, slpam 1.11.0_2, and every package steps 1
@@ -185,25 +213,35 @@ published:
 - `loginctl` is a subpackage, `slinit-loginctl`, which conflicts with
   elogind: elogind owns `/usr/bin/loginctl` and `loginctl(1)` as well.
 
-**Step 4, on one machine.** On the demo VM (Plasma with SDDM), with the
-packages above installed from a local repository, `xbps-remove elogind`
-succeeded, the initramfs was regenerated, and after a reboot: the SDDM
-greeter had an active session and the ACLs on the card, sound and rfkill
-nodes; an ssh login and a `login(1)` login (started outside any session)
-each got a session with `XDG_SESSION_ID` and its own cgroup; a device
-whose ACL was cleared got it back from `udevadm trigger` through
-`73-slinit-seat-late.rules`; a Plasma Wayland session through a
-temporary SDDM autologin got the card and input devices in KWin, polkit's
-`allow_active` and `CanPowerOff`=yes; `slpam-audit` reported nothing.
+### Step 4, on one machine
+
+On the demo VM (Plasma with SDDM), with the packages above installed
+from a local repository, `xbps-remove elogind` succeeded, the initramfs
+was regenerated, and after a reboot:
+
+- the SDDM greeter had an active session and the ACLs on the card,
+  sound and rfkill nodes;
+- an ssh login and a `login(1)` login (started outside any session)
+  each got a session with `XDG_SESSION_ID` and its own cgroup;
+- a device whose ACL was cleared got it back from `udevadm trigger`
+  through `73-slinit-seat-late.rules`;
+- a Plasma Wayland session through a temporary SDDM autologin got the
+  card and input devices in KWin, polkit's `allow_active` and
+  `CanPowerOff`=yes;
+- `slpam-audit` reported nothing.
+
 What remains of elogind there is `libelogind`, outside this plan.
+
+### GDM and LightDM on the same VM
 
 GDM and GNOME were then installed on the same VM from the same branch
 (gdm 48.0, gnome-shell 48.7; 82 packages, elogind not among them) and
 started in place of SDDM for the test. The GDM greeter got a greeter
 session on seat0 with the card and sound ACLs, and a GNOME Wayland
 session through a temporary GDM autologin got an active session, the
-card ACL and the card and input devices in gnome-shell. The session's
-`Desktop` stayed empty: GDM opens the PAM session before it sends
+card ACL and the card and input devices in gnome-shell.
+
+The session's `Desktop` stayed empty: GDM opens the PAM session before it sends
 `XDG_SESSION_DESKTOP` (gdm 48.0, `daemon/gdm-session.c`, where
 `set_up_session_environment` runs in the start-program step), so a
 module reading it at `pam_open_session`, as this one does, cannot see
@@ -218,3 +256,46 @@ VT number itself comes through as 7.
 
 GDM, GNOME and LightDM were removed again and SDDM put back. XFCE, xdm
 and slim were not tried, and no machine other than that VM.
+
+> **Update 2026-12-24.** Where each step stands, as read on slpkgs'
+> `next` at commit `4bc29a2` (tagged `next-2026-12-24-4bc29a263925`),
+> slpam v1.16.0 and slinit v4.23.1. Only templates and repositories
+> were read; no machine was looked at.
+>
+> - **Step 1, in the packages.**
+>   [`pam-base`](https://github.com/sunlightlinux/slpkgs/blob/4bc29a263925abbef1ba4f6c8c2cd9aaac94c302/srcpkgs/pam-base/files/system-login)
+>   0.4_5 has `-session optional pam_slinit.so` in `system-login`;
+>   [`sddm`](https://github.com/sunlightlinux/slpkgs/blob/4bc29a263925abbef1ba4f6c8c2cd9aaac94c302/srcpkgs/sddm/template)
+>   0.21.0_6 still rewrites the greeter's line with `vsed`;
+>   [`gdm`](https://github.com/sunlightlinux/slpkgs/blob/4bc29a263925abbef1ba4f6c8c2cd9aaac94c302/srcpkgs/gdm/template)
+>   48.0_5 turns `pam_systemd.so` into `pam_slinit.so` and deletes the
+>   `pam_elogind.so` lines in its `post_install`; lightdm 1.33.1_6
+>   names `pam_slinit.so` in `patches/pam-modules.patch`, and xdm
+>   1.1.17_3 in `files/xdm.pam`. mate-screensaver's stack was not read
+>   again. The risk recorded under "Known risks" stands: the sddm and
+>   gdm rewrites are still `vsed` calls.
+> - **Step 2, in slinit.** The
+>   [`slinit` template](https://github.com/sunlightlinux/slpkgs/blob/4bc29a263925abbef1ba4f6c8c2cd9aaac94c302/srcpkgs/slinit/template)
+>   (4.23.1_1) installs slinit's bus policies, polkit actions and udev
+>   rules, and its `slinit-loginctl` subpackage still conflicts with
+>   `elogind`.
+> - **Step 3, and past it.** The seven desktop packages named above
+>   have `slpam` and no `elogind` in `depends`. Beyond what this plan
+>   asked for,
+>   [`sunlight-base`](https://github.com/sunlightlinux/slpkgs/blob/4bc29a263925abbef1ba4f6c8c2cd9aaac94c302/srcpkgs/sunlight-base/template)
+>   0.1_8 depends on `libslinit-login-elogind` (since 2026-11-30),
+>   whose template declares `conflicts="elogind>=0 ..."`: the base
+>   system is declared not to install beside the elogind package. The
+>   `elogind` template itself is still in the tree, and the tree was
+>   not searched as a whole for other packages that depend on it.
+> - **Step 4, unchanged.** No verification after the one on the demo
+>   VM is recorded: slpam's README at v1.16.0 still cites that VM, and
+>   the 1.16.0 entry of its CHANGELOG says "No login on an installed
+>   system was made for this release." Whether display-manager logins
+>   work on any system other than that VM is therefore neither
+>   confirmed nor refuted by anything read here.
+>
+> The status stays "active": the goal names logins that work, and
+> what would show that on more than one machine, or automatically,
+> does not exist yet
+> ([requirement](../requirements/slpam-login-without-elogind.md)).

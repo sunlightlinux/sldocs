@@ -40,6 +40,8 @@ But the reserve was sized by the host's CPU count alone: 28 threads on
 12 CPUs, 80 on 64. In a container with `--pids-limit 25`, making the
 reserve was itself the task exhaustion it was meant to survive.
 
+### The fix
+
 The fix caps the reserve by what the limits leave: at most a quarter of
 the tasks the pids cgroup still allows (v2, or the v1 controller), and
 where `RLIMIT_NPROC` binds, an eighth of it or a quarter of what it
@@ -101,6 +103,14 @@ threads, reaping, signals or argv. Guards that exist now:
   (the limit applies but slinit cannot read it). **Not in CI** —
   this is still the gap that let the regression ship. See
   [the requirement](../requirements/slinit-pid1-survives-task-limits.md).
+
+  > **Update 2026-12-24.** The gap is closed on `main`: the workflow
+  > has a `container` job since v4.15.0
+  > ([tests.yml](https://github.com/sunlightlinux/slinit/blob/v4.15.0/.github/workflows/tests.yml);
+  > v4.14.1 has none). On the long-term-support branch the job was
+  > added the same day, by `f7f785bd` on `lts/v4.0`; no 4.0.x release
+  > has been cut with it. See
+  > [the release plan](../plans/release-slinit-4x-lts.md#known-risks).
 
 The [4.0.4] CHANGELOG entry was deliberately left as shipped, and the
 fix is recorded under 4.0.5 as a fix for 4.0.4's start-up failure

@@ -53,6 +53,45 @@ whether a binary package was built was not checked unless a row says so.
 | slinit placement | The controls are in [the umbrella table](distribution-workloads.md#slinit-the-resource-controls-every-workload-uses). Beyond it, in [slinit-service(5)](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit-service.5.md): `numa-nodes` (line 3142, required with every `numa-mempolicy` except `local` and `default`), `rlimit-memlock` (2944), `cpuset-partition` (4862, `root`, `isolated` or `member`). They have not been exercised with `slurmd`; the manual does not mention Slurm. | `git show v4.16.0:doc/man/slinit-service.5.md \| sed -n 2944p` and the other lines |
 | Installer | `HPC / Compute` kernel profile: `mitigations=off nowatchdog nmi_watchdog=0 processor.max_cstate=1 intel_idle.max_cstate=0 cpufreq.default_governor=performance transparent_hugepage=always`. It is not flagged `isolate` or `huge`, so it does not compute `isolcpus` or hugepages, as the Telco/RAN profiles do. `slinstaller --apply` takes a config that "may also be an `https://` URL". There is no PXE or netboot, and no HPC edition. The installer was not run for this page. | [fullscreen_kernel.go](https://github.com/sunlightlinux/slinstaller/blob/v2.11.0/pkg/tui/fullscreen_kernel.go) lines 195-229, [README.md](https://github.com/sunlightlinux/slinstaller/blob/v2.11.0/README.md) "unattended install"; `git grep -niE 'pxe\|netboot\|slurm' v2.11.0` finds no provisioning feature |
 
+> **Update 2026-12-24.** The table was read again against slpkgs `next`
+> at
+> [`362e7f2`](https://github.com/sunlightlinux/slpkgs/tree/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs),
+> the Sunlight mirror and the built config of the published
+> `linux-next-full-7.3.0_21` package (tag `nf18`); how each was read,
+> and the mirror's dates, are in the workloads plan's notes of this date
+> under [the kernel](distribution-workloads.md#the-kernel-what-is-built-not-only-what-is-configured)
+> and [packages](distribution-workloads.md#packages-template-mirror-or-void).
+> The rows that moved:
+>
+> - **Scheduler.** The template is revision 6, and
+>   `slurm-wlm-19.05.5.1_6` is on the Sunlight mirror. It still has no
+>   service: the template's directory holds `template`, `update` and
+>   the four musl patches as before, and the published package has no
+>   file under `usr/lib/slinit.d` or `etc/sv` (`bsdtar -tf`).
+> - **Subnet manager.** `opensm-3.3.24_1` is on the mirror. Still no
+>   service, in the template's directory or in the published package.
+> - **RDMA kernel.** `CONFIG_INFINIBAND_IRDMA=m` (built config line
+>   9792): Intel's `irdma` driver is built now, and so is
+>   `CONFIG_RDMA_SIW=m` (9804). The other values are as in the row, at
+>   new lines: `INFINIBAND=m` (9774), `INFINIBAND_USER_ACCESS=m` (9776),
+>   `MLX4_INFINIBAND=m` (9794), `MLX5_INFINIBAND=m` (9795), `RDMA_RXE=m`
+>   (9803), `INFINIBAND_IPOIB=m` (9805), `SUNRPC_XPRT_RDMA=m` (12017).
+> - **NFS.** The mirror's `nfs-utils` is 3.2.1_2, its template's
+>   version. Kernel: `NFS_FS=m` (11971), `NFSD=m` (11991).
+> - **Containers.** `charliecloud-0.45.2_1` is on the mirror.
+>
+> What was checked and holds: `openmpi` 5.0.11_1 with the same
+> `configure_args` (template lines 8-10, no fabric option); no `ucx`,
+> `libfabric`, `mpich`, `mvapich*`, `perftest`, `lmod`,
+> `environment-modules`, `apptainer` or `singularity` template; `munge`
+> 0.5.15_4 and `rdma-core` 65.0_3 at the same revisions; `numa-nodes`,
+> `rlimit-memlock` and `cpuset-partition` in slinit-service(5) at
+> v4.23.1, which still does not mention Slurm; the `HPC / Compute`
+> profile with the same arguments in slinstaller v2.12.0, and no PXE,
+> netboot or Slurm in its source. Not opened for this update: the
+> built `openmpi` package, and the `munge`, `rdma-core` and `nfs-utils`
+> service files.
+
 ## Order of work, and why that order
 
 1. **Decide which Slurm.** Void's `slurm-wlm` is 19.05.5.1. Whether to
@@ -65,19 +104,21 @@ whether a binary package was built was not checked unless a row says so.
    as slinit files beside the runit ones, following what `munge` and
    `nfs-utils` already do (`vsv` and `vslinit`). Then the munge story:
    one key for the cluster, a way to put it on every node with mode
-   600, and a decision on whether munge is enabled by default. Needs
-   step 1, because a service file describes a particular daemon. Test
-   on one node with a controller and a compute daemon together; no
-   RDMA hardware is needed yet.
+   600, and a decision on whether munge is enabled by default.
+
+   Needs step 1, because a service file describes a particular daemon.
+   Test on one node with a controller and a compute daemon together;
+   no RDMA hardware is needed yet.
 3. **MPI fabric.** `ucx` and `libfabric` templates, Open MPI rebuilt
    against one of them, and a check of the built package for the
    fabric components (the check not done here). Verify with a two-node
    ping-pong benchmark; the OSU micro-benchmarks and Intel MPI
-   Benchmarks are candidates, neither is packaged. Needs RDMA
-   hardware, or soft-RoCE (`RDMA_RXE=m`) as a functional test only.
-   Soft-RoCE says nothing about performance. This step does not need
-   step 2 to start, because daemons can be started by hand on a test
-   node; it needs step 2 to be done before step 4.
+   Benchmarks are candidates, neither is packaged.
+
+   Needs RDMA hardware, or soft-RoCE (`RDMA_RXE=m`) as a functional
+   test only. Soft-RoCE says nothing about performance. This step does
+   not need step 2 to start, because daemons can be started by hand on
+   a test node; it needs step 2 to be done before step 4.
 4. **A two-node test cluster, recorded under `config/`.** `slurm.conf`,
    munge key handling, `rdma`, NFS home, the benchmark command and its
    result with the commit of every package involved. This is the
@@ -124,6 +165,11 @@ is judged by the measurement in step 4, not before it.
   function, not performance. A step 3 result without real NICs must
   say so. The built kernel has no `IRDMA`, so some NICs are out until
   that is changed.
+
+  > **Update 2026-12-24.** That is changed: the built config of the
+  > published `linux-next-full-7.3.0_21` has
+  > `CONFIG_INFINIBAND_IRDMA=m` (line 9792). No such NIC was tested.
+
 - **`mitigations=off` is a security trade-off.** The profile turns off
   CPU-vulnerability mitigations. That may be acceptable on a closed
   cluster and is not on a shared one. The profile's own note says so;
@@ -132,3 +178,8 @@ is judged by the measurement in step 4, not before it.
   template, and `slurm-wlm` and `opensm` are absent. A test on an
   installed system tests the mirror, not `next`
   ([the mirror requirement](../requirements/slpkgs-mirror-not-behind-next.md)).
+
+  > **Update 2026-12-24.** For these three it no longer lags:
+  > `nfs-utils` 3.2.1_2, `slurm-wlm` 19.05.5.1_6 and `opensm` 3.3.24_1
+  > are on the mirror at their templates' versions (the note under the
+  > table above). The last sentence holds for any later change.

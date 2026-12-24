@@ -1,21 +1,46 @@
 # Login sessions: pam_slinit.so and slinit-logind over login1
 
-**Status:** partial. Sessions are registered, tracked and released
-end to end. No automated test covers a display-manager login or a
-console login on a real VT. As of slpam v1.11.0 and slinit v4.1.0 /
-v4.0.6 (2026-11-28). Resource limits are sent by the module and
-applied by slinit-logind from v4.9.0 (`5597057f`); the same work adds
-systemd's CreateSession checks (see Open questions). Both were released
-on 2026-11-30, in slinit v4.9.0 and slpam v1.13.0. (Until 2026-12-01 this
-paragraph also called that work unreleased, as it was a few hours
-before the cut.)
+**Status:** partial.
 
-*Update 2026-12-05:* the links to slpam's reasoning pointed at sections
-of its README at v1.11.0. From v1.12.0 (`5d17788`) the README is a
-landing page and the reasoning is in docs/DESIGN.md, where the links
-now go, at v1.12.0. The five sections cited are word for word the same
-in the two files (`diff` of each section, whitespace aside). The links
-to the README's "Testing" section stay on v1.11.0.
+Sessions are registered, tracked and released end to end. No automated
+test covers a display-manager login or a console login on a real VT.
+As of slpam v1.11.0 and slinit v4.1.0 / v4.0.6 (2026-11-28). Resource
+limits are sent by the module and applied by slinit-logind from v4.9.0
+(`5597057f`); the same work adds systemd's CreateSession checks (see
+Open questions). Both were released on 2026-11-30, in slinit v4.9.0 and
+slpam v1.13.0. (Until 2026-12-01 this paragraph also called that work
+unreleased, as it was a few hours before the cut.)
+
+> **Update 2026-12-05.** the links to slpam's reasoning pointed at
+> sections of its README at v1.11.0. From v1.12.0 (`5d17788`) the
+> README is a landing page and the reasoning is in docs/DESIGN.md,
+> where the links now go, at v1.12.0. The five sections cited are word
+> for word the same in the two files (`diff` of each section,
+> whitespace aside). The links to the README's "Testing" section stay
+> on v1.11.0.
+
+> **Update 2026-12-24.** Re-read at slpam v1.16.0 (2026-12-18) and
+> slinit v4.23.1 (2026-12-20), the newest tags. The status stays
+> "partial" for the reason its second sentence gives: slpam's
+> [TESTING.md, "What none of it shows"](https://github.com/sunlightlinux/slpam/blob/v1.16.0/docs/TESTING.md#what-none-of-it-shows)
+> still lists a display manager itself, a console login on a real VT
+> and the X display path against a server on a VT as covered by no
+> test. Statements below that have a note of this date:
+>
+> - when a second session on a VT is refused ("Seat, VT and nesting");
+> - which Varlink failure is retried ("The calls");
+> - which release first carries the scope fix on the 4.x line
+>   ("Cgroups and runtime directory");
+> - which library reads the flat cgroup layout on Sunlight, and that
+>   the daemon asks polkit for some calls ("Deliberate divergences");
+> - that the display manager's half of the test is released ("Open
+>   questions").
+>
+> Also compared with the two tags and found as written: the module's
+> library set (`make check` still wants `libc libdbus-1 libpam`),
+> `sessionFD` in `syscalls_linux.go`, `busyReason` and `seatFromTTY` in
+> `session.go`, and the flat `c<N>` scope. The rest of the document
+> was not read against the code again for this update.
 
 **Registration over Varlink: released on 2026-12-01, in slpam 1.14.0
 and slinit 4.11.0.** The module registers over systemd's Varlink
@@ -23,10 +48,11 @@ interface `io.systemd.Login` first and over login1 when the daemon does
 not serve it, and applies systemd JSON user records at login; the
 daemon serves the interface (so a login gets a session with the
 dbus-daemon stopped), its List calls, and grants a session's
-`ExtraDeviceAccess` to udev `xaccess-<ID>` devices. slinit 4.10.0, cut
-the same night from another branch, has none of the daemon's half;
-against it, and against 4.9.0 and elogind, slpam 1.14.0 registers over
-login1 as before. slinit-logind(8), "VARLINK INTERFACE", says how far
+`ExtraDeviceAccess` to udev `xaccess-<ID>` devices.
+
+slinit 4.10.0, cut the same night from another branch, has none of the
+daemon's half; against it, and against 4.9.0 and elogind, slpam 1.14.0
+registers over login1 as before. slinit-logind(8), "VARLINK INTERFACE", says how far
 systemd's own `pam_systemd.so` was tested against it.
 
 ## Scope
@@ -43,6 +69,17 @@ sleep, inhibitor rules, who may call what). Those are in
 It does not cover authentication: the module has only session hooks. It
 does not cover the libelogind clients (polkit, gdm, mutter, ...) that
 read session state afterwards.
+
+> **Update 2026-12-24.** Those clients have a document of their own
+> since slpam v1.12.0:
+> [docs/LIBSLINIT-LOGIN.md](https://github.com/sunlightlinux/slpam/blob/v1.16.0/docs/LIBSLINIT-LOGIN.md)
+> describes `libslinit-login`, the library that answers their sd-login
+> calls from slinit-logind's records (see the note under "Flat cgroup
+> layout" below). It is still outside this document. So are the user
+> records the module applies at login,
+> [docs/USER-RECORDS.md](https://github.com/sunlightlinux/slpam/blob/v1.16.0/docs/USER-RECORDS.md),
+> and what each suite covers,
+> [docs/TESTING.md](https://github.com/sunlightlinux/slpam/blob/v1.16.0/docs/TESTING.md).
 
 The module's own behaviour is documented in its repository. This page
 links there and does not repeat it:
@@ -86,7 +123,22 @@ when it has no resource limits to send (the Varlink interface has no
 field for them, as in `pam_systemd`), and falls back to the calls above
 when the socket is absent or the method unknown. A failure after the
 request was sent is not retried over D-Bus, since the daemon may already
-have created the session. The rules are in
+have created the session.
+
+> **Update 2026-12-24.** One such failure is retried since slpam
+> v1.16.0: a connection reset before any reply (`ECONNRESET`, or
+> `EPIPE` while writing). The kernel answers that when the other end
+> closed with the call still unread, as a login daemon that was killed
+> or crashed leaves it, so that call cannot have created a session.
+> The module makes it again, over Varlink or D-Bus, and waits for the
+> daemon that replaces the dead one for at most eight seconds
+> (`SLPAM_RESTART_TIMEOUT_MS` in `src/login1.h`). A call that was read
+> and not answered still fails the login, as the sentence above says.
+> The conditions are in
+> [DESIGN.md at v1.16.0, the same section](https://github.com/sunlightlinux/slpam/blob/v1.16.0/docs/DESIGN.md#varlink-first-then-d-bus),
+> and the release's reasons in the 1.16.0 entry of slpam's CHANGELOG.
+
+The rules are in
 [slpam's DESIGN.md, "Varlink first, then D-Bus"](https://github.com/sunlightlinux/slpam/blob/v1.14.0/docs/DESIGN.md#varlink-first-then-d-bus);
 slpam's integration suite logs in through `login -f` and sshd against
 slinit-logind 4.11.0 with the dbus-daemon stopped by `SIGSTOP`
@@ -126,7 +178,9 @@ This was not always the design. When slpam was first committed,
 [`TODO.md` section 4](https://github.com/sunlightlinux/slpam/blob/fbd45bedd4ed28f9f6d9f2e7b4a74b841b76eaf7/TODO.md)
 left the FIFO question open. The option it preferred was for
 slinit-logind to start watching the FIFO ("Phase C"), with the module
-holding it open. That option was dropped when slinit-logind 3.16.0
+holding it open.
+
+That option was dropped when slinit-logind 3.16.0
 adopted the v258 pidfd contract instead
 ([slinit CHANGELOG, 3.16.0](https://github.com/sunlightlinux/slinit/blob/v4.1.0/CHANGELOG.md#3160--2026-11-13);
 slpam commit
@@ -160,6 +214,36 @@ check them:
   - The two `SessionBusy` messages are word for word systemd's.
     Verified by comparing `busyReason` with
     [systemd v262 `logind-dbus.c`](https://github.com/systemd/systemd/blob/v262/src/login/logind-dbus.c#L1236).
+
+  > **Update 2026-12-24.** Since slinit v4.23.0
+  > ([`e9fda594`](https://github.com/sunlightlinux/slinit/commit/e9fda594a2fb1bcf72db1afdf5fc32aada223c38))
+  > the second refusal has a step in front of it. `createSession` in
+  > [`session.go` at v4.23.1](https://github.com/sunlightlinux/slinit/blob/v4.23.1/cmd/slinit-logind/session.go#L456)
+  > calls `releaseEndedOnVT(seatID, vtnr, sessionClass)` before it takes
+  > the session lock and before it calls `busyReason`. For a request
+  > that is not a greeter's, on `seat0`, with a VT number, that function
+  > releases every recorded non-greeter session on the same VT whose
+  > leader has already exited (`leaderExited`: the pidfd cannot be
+  > opened because the process is gone, names another process than the
+  > one recorded, or reads as exited, reaped or not).
+  >
+  > `busyReason` itself is unchanged, so what is refused now is a new
+  > non-greeter session on a VT that a non-greeter session **whose
+  > leader is still running** holds; one whose record names no leader
+  > also still holds it (`leaderwatch_test.go`, "no leader on record").
+  > Sessions on other VTs are left to their own leader watch. The
+  > nesting refusal and the two messages are as described above.
+  >
+  > The commit gives the reason: a getty that logs a user in by itself
+  > asks for the next session within milliseconds of the last one's
+  > end and could arrive before the daemon's leader watch, be refused,
+  > and, since the module takes `SessionBusy` as nothing to open, log
+  > the user in without a session. Whether systemd does the same was
+  > not compared. Both transports reach this code: the Varlink
+  > `CreateSession` in `varlinklogin.go` goes through the same
+  > `createSession`, and answers the two cases as
+  > `io.systemd.Login.VirtualTerminalAlreadyTaken` and
+  > `AlreadySessionMember`.
 - **The module treats `SessionBusy` as success** with nothing to open,
   as `pam_systemd` does.
 
@@ -182,7 +266,14 @@ emptied. That fix shipped in slinit v4.0.6 and is **not in v4.1.0**,
 which was cut earlier the same day. On slinit main it is commit
 `0bc90bb`, unreleased as of 2026-11-28. Checked with
 `git tag --contains 094d99a` (lts/v4.0: `v4.0.6` only) and
-`git show v4.1.0:cmd/slinit-logind/scopereaper.go` (absent). Before
+`git show v4.1.0:cmd/slinit-logind/scopereaper.go` (absent).
+
+> **Update 2026-12-24.** On the 4.x line the first release with
+> `0bc90bb` is v4.1.1 (`git tag --contains 0bc90bb | sort -V | head
+> -1`); slpam's README at v1.16.0 gives the same two versions under
+> "Compatibility".
+
+Before
 the fix, every logout through either PAM module leaked one empty
 cgroup. The slinit documentation records the defect itself
 ([v4.0.6 CHANGELOG](https://github.com/sunlightlinux/slinit/blob/v4.0.6/CHANGELOG.md)),
@@ -196,12 +287,15 @@ The module sends `MemoryMax`/`MemoryMaxScale`, `TasksMax`, `CPUWeight`,
 from `pam_set_data()` under `systemd.*`, as with `pam_systemd`.
 **slinit-logind accepted the array and ignored it** at v4.0.6, at v4.1.0
 and at commit `0bc90bb` (the tip of main on 2026-11-28); it applies the
-limits from v4.9.0, as the next paragraph says. Method, at those three
-refs:
+limits from v4.9.0, as the next paragraph says.
+
+Method, at those three refs:
 `git grep -n properties <ref> -- cmd/slinit-logind/session.go` gives
 five lines at each ref. All are the type comment, the two signatures
 and the pass-through from `CreateSessionWithPIDFD` to `CreateSession`.
-None of them read the values. A limit set this way therefore does not
+None of them read the values.
+
+A limit set this way therefore does not
 hold on a slinit released before v4.9.0 (the next paragraph; until
 2026-12-05 this sentence said "on a released slinit", which stopped
 being true with that release). The module's own text said so too
@@ -214,12 +308,16 @@ why slpam's README and man page say "slinit-logind after 4.8.0")
 applies them to the session's
 `c<N>` cgroup: `memory.max`, `pids.max`, `cpu.weight` (or `cpu.idle`
 for `idle`), `io.weight`, and a `RuntimeMaxUSec` timer that terminates
-the session. A limit the kernel will not take is logged and the
+the session.
+
+A limit the kernel will not take is logged and the
 others hold, as systemd applies a scope's attributes (changed after
 review in
 [`e6452b61`](https://github.com/sunlightlinux/slinit/commit/e6452b61);
 the first version refused the whole session, and the module then
-registered it with no limits at all). slpam's
+registered it with no limits at all).
+
+slpam's
 real-daemon e2e checks the files while a login is held open
 (`SLPAM_E2E_LIMITS=1`), and passed against that build on 2026-11-30.
 
@@ -263,6 +361,23 @@ The module's own list is in
   [v4.1.0](https://github.com/sunlightlinux/slinit/blob/v4.1.0/cmd/slinit-logind/session.go#L292).
   It follows from serving clients Sunlight does not build itself, and
   should be revisited once those clients are rebuilt.
+
+  > **Update 2026-12-24.** The layout is still flat at slinit v4.23.1,
+  > and the comment is unchanged
+  > ([`session.go`](https://github.com/sunlightlinux/slinit/blob/v4.23.1/cmd/slinit-logind/session.go#L487)).
+  > What changed is the library that reads it. On slpkgs' `next` at
+  > `4bc29a2` (tagged `next-2026-12-24-4bc29a263925`),
+  > [`sunlight-base`](https://github.com/sunlightlinux/slpkgs/blob/4bc29a263925abbef1ba4f6c8c2cd9aaac94c302/srcpkgs/sunlight-base/template)
+  > depends on `libslinit-login-elogind`, which installs
+  > `libelogind.so.0` as a link to slpam's `libslinit-login`. That
+  > library keeps the same rule on purpose, "A process's session is the
+  > first component of its cgroup path"
+  > ([LIBSLINIT-LOGIN.md](https://github.com/sunlightlinux/slpam/blob/v1.16.0/docs/LIBSLINIT-LOGIN.md)),
+  > so the clients were not rebuilt, and the condition this item names
+  > for revisiting the layout is not what happened. slpam's
+  > [TODO.md, section 8](https://github.com/sunlightlinux/slpam/blob/v1.16.0/TODO.md)
+  > records nesting sessions under the user's slice as "A layout
+  > decision, not taken".
 - **The module releases only a session it created.** `pam_systemd`
   releases whatever `XDG_SESSION_ID` names. slinit-logind lets root
   release any session, so a module running as root must not release
@@ -278,6 +393,14 @@ The module's own list is in
 - **No polkit in the daemon.** slinit-logind checks callers by uid,
   using the rules systemd-logind applies when built without polkit
   (slinit-logind(8), "Who may call what").
+
+  > **Update 2026-12-24.** No longer true as a heading. The uid rules
+  > are still the base, but
+  > [slinit-logind(8) at v4.23.1, "Who may call what"](https://github.com/sunlightlinux/slinit/blob/v4.23.1/doc/man/slinit-logind.8.md#who-may-call-what)
+  > adds: "The VT switches, and since 4.5.0 the power and sleep calls,
+  > ask polkitd as well", and lists further calls as "Root, or whom
+  > polkit allows". `CreateSession` and `CreateSessionWithPIDFD`, the
+  > calls this document is about, are listed there as root only.
 
 ## Open questions
 
@@ -314,6 +437,7 @@ The module's own list is in
   module through a mock. Nothing automated covers a greeter handing its
   VT to a user session
   ([slpam README, "Testing"](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#testing)).
+
   Since 2026-11-30, on slpam `main` after v1.12.0 (`ea383ac`, not
   released), the daemon's half is covered against the real
   slinit-logind: a greeter holding seat0's VT, the user's session opening
@@ -322,3 +446,7 @@ The module's own list is in
   own `pam_elogind.so` getting a session for a greeter and for the user
   on its VT (`tests/integration/pam-elogind.sh`). A display manager
   itself is still not run anywhere.
+
+  > **Update 2026-12-24.** `ea383ac` is released: the first tag with it
+  > is slpam v1.13.0 (`git tag --contains ea383ac`). At v1.16.0 the
+  > last sentence still holds; see the Status note of this date.

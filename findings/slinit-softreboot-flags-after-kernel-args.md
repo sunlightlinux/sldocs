@@ -32,6 +32,8 @@ the first non-flag argument, so both injected flags ended up in
 `flag.Args()` and were never read: `restore-from-snapshot` parsed as
 `""` and `run-mode` as its default `mount`.
 
+### What the one cause explains, and what it does not
+
 That one cause explains every symptom above except the `/proc` mounts:
 no snapshot restore (state, soft-reboot counter and original kernel
 boot time all lost), `/run` re-staged as a fresh tmpfs (the `/run`
@@ -47,6 +49,8 @@ The fix for this finding, `697009a`, attributes the six stacked mounts
 on "/run and /proc" to the flag bug in its message; for `/proc` that
 attribution was wrong.
 
+### The fix
+
 The fix inserts the flags at index 1, directly after `argv[0]`, and
 drops a stale copy from the previous generation instead of rewriting
 it in place. "Before the first positional" would have been wrong: a
@@ -56,9 +60,10 @@ word not starting with `-` may be the value of the preceding flag
 ## Why it was not caught earlier
 
 - **The development VM was the one environment where it could not
-  happen.** The development VM boots slinit with no positional arguments at all,
-  so the flags were parsed there. Only an installed system, with a real
-  bootloader command line, put words in front of them.
+  happen.** The development VM boots slinit with no positional
+  arguments at all, so the flags were parsed there. Only an installed
+  system, with a real bootloader command line, put words in front of
+  them.
 - **Two unit tests pinned the broken layout.** One was named
   `TestSoftRebootArgvAppendsFlags`, and its comment already explained
   why `--run-mode=keep` mattered. The tests asserted where the flags
@@ -108,10 +113,14 @@ not grow, not its absolute value.
 - A differential between the environment where it works and the one
   where it does not. That comparison is what cracked it.
 
+### The same rule, a second bug
+
 **The same rule hid a second bug for another month.** Option parsing
 that stops at the first naked word also meant `splash -t rescue` on the
 kernel command line booted the default target, and one argument shape
-(`-s auto -s`) made PID 1 exit and the kernel panic. That was fixed in
+(`-s auto -s`) made PID 1 exit and the kernel panic.
+
+That was fixed in
 [`1c36f97`](https://github.com/sunlightlinux/slinit/commit/1c36f973ec62053ccc7f66963f966c714a16904e)
 (v4.0.4), which reads the PID-1 command line with dinit's
 `process_commandline_arg` rules: every word starting with `-` is an

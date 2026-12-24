@@ -24,16 +24,19 @@ was missing at once, and the service had started.
 seccomp filter, no-new-privs, capability bounding set, ambient caps,
 securebits, personality and `setgroups` before `exec` — never called
 `runtime.LockOSThread`. All of those are **per-thread** kernel state
-(the seccomp filter is installed without TSYNC). The credential calls
-in `golang.org/x/sys/unix` do not behave alike: `Setgroups` issues the raw `setgroups` syscall on the calling thread
+(the seccomp filter is installed without TSYNC).
+
+The credential calls in `golang.org/x/sys/unix` do not behave alike:
+`Setgroups` issues the raw `setgroups` syscall on the calling thread
 only, while `Setresuid` and `Setresgid` delegate to the standard
 library's `syscall.Setresuid`/`Setresgid`, which apply the change to
 every thread through `syscall.AllThreadsSyscall` (checked in x/sys
 v0.41.0, the version slinit v3.7.0's `go.mod` pins, and in
-`syscall/syscall_linux.go` of Go 1.27). `execve` keeps only the
-calling thread's state. When
-the Go scheduler moved the goroutine to another OS thread between
-setting that state and `syscall.Exec`, the service ran with none of it.
+`syscall/syscall_linux.go` of Go 1.27).
+
+`execve` keeps only the calling thread's state. When the Go scheduler
+moved the goroutine to another OS thread between setting that state
+and `syscall.Exec`, the service ran with none of it.
 
 Measured on the real binary under GC pressure (`GOGC=1`,
 `GOMAXPROCS=16`): 3 runs in about 1700 came up with `NoNewPrivs: 0`

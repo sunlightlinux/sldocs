@@ -1,14 +1,30 @@
 # The slinit 4.0 line takes fixes only and breaks nothing a 3.22 setup relies on
 
-**Status:** partially met. Through v4.0.6 the 4.0 line added no
-directive, option, control-protocol command or reply (measured below).
-But two of its six patch releases, v4.0.3 and v4.0.4, carry behaviour
-changes a working setup could notice — 23 and 13 `Changed` entries by
-their own CHANGELOG headers — released as declared exceptions to the
-rule. Counting `Changed` headings misses behaviour changes filed under
+**Status:** partially met.
+
+Through v4.0.6 the 4.0 line added no directive, option,
+control-protocol command or reply (measured below). But two of its six
+patch releases, v4.0.3 and v4.0.4, carry behaviour changes a working
+setup could notice — 23 and 13 `Changed` entries by their own
+CHANGELOG headers — released as declared exceptions to the rule.
+
+Counting `Changed` headings misses behaviour changes filed under
 *Fixed*: v4.0.6's `before:` fix changes start order (804884f's message
 says so), so the count of releases that changed behaviour is a lower
 bound. No automated check enforces the rule; it is kept by review.
+
+> **Update 2026-12-24.** v4.0.6 is still the newest 4.0.x release, so
+> what is measured below covers the whole line as it stands:
+> `git tag -l 'v4.0.*'` in slinit ends at v4.0.6, and the branches
+> `origin/lts/v4.0` and `origin/release/v4.0` are both at `804884f`,
+> the commit v4.0.6 names (`git log v4.0.6..origin/lts/v4.0` prints
+> nothing; later the same day `lts/v4.0` received one backported fix
+> and a CI job, `49273353` and `f7f785bd`, neither released). On the
+> feature line, at v4.23.1 (2026-12-20),
+> [`pkg/control/protocol.go`](https://github.com/sunlightlinux/slinit/blob/v4.23.1/pkg/control/protocol.go)
+> still has `CPVersion` 7 and `MinCompatVersion` 1 (lines 66-67).
+> Whether a 3.22 setup works unchanged on the feature releases after
+> v4.1.0, the rest of (2) below, was not assessed for this update.
 
 ## What is required
 
@@ -45,8 +61,10 @@ checks that a new directive is documented with a `(since X.Y.Z)` marker,
 not that none was added on an LTS line. The checks below were run by
 hand for this document.
 
-**Surface unchanged across the line** — `go run ./tools/stats` on an
-extracted tree of each tag (`git archive <tag> | tar -x`), 2026-11-28:
+### Surface unchanged across the line
+
+`go run ./tools/stats` on an extracted tree of each tag
+(`git archive <tag> | tar -x`), 2026-11-28:
 
 | Tag | Directives | Service options | `Cmd*` | `Rply*` |
 |---|---|---|---|---|
@@ -60,17 +78,20 @@ The two extra directives at v4.0.6 are **not new**: they are
 parsed (`pkg/config/parser.go`, matched before the directive switch)
 and documented, but which the discovery tool could not see until a 4.0.x
 fix made it find them (CHANGELOG, v4.0.3 Fixed). Found by diffing the
-discovered names of the two tags. The service-options change from
-v3.22.1 to v4.0.0 (13 to 14) is not a new option either: `stops-last`
-was accepted by the parser from 3.22.0 but missing from the
-hand-maintained table in `pkg/features/provenance.go` that
-`tools/stats` counts. v4.0.0
+discovered names of the two tags.
+
+The service-options change from v3.22.1 to v4.0.0 (13 to 14) is not a
+new option either: `stops-last` was accepted by the parser from 3.22.0
+but missing from the hand-maintained table in
+`pkg/features/provenance.go` that `tools/stats` counts. v4.0.0
 ([`e593d8f`](https://github.com/sunlightlinux/slinit/commit/e593d8f6e6f6881708b41dc9739cf34027a37b4f))
 added it there, with the guard test
 `TestEveryParserOptionIsInTheFeatureTable`; the 4.0.0 CHANGELOG
 records the correction under *Fixed*.
 
-**Behaviour changes** — section headings of the CHANGELOG at
+### Behaviour changes
+
+Section headings of the CHANGELOG at
 [v4.0.6](https://github.com/sunlightlinux/slinit/blob/v4.0.6/CHANGELOG.md):
 
 | Release | Date | Sections |
@@ -83,13 +104,14 @@ records the correction under *Fixed*.
 
 The 4.0.3 entry opens by calling itself "a deliberate exception to its
 own rule", and 4.0.4 "the same deliberate exception as 4.0.3": the
-changes "remove real bugs from the line
-people run", each with a `Compat` note. Two examples of what changed:
-`""` in a command became an empty argument (as in dinit), and start
-hooks of a `run-as` service stopped running as root, with systemd's `+`
-prefix accepted to ask for root again — new accepted syntax on an LTS
-line, listed under 4.0.3's Security section as the escape hatch for
-that fix.
+changes "remove real bugs from the line people run", each with a
+`Compat` note. Two examples of what changed:
+
+- `""` in a command became an empty argument (as in dinit), and
+- start hooks of a `run-as` service stopped running as root, with
+  systemd's `+` prefix accepted to ask for root again — new accepted
+  syntax on an LTS line, listed under 4.0.3's Security section as the
+  escape hatch for that fix.
 
 Whether each of those 36 entries falls under STABILITY.md's Exceptions
 was **not assessed** for this document.

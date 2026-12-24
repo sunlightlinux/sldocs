@@ -43,8 +43,7 @@ turn:
 3. **v2.1.x: silently dropped.** xbps drops a repository it cannot
    sync, and the transaction still succeeds. Only the main `--repo`
    was checked for reachability. With the mirror down or blocked, the
-   install "succeeded"
-   with dbus and everything else from Void. Fixed in v2.2.0 (010f697):
+   install "succeeded" with dbus and everything else from Void. Fixed in v2.2.0 (010f697):
    every mirror is checked before the wipe, and the default URL moved
    from http (which answered with a 301 redirect) to https.
 
@@ -78,7 +77,9 @@ turn:
   showed the opposite: without `bestmatching=true` the first repository
   that has a package supplies it, and `/etc/xbps.d` is read first. The
   mirror therefore *pins* every package it carries, Void's security
-  updates included. Corrected in
+  updates included.
+
+  Corrected in
   [535a7d7](https://github.com/sunlightlinux/slinstaller/commit/535a7d7ef95fceaf9f4b75b8f4c02408deda2ccb)
   (v2.2.0), with no behaviour change. The trade-off is now an open
   question in the

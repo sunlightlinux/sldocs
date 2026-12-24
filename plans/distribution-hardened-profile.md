@@ -10,10 +10,10 @@ The installer offers a kernel profile named *Hardened (AppArmor)*.
 [The audio/video and server plan](distribution-pro-audio-video-and-enterprise-server.md)
 names "hardened defaults" for the server edition in its order of work,
 and the cloud plan leaves hardening out of its scope and points here
-([its scope](distribution-cloud-guest-and-host.md#what-is-deliberately-not-in-scope)). This is
-the plan for it. It is about mandatory access control and the kernel's own
-protections on a whole system; slinit's per-service sandboxing is a
-means here, not the subject.
+([its scope](distribution-cloud-guest-and-host.md#what-is-deliberately-not-in-scope)).
+This is the plan for it. It is about mandatory access control and the
+kernel's own protections on a whole system; slinit's per-service
+sandboxing is a means here, not the subject.
 
 ## Goal
 
@@ -58,6 +58,75 @@ the kernel as built, read from the published `linux-next-full`
 | Lockdown | Built with `LOCK_DOWN_KERNEL_FORCE_NONE` (11440), so it is off unless asked for; the profile asks for `integrity`. In that mode the kernel refuses a module without a valid signature from a trusted key, and also refuses hibernation, `kexec_load` and some debug interfaces (the kernel's documented lockdown behaviour, not checked against the 7.3 source). Trusted keys: the system keyring holds the build's own key; `SECONDARY_TRUSTED_KEYRING` is not set (11735) and `SYSTEM_TRUSTED_KEYS` is empty (11733), and the signing key is not in any package, so a DKMS-built module (the NVIDIA driver) cannot be signed with a key this kernel trusts. See also [the machine-learning plan's Secure Boot risk](distribution-machine-learning-gpu-compute.md#known-risks) | built config |
 | Auditing a service's hardening | `slinitctl analyze security [--json MODE]` scores a service's directives as `systemd-analyze security` does, and needs no daemon. No result for Sunlight's services is recorded | [slinitctl(8)](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinitctl.8.md), lines 904-907 |
 
+> **Update 2026-12-24.** The table was read again against slpkgs `next`
+> at
+> [`362e7f2`](https://github.com/sunlightlinux/slpkgs/tree/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs),
+> the Sunlight mirror's index and packages, and the built config of
+> the published `linux-next-full-7.3.0_21` package (tag `nf18`); how
+> they were read is in the workloads plan's notes of this date under
+> [the kernel](distribution-workloads.md#the-kernel-what-is-built-not-only-what-is-configured)
+> and [packages](distribution-workloads.md#packages-template-mirror-or-void).
+> No installed system was observed for this note either. The rows
+> that moved:
+>
+> - **AppArmor in the kernel.** `CONFIG_SECURITY_APPARMOR=y` (line
+>   12156) is now also in the list,
+>   `CONFIG_LSM="lockdown,yama,integrity,apparmor"` (12195), and the
+>   default, `CONFIG_DEFAULT_SECURITY_APPARMOR=y` (12193). No booted
+>   system's `/sys/kernel/security/lsm` was read, as before. This is
+>   `linux-next-full`; `linux-next`'s configuration file at `362e7f2`
+>   still has the old list (its line 11197).
+> - **Installing it on Sunlight.** The conflict the row quotes is no
+>   longer declared. `slinit-services` 20261108_19 has
+>   `conflicts="sunlight-slinit-services"` and nothing else, in the
+>   [template](https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/slinit-services/template)
+>   (line 10) and in the mirror's index; it and `runit-void`
+>   20250212_5 now both provide `/usr/bin/init` and the shutdown
+>   commands as the `init` group of xbps-alternatives, and the
+>   template's comment (lines 20-28) says the two can be installed
+>   together and the first installed keeps the group. `apparmor`
+>   4.1.8_1 still depends on `runit-void-apparmor` (template line 14),
+>   which still depends on `runit-void`, so asking for `apparmor`
+>   still brings runit's base package in. **The transaction was not
+>   run again**: the host of this update has no xbps, so "refused" is
+>   neither confirmed nor replaced by a measured result.
+> - **Other LSMs and kernel protections.** Changed: Landlock is built
+>   (12172) but no longer in `CONFIG_LSM`; LoadPin and SafeSetID are
+>   still not built (12164, 12166) and no longer named in it; the
+>   lockdown LSM is built as an early LSM (12167-12168) and is now
+>   named in the list too; SELinux, TOMOYO and EVM are built
+>   (`CONFIG_SECURITY_SELINUX=y`, 12140; `CONFIG_SECURITY_TOMOYO=y`,
+>   12149; `CONFIG_EVM=y`, 12187), none of them in the list;
+>   `# CONFIG_INIT_ON_ALLOC_DEFAULT_ON is not set` (12211) and
+>   `# CONFIG_HARDENED_USERCOPY_DEFAULT_ON is not set` (12222, with
+>   `CONFIG_HARDENED_USERCOPY=y` at 12221). Unchanged: BPF LSM built in
+>   (157), Yama (12165), `# CONFIG_IMA is not set` (12185),
+>   `STACKPROTECTOR_STRONG` (1027), `RANDOMIZE_KSTACK_OFFSET_DEFAULT`
+>   (1081) and `FORTIFY_SOURCE` (12220) set.
+> - **Module signing.** `CONFIG_MODULE_SIG_ALL=y` now (1144), with
+>   `MODULE_SIG=y` (1142) still not forced (1143). The template still
+>   exports `SIGN_FILE` at line 311 and runs `files/mv-debug` (313).
+> - **Lockdown.** `LOCK_DOWN_KERNEL_FORCE_NONE=y` (12169) as before.
+>   `CONFIG_SECONDARY_TRUSTED_KEYRING=y` now (12489), and
+>   `CONFIG_INTEGRITY_MACHINE_KEYRING=y` (12180);
+>   `CONFIG_SYSTEM_TRUSTED_KEYS=""` (12487) as before. What these two
+>   keyrings change for a DKMS-built module under `integrity` was not
+>   tested, so the row's last conclusion is neither confirmed nor
+>   withdrawn.
+>
+> Checked and unchanged: the profile's arguments and description at
+> lines 225 and 253 of `fullscreen_kernel.go` in slinstaller v2.12.0,
+> with `apparmor` elsewhere only in a test, a CI workflow and the
+> CHANGELOG; `apparmor` 4.1.8_1 and `runit-void-apparmor` on the mirror,
+> the second holding only `etc/runit/core-services/09-apparmor.sh`;
+> nothing under slinit loading the profiles, as far as it was searched
+> (the published `slinit-services` package has no file containing
+> `apparmor`, and the `apparmor` template calls no `vslinit`; the
+> search across every `*.slinit*` file of `srcpkgs/` was not repeated);
+> `securityfs` mounted at line 17 of `early-setup` in that package;
+> `apparmor-load` and `apparmor-switch` in slinit-service(5) and
+> `analyze security` in slinitctl(8) at v4.23.1.
+
 So, on a system installed with the *Hardened* profile today: if the
 kernel arguments do make AppArmor active, it is active with no profile
 loaded. The profile does not install `apparmor`; a user who tries is
@@ -66,6 +135,13 @@ needs runit as init; and if that were solved, the script is one slinit
 never runs. The profile's name promises confinement; what it delivers
 is lockdown and audit.
 
+> **Update 2026-12-24.** Two links of this chain moved (the note under
+> the table): the published kernel names AppArmor in its LSM list and
+> as its default, and the packages no longer declare the conflict that
+> refused the install, though the install was not tried again. The
+> other links are as they were: the profile installs nothing, and
+> nothing under slinit loads a profile.
+
 ## Order of work, and why that order
 
 1. **Observe one installed system.** Install with the *Hardened*
@@ -73,27 +149,40 @@ is lockdown and audit.
    `/sys/module/apparmor/parameters/enabled`,
    `/sys/kernel/security/lockdown`, and whether every module the system
    loads at boot loaded (`aa-status` is in the `apparmor` package, which
-   cannot be installed yet). First, because the table
-   above is read from sources, and the profile's real effect decides
-   how urgent step 2 is.
+   cannot be installed yet). First, because the table above is read
+   from sources, and the profile's real effect decides how urgent step
+   2 is.
 2. **Make `apparmor` installable, and load its policy under slinit.**
    In Sunlight's delta, `apparmor` drops its dependency on
    `runit-void-apparmor` (the conflict above) and ships instead a
-   scripted slinit service that runs what 09-apparmor.sh
-   runs, early enough to come before every service a profile confines
-   (after `filesystems`, before `local.target`, the place `rdma` holds
-   for the same reason; the `rdma` service is the pattern, replacing a
-   runit core-service the same way). Two things it must get right:
-   **order**, since `before: local.target` does not put it ahead of
-   udevd, dbus, slinit-logind, the journal or a `boot.d` service that
-   declares no dependency, so it has to be placed before the services
-   it confines explicitly, and the boot checked; and **failure**: a
-   profile that does not parse is logged as an error and the boot goes
-   on, without that profile. It loads with `apparmor_parser -r`, as
-   slinit's own `apparmor-load` does, so a restart of the service
-   reloads instead of failing, and with `-C` (complain mode) until step
-   5 moves profiles to enforce; Void's script loads them in the mode each
-   declares, which this service does not copy. Small, and without it nothing else in this plan has effect.
+   scripted slinit service that runs what 09-apparmor.sh runs, early
+   enough to come before every service a profile confines (after
+   `filesystems`, before `local.target`, the place `rdma` holds for the
+   same reason; the `rdma` service is the pattern, replacing a runit
+   core-service the same way).
+
+   Two things it must get right:
+
+   - **order**, since `before: local.target` does not put it ahead of
+     udevd, dbus, slinit-logind, the journal or a `boot.d` service that
+     declares no dependency, so it has to be placed before the services
+     it confines explicitly, and the boot checked; and
+   - **failure**: a profile that does not parse is logged as an error
+     and the boot goes on, without that profile.
+
+   It loads with `apparmor_parser -r`, as slinit's own `apparmor-load`
+   does, so a restart of the service reloads instead of failing, and
+   with `-C` (complain mode) until step 5 moves profiles to enforce;
+   Void's script loads them in the mode each declares, which this
+   service does not copy. Small, and without it nothing else in this
+   plan has effect.
+
+   > **Update 2026-12-24.** The conflict is no longer declared between
+   > the packages (the note under the table), but nothing of this step
+   > exists: at slpkgs `next` `362e7f2` `apparmor` still depends on
+   > `runit-void-apparmor`, and its template installs no slinit
+   > service.
+
 3. **Make the profile install what it promises.** The *Hardened* profile
    installs `apparmor` and enables that service, or its name and
    description stop saying AppArmor. That is slinstaller's decision; the
@@ -105,12 +194,14 @@ is lockdown and audit.
 5. **Decide what to confine first.** The published `apparmor` 4.1.8_1
    installs 315 files under `/etc/apparmor.d` (upstream's profiles,
    abstractions and tunables, plus five Void adds), and Void's boot
-   script loads the whole directory. Whether Sunlight does the same, or
-   loads a chosen set, and whether through `apparmor-load` per service or
-   the boot-time load, has to be decided with step 2, since step 2's
-   service embodies the answer; until then it loads what Void loads.
-   Whatever is loaded starts in complain mode and moves to enforce one
-   profile at a time, each after a boot that shows its service working.
+   script loads the whole directory.
+
+   Whether Sunlight does the same, or loads a chosen set, and whether
+   through `apparmor-load` per service or the boot-time load, has to be
+   decided with step 2, since step 2's service embodies the answer;
+   until then it loads what Void loads. Whatever is loaded starts in
+   complain mode and moves to enforce one profile at a time, each after
+   a boot that shows its service working.
    (`xbps-query -R -f apparmor | grep -c '^/etc/apparmor.d/'`.)
 6. **Out-of-tree modules under lockdown**, before step 3 ships the
    profile to real users: a decision on keys (a secondary or machine
@@ -121,6 +212,14 @@ is lockdown and audit.
    does, the kernel configuration names `apparmor` in `CONFIG_LSM` (off
    by default with `apparmor=0`, or on), so the profile does not depend
    on a legacy boot argument. An slkernel change, after step 1.
+
+   > **Update 2026-12-24.** For `linux-next-full` this is in the
+   > published kernel already: `CONFIG_LSM` names `apparmor` and it is
+   > the default LSM (the note under the table). It came before step
+   > 1, which has no recorded result, so what `security=` did with the
+   > old list was never observed. `linux-next`'s configuration file
+   > still has the old list.
+
 8. **`audit=1` with something to read it.** The profile turns kernel
    auditing on. `audit` 4.2.2_2 is on the Sunlight mirror and ships
    slinit services for `auditd` and `auditctl`, not enabled on install
@@ -132,6 +231,14 @@ is lockdown and audit.
 
 - **SELinux, IMA and EVM.** Not built; choosing them is a different
   plan, not an addition to this one.
+
+  > **Update 2026-12-24.** SELinux and EVM are built in the published
+  > `linux-next-full-7.3.0_21` (`CONFIG_SECURITY_SELINUX=y`, built
+  > config line 12140; `CONFIG_EVM=y`, 12187); IMA is still not set
+  > (12185). SELinux is not in `CONFIG_LSM` and is not the default
+  > (`# CONFIG_DEFAULT_SECURITY_SELINUX is not set`, 12191). The scope
+  > is unchanged.
+
 - **Secure Boot as a chain** (a signed shim, a signed kernel, enrolled
   keys). Lockdown's module rule is in scope; the boot chain is not.
 - **Hardening that slinit's services already document.** The directives
@@ -142,9 +249,9 @@ is lockdown and audit.
 
 - **A profile that breaks a service on boot.** A profile in enforce mode
   that is wrong stops a daemon from working, and at boot that can be
-  the network or the login. Step 5 starts every profile in complain mode, and step 2's
-  service must not stop the boot when one profile fails to parse; it
-  must say so.
+  the network or the login. Step 5 starts every profile in complain
+  mode, and step 2's service must not stop the boot when one profile
+  fails to parse; it must say so.
 - **The order of the boot.** A profile loaded after its service has
   started does not confine that running process. Step 2's position in
   the boot is the whole point, and has to be checked on a booted
@@ -152,6 +259,13 @@ is lockdown and audit.
 - **This reading can be wrong in one place that matters.** Whether
   `security=apparmor` activates AppArmor with this `CONFIG_LSM` was not
   checked against the kernel's source; step 1 settles it.
+
+  > **Update 2026-12-24.** `CONFIG_LSM` has another value in the
+  > published `linux-next-full` and includes `apparmor` (the note under
+  > the table), so the question no longer arises in this form for that
+  > kernel. That AppArmor is active on a booted system is still not
+  > observed.
+
 - **Delta on a Void package.** Replacing `runit-void-apparmor` in the
   `apparmor` template is a Sunlight change Void will not carry, and has
   to survive every rebase of `next`, like the other changes of the

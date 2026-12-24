@@ -16,9 +16,9 @@ Plain Markdown with no code, build or tests, checked out at `docs/` by the
 
 | Project | Details |
 |---------|---------|
-| Covers | slinit, slpam, slinstaller, slkernel and slpkgs, and the distribution's workloads; each document names the releases it was checked against, so this page does not (first content: 2026-11-28) |
+| Covers | slinit, slpam, slinstaller, slkernel and slpkgs, the base system as a whole, and the distribution's workloads. slxbps, sldist and ci have no document of their own yet; each document names the releases it was checked against, so this page does not (first content: 2026-11-28) |
 | Contents | Six document kinds, one directory each: requirements, specs, plans, config, ai, findings (see [Layout](#layout)) |
-| Checks | [check-docs](.github/workflows/check-docs.yml) CI: template sections, status lines, every document linked from this page and its finding counts, relative links and the headings they point at, pinned links and no typographic quotes, offline on every push to `main`; the same plus a check, through the GitHub API, that every `github.com/sunlightlinux` link exists, on pull requests and weekly. [check-drift](.github/workflows/check-drift.yml), twice a week: every file a document under `specs/`, `requirements/` or `config/` cites, at its pin against the project's development branch; a cited file or heading that is gone is reported as such, and for a document whose cited files changed Claude is asked which statements the diffs contradict. Advice in the run summary, not a gate |
+| Checks | Form, links and pinning on every push to `main` and every pull request, by [check-docs](.github/workflows/check-docs.yml); statements against the code twice a week, as advice, by [check-drift](.github/workflows/check-drift.yml). See [Checks](#checks) |
 | Not checked | Whether a claim is true: the script checks form, links and pinning, the reviewer reads the evidence |
 | Requires | Nothing to read it; `bash` to run `.github/scripts/check-docs.sh` |
 | License | Apache 2.0 ([LICENSE](LICENSE)) |
@@ -58,7 +58,30 @@ findings about defects that have not yet shipped a fix.
 | **slinstaller** | [boots slinit](requirements/slinstaller-installed-system-boots-slinit.md), [Sunlight mirror](requirements/slinstaller-target-updates-from-sunlight-mirror.md) | [install pipeline](specs/slinstaller-install-pipeline.md) | | | [4 findings](#findings) |
 | **slkernel** | | [release tags](specs/slkernel-release-tags.md) | | [kernel config](config/slkernel-kernel-config.md) | |
 | **slpkgs** | [mirror not behind next](requirements/slpkgs-mirror-not-behind-next.md) | | | | |
-| **distribution** | | | [six workloads: what they share](plans/distribution-workloads.md), [HPC compute node](plans/distribution-hpc-compute-node.md), [machine learning: GPU compute](plans/distribution-machine-learning-gpu-compute.md), [cloud: guest and host](plans/distribution-cloud-guest-and-host.md), [AI on the running system](plans/distribution-ai-on-the-running-system.md), [the hardened profile](plans/distribution-hardened-profile.md), [pro audio/video and enterprise server](plans/distribution-pro-audio-video-and-enterprise-server.md) | | |
+
+### Distribution
+
+What a system is made of today, as read from the package templates, the
+installer and the image definitions:
+
+- [Base system: packages, init, login, package manager, images](config/distribution-base-system.md)
+
+What Sunlight is being built towards, as plans: each says what exists
+today, what is missing and the order of work.
+
+- [Six workloads: what they share](plans/distribution-workloads.md)
+- [HPC compute node](plans/distribution-hpc-compute-node.md)
+- [Machine learning: GPU compute](plans/distribution-machine-learning-gpu-compute.md)
+- [Cloud: guest and host](plans/distribution-cloud-guest-and-host.md)
+- [AI on the running system](plans/distribution-ai-on-the-running-system.md)
+- [The hardened profile](plans/distribution-hardened-profile.md)
+- [Pro audio/video and enterprise server](plans/distribution-pro-audio-video-and-enterprise-server.md)
+
+### Across projects
+
+- [Open work](plans/project-open-work.md)
+- [How agents work here](ai/agents-practice.md), and
+  [what went wrong](ai/agents-lessons.md)
 
 ### Findings
 
@@ -92,9 +115,21 @@ fix is in a released tag, named in its header.
 - [skipValidationAll switched off the checks that bound what gets destroyed](findings/slinstaller-skipvalidationall-widened-destruction.md)
 - [A terminal query before main stalled the installer for five seconds](findings/slinstaller-terminal-query-stall.md)
 
-Across projects: [open work](plans/project-open-work.md);
-[how agents work here](ai/agents-practice.md) and
-[what went wrong](ai/agents-lessons.md).
+## Checks
+
+Nothing here is built or run, so the checks are about form and about
+drift. Neither says whether a claim is true: the reviewer reads the
+evidence.
+
+| Check | Runs | Looks at |
+|---|---|---|
+| [check-docs](.github/workflows/check-docs.yml), offline | every push to `main` and every pull request; also on Sunlight's Jenkins | template sections and status lines, every document linked from this page and its finding counts, relative links and the headings they point at, links to Sunlight repositories pinned to a tag or commit, no typographic quotes |
+| check-docs, external | pull requests, and weekly | the same, and through the GitHub API that every `github.com/sunlightlinux` link exists |
+| [check-drift](.github/workflows/check-drift.yml) | twice a week | every file a document under `specs/`, `requirements/` or `config/` cites, at its pin against the project's development branch. A cited file or heading that is gone is reported as such; for a document whose cited files changed, Claude is asked which statements the diffs contradict. Advice in the run summary, not a gate |
+
+A statement the drift check reports is read again in the code before
+anything is written, and then recorded as a dated note beside the
+statement it amends (see [CONTRIBUTING.md](CONTRIBUTING.md#updating-an-existing-document)).
 
 ## Why `findings/` is one directory and not three
 

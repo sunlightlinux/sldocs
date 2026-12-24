@@ -7,13 +7,25 @@ v2.1.0 on 2026-11-21 and boots slinit as PID 1. No automated test
 covers it and no install is recorded per release (see "How it is
 verified").
 
-**Update 2026-12-05.** "No install is recorded per release" held up to
-2.8.0. The
-[2.9.0 entry](https://github.com/sunlightlinux/slinstaller/blob/v2.9.0/CHANGELOG.md#290---2026-12-01)
-records one: "Minimal KDE installed from the live KDE medium in QEMU
-boots to SDDM and into Plasma." It is one release and one edition, and
-the entry does not name the firmware or what runs as PID 1; 2.10.0 and
-2.10.1 were not read for this. Still no automated test.
+> **Update 2026-12-05.** "No install is recorded per release" held up
+> to 2.8.0. The
+> [2.9.0 entry](https://github.com/sunlightlinux/slinstaller/blob/v2.9.0/CHANGELOG.md#290---2026-12-01)
+> records one: "Minimal KDE installed from the live KDE medium in QEMU
+> boots to SDDM and into Plasma." It is one release and one edition,
+> and the entry does not name the firmware or what runs as PID 1;
+> 2.10.0 and 2.10.1 were not read for this. Still no automated test.
+
+> **Update 2026-12-24.** The entries from 2.10.0 to 2.12.0 were read in
+> the
+> [CHANGELOG at v2.12.0](https://github.com/sunlightlinux/slinstaller/blob/v2.12.0/CHANGELOG.md).
+> 2.10.0, 2.10.1, 2.10.2, 2.10.3, 2.11.0 and 2.11.1 each say no VM
+> install was made before the cut; 2.11.2 (a newer Go only) says
+> nothing either way. 2.12.0 records one: its two changes "were checked
+> by installing the demo config into a UEFI virtual machine and booting
+> it." That entry names the firmware; it does not say what ran as
+> PID 1, and none of the three checks below is written down with it.
+> So two releases, 2.9.0 and 2.12.0, record an install that was booted.
+> Still no automated test: see the spec's note of the same date.
 
 **Correction (2026-11-28).** The first version of this document said
 "partially met" because no 2.x release had been verified by an install
@@ -34,11 +46,13 @@ Checkable on the installed machine:
 - `cat /proc/1/comm` prints `slinit`;
 - `/proc/cmdline` carries `init=/usr/bin/slinit` (unless the config
   removed it on purpose, see the spec);
-  *Update 2026-12-24:* not on a default install since slinstaller
-  v2.12.0, which adds no `init=` where the installed `/sbin/init` is
-  slinit already (see the spec's update of the same date). There the
-  check is that `/sbin/init` resolves to `/usr/bin/slinit`; the first
-  check, `/proc/1/comm`, is unchanged and is the one that decides.
+
+  > **Update 2026-12-24.** not on a default install since slinstaller
+  > v2.12.0, which adds no `init=` where the installed `/sbin/init` is
+  > slinit already (see the spec's update of the same date). There the
+  > check is that `/sbin/init` resolves to `/usr/bin/slinit`; the first
+  > check, `/proc/1/comm`, is unchanged and is the one that decides.
+
 - the firmware boot entry the installer registered is the one that
   booted (`efibootmgr -v`).
 
@@ -51,7 +65,9 @@ Checkable on the installed machine:
   because the default package set was Void's `base-system` and no
   `init=` was set
   ([f815a96](https://github.com/sunlightlinux/slinstaller/commit/f815a96019d26d22f8afc8b0cb4ad295b91a4603)
-  records it and added `init=/usr/bin/slinit`). The follow-up
+  records it and added `init=/usr/bin/slinit`).
+
+  The follow-up
   ([2a911e1](https://github.com/sunlightlinux/slinstaller/commit/2a911e1a18ed700fcbe90a6e09c135d170102440),
   first in v1.10.55) made `sunlight-base` the default; its message
   records why runit cannot stay beside slinit as a fallback (both own
@@ -69,6 +85,8 @@ writes down.
 
 ## How it is verified
 
+### The test, and its harness
+
 slinstaller's own
 [CLAUDE.md](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/CLAUDE.md)
 calls an install in a VM under UEFI firmware (OVMF) "the only honest
@@ -76,11 +94,15 @@ test" for partitioning, `mkfs` and bootloader steps, and
 [tests/README.md](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/tests/README.md)
 agrees; for this requirement the test is that install followed by
 booting the installed disk.
+
 [demo/vm](https://github.com/sunlightlinux/slinstaller/tree/v2.3.1/demo/vm)
 is the harness (it boots a Void live ISO and hands in the binary over a
 9p share, so it exercises the installer, not the Sunlight ISO itself).
+
 There is **no automated test of this requirement**: no CI job boots an
 installed disk.
+
+### What each release recorded
 
 What each release did verify, in its own words:
 
@@ -95,6 +117,8 @@ What each release did verify, in its own words:
   "No install in a VM was made for this release." 2.3.1 changes only
   the Go toolchain.
 
+### What runs in CI
+
 What does run in CI, on pull requests and on pushes to `main` (see
 tests/README.md for the list; until 2026-12-05 this said "on every
 push", which the workflow's triggers were not at v2.1.0, at v2.3.1 or
@@ -104,6 +128,8 @@ with real mounts and stand-in tools
 (`pkg/controller/e2e_ns_test.go`); and the `loop` job, which runs the
 partition and mount stages on real loop devices. None of them runs
 GRUB, a real `xbps-install` or a first boot.
+
+### Manual installs
 
 Manual installs, reported by the maintainer on 2026-11-28 and not
 recorded in any public repository:
@@ -116,6 +142,19 @@ The changelog quotations above describe what was verified before each
 release was cut; installs of a release made after its cut do not
 appear in them. Whether the binary on the current ISO is 2.3.1 is not
 verified: the ISO build is not in a public repository.
+
+> **Update 2026-12-24.** An ISO build is in a public repository since
+> 2026-12-12: [sldist](https://github.com/sunlightlinux/sldist/tree/0ea77f32c09cc491ff5c80aa5c0830123736371b)
+> builds the live ISOs from YAML definitions, and
+> [`images/live-minimal/image.yaml`](https://github.com/sunlightlinux/sldist/blob/0ea77f32c09cc491ff5c80aa5c0830123736371b/images/live-minimal/image.yaml)
+> lists `slinstaller` among its packages with no version, so a medium
+> carries whichever slinstaller package its repositories held when it
+> was built. sldist's README says each build writes a
+> `<name>-<version>-<arch>.manifest.json` with every package in the
+> image and its version; none was read for this update, so which
+> slinstaller is on a published ISO is still not verified.
+
+### What is still missing
 
 What is still missing is the record, not the install: the three checks
 above, run on the installed system and written down with each

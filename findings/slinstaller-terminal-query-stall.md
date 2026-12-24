@@ -9,7 +9,9 @@ answers terminal queries · **Fixed in:** v2.2.0
 On a terminal that does not answer queries, such as a QEMU serial
 console (and, per d7d1d28, many real ones), slinstaller printed nothing
 for about five seconds after it started (measured 5.01 s to the first
-output). It then left `\e]11;?\e\\\e[6n` on the screen. A reply that
+output).
+
+It then left `\e]11;?\e\\\e[6n` on the screen. A reply that
 arrived late was read as part of the operator's first answer. This
 happened in the plain `--text` flow too, which never draws anything
 with bubbletea.
@@ -58,8 +60,9 @@ None recorded in the commit.
   That is the measurement that found it (5.01 s before, 0.01 s
   after). It is cheap enough to keep as a check, but no test does it
   today: d7d1d28 added no test, and no test in `pkg/` or `cmd/`
-  mentions the query (checked with grep on `main`, 2026-11-28). The
-  only guard is that the vendored copy lacks `tea_init.go`
+  mentions the query (checked with grep on `main`, 2026-11-28).
+
+  The only guard is that the vendored copy lacks `tea_init.go`
   (`git ls-tree v2.3.1 third_party/bubbletea/`); a bubbletea upgrade
   that drops the `replace` would bring the stall back silently.
 - **List what runs before `main`.** For a program that must start on a

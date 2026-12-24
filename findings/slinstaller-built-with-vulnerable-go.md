@@ -36,9 +36,9 @@ works).
   local `govulncheck` used the newer Go installed on the machine, so
   every check the maintainer ran was clean. Only CI used the floor
   version, and CI did not scan.
-- **No vulnerability scan in CI.** The unit, fuzz, dry-run and loop jobs all
-  passed on Go 1.25.0, as they should: the vulnerabilities do not
-  change behaviour that tests observe.
+- **No vulnerability scan in CI.** The unit, fuzz, dry-run and loop
+  jobs all passed on Go 1.25.0, as they should: the vulnerabilities do
+  not change behaviour that tests observe.
 - **The `go` line reads like "the Go we use".** Its meaning as a floor,
   and setup-go's use of it as an exact version, only meet in CI.
 - **A sibling repository already had the guard.** slinit's `go.mod`
@@ -57,8 +57,10 @@ None recorded.
 - **A `govulncheck` CI job.** One now exists
   ([c594002](https://github.com/sunlightlinux/slinstaller/commit/c5940023a870cbf67f27a7bbb0a0375cb8c1fa9c),
   pinned scanner, fails on reachable findings). When this was
-  written it was not in a release yet; **Update 2026-12-01.** it shipped in v2.4.0
-  (2026-11-29).
+  written it was not in a release yet;
+
+  > **Update 2026-12-01.** it shipped in v2.4.0 (2026-11-29).
+
 - **Scanning what ships, not the source tree.**
   `govulncheck -mode=binary` on the artifact reports the Go that
   actually built it.

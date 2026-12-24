@@ -5,13 +5,13 @@ cases that caught the one shipped regression are **not run by CI**, so
 a regression of the same kind can again ship unnoticed. v4.0.4 did not
 meet it.
 
-*Update 2026-12-09:* that gap is closed from v4.15.0. Since
-[`632a9ef6`](https://github.com/sunlightlinux/slinit/commit/632a9ef677d6967e9adca7b1f755087067b9efd6)
-(2026-12-06) CI runs the container suite, cases 18 and 26 included,
-under Docker and rootless Podman (the `container` job of
-[`tests.yml` at v4.16.0](https://github.com/sunlightlinux/slinit/blob/v4.16.0/.github/workflows/tests.yml)).
-The statement above, and the "hand" in the table below, were true at
-v4.1.0 and are kept as they were.
+> **Update 2026-12-09.** That gap is closed from v4.15.0. Since
+> [`632a9ef6`](https://github.com/sunlightlinux/slinit/commit/632a9ef677d6967e9adca7b1f755087067b9efd6)
+> (2026-12-06) CI runs the container suite, cases 18 and 26 included,
+> under Docker and rootless Podman (the `container` job of
+> [`tests.yml` at v4.16.0](https://github.com/sunlightlinux/slinit/blob/v4.16.0/.github/workflows/tests.yml)).
+> The statement above, and the "hand" in the table below, were true at
+> v4.1.0 and are kept as they were.
 
 ## What is required
 
@@ -31,9 +31,11 @@ after 6 seconds, and a stop exits 0 in under 8 seconds (container case
 Anyone running slinit as PID 1: when PID 1 exits, the kernel panics (a
 machine) or the container ends (a container), taking every service
 with it. Container operators in particular set `--pids-limit` as a
-routine hardening knob. The requirement exists because a Go program is
-exposed in a way a C init is not: the Go runtime creates OS threads
-lazily, and a thread it cannot create aborts the process.
+routine hardening knob.
+
+The requirement exists because a Go program is exposed in a way a C
+init is not: the Go runtime creates OS threads lazily, and a thread it
+cannot create aborts the process.
 
 It conflicts with start-up cost: the mitigation (a reserve of idle
 threads made at start) costs threads, and sized wrongly it is itself
@@ -49,15 +51,21 @@ the failure — see the finding below.
 | [`tests/functional/cases/318-thread-count-flat.sh`](https://github.com/sunlightlinux/slinit/blob/v4.1.0/tests/functional/cases/318-thread-count-flat.sh) | the thread count does not grow with the number of children, loggers or idle sockets | CI (functional) |
 | `TestCapThreadReserve` and neighbours in [`cmd/slinit/threadbudget_test.go`](https://github.com/sunlightlinux/slinit/blob/v4.1.0/cmd/slinit/threadbudget_test.go) | the reserve-sizing arithmetic | CI (unit) |
 
+### Where the checks run, and what was run for this document
+
 CI is
 [`.github/workflows/tests.yml`](https://github.com/sunlightlinux/slinit/blob/v4.1.0/.github/workflows/tests.yml),
 whose header states that the container tier is deliberately not run
-there (at v4.1.0; from v4.15.0 it is, see the update at the top). Results of the hand-run container suite are not recorded
-anywhere checkable; the v4.0.5 commits report case 18 passing five
-times in a row and the suite passing 24/24 at the time
+there (at v4.1.0; from v4.15.0 it is, see the update at the top).
+
+Results of the hand-run container suite are not recorded anywhere
+checkable; the v4.0.5 commits report case 18 passing five times in a
+row and the suite passing 24/24 at the time
 ([`705063f`](https://github.com/sunlightlinux/slinit/commit/705063f438170be9f34b22562a158be6d0dbfae0)).
 Not re-run for this document (it needs Docker on a host; none was
 used here). The unit test above was run and passes at `0bc90bb`.
+
+### Known limit
 
 Known limit, recorded in the
 [v4.0.5 CHANGELOG](https://github.com/sunlightlinux/slinit/blob/v4.0.5/CHANGELOG.md):

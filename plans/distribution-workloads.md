@@ -7,10 +7,13 @@ On 2026-12-09 the maintainer named the workloads Sunlight is meant to
 carry: **audio/video, AI, machine learning, HPC and cloud**, beside the
 **enterprise server** named on 2026-12-01 (see
 [the audio/video and server plan](distribution-pro-audio-video-and-enterprise-server.md)).
-None of them is met today. Each has, or will have, a plan of its own;
-this page holds what they have in common, so that a fact about the
-kernel, the package mirror or slinit is stated once and linked from the
-plans that need it, and it sets the order of the work they share.
+None of them is met today.
+
+Each has, or will have, a plan of its own; this page holds what they
+have in common, so that a fact about the kernel, the package mirror or
+slinit is stated once and linked from the plans that need it, and it
+sets the order of the work they share.
+
 The plans' own tables repeat a template's version beside a package for
 readability; where one disagrees with the table below, the table below
 is the one that was measured.
@@ -58,15 +61,30 @@ read from configuration files where a measurement is possible.
 The kernel configuration of record is the file in slpkgs, and
 `make olddefconfig` turns it into the configuration of the built kernel
 ([slkernel README, Configuration](https://github.com/sunlightlinux/slkernel/blob/2913b09b8f664193621841059c60b14b91134179/README.md#configuration)).
+
 The file says `Linux/x86_64 6.18.32 Kernel Configuration` in its header,
 because it is Void's 6.18 file; the kernel it configures is 7.3.0. So a
 value read from the file is an input, and can differ from the kernel:
 the file sets `CONFIG_PREEMPT_VOLUNTARY=y`, the built kernel has
 `CONFIG_PREEMPT=y`.
 
-On 2026-12-09 (about 21:30 UTC) the built configuration was read from the published
-package itself, `linux-next-full-7.3.0_7.x86_64.xbps` (171477587 bytes,
-sha256 `d333bbb8a257cb1db3942d4df2d4ff6cb304a6657e061b62d2c2bb618531e5f6`)
+> **Update 2026-12-24.** This paragraph now describes the `linux-next`
+> file only. `linux-next-full` has had a 7.3.0 configuration of its own
+> since tag `nf10`; the two files were byte-identical until 2026-12-14
+> ([slkernel README, Configuration](https://github.com/sunlightlinux/slkernel/blob/5d64fdd0ae4dfd9675d166b02aa617a045414c79/README.md#configuration)).
+> At slpkgs `next` `362e7f2` the header of
+> [`srcpkgs/linux-next-full/files/x86_64-dotconfig`](https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/linux-next-full/files/x86_64-dotconfig)
+> reads `Linux/x86_64 7.3.0 Kernel Configuration` and the file sets
+> `CONFIG_PREEMPT=y` (line 162); `linux-next`'s file at the same commit
+> still has the 6.18.32 header and `CONFIG_PREEMPT_VOLUNTARY=y` (line
+> 136). Either file is still an input: the
+> [template](https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/linux-next-full/template)
+> runs `make olddefconfig` on it (lines 88 and 92).
+
+On 2026-12-09 (about 21:30 UTC) the built configuration was read from
+the published package itself, `linux-next-full-7.3.0_7.x86_64.xbps`
+(171477587 bytes, sha256
+`d333bbb8a257cb1db3942d4df2d4ff6cb304a6657e061b62d2c2bb618531e5f6`)
 on the Sunlight mirror:
 
 ```sh
@@ -93,6 +111,35 @@ derive: full preemption is what ships. It does not say what a machine
 runs if its owner installed another kernel; on a running system,
 `zcat /proc/config.gz` (slkernel's README gives the command) is the
 check.
+
+> **Update 2026-12-24.** The mirror now publishes
+> `linux-next-full-7.3.0_21.x86_64.xbps` (171226939 bytes, sha256
+> `74e1a96287c4ed3511b898062b0d688ab24b09a3a7d1e1353f2d5165a8f2d71f`,
+> `Last-Modified` 2026-12-24 18:38:34 GMT), built from slkernel tag
+> `nf18` (`_kernver`, line 32 of the template at `362e7f2`). Its
+> `boot/config-7.3.0-lowlatency-sunlight-nf18` was read the same way
+> on 2026-12-24 (about 20:45 UTC); the header reads
+> `Linux/x86_64 7.3.0 Kernel Configuration`.
+>
+> Against the table above one value differs: `CONFIG_HZ=858`, not 1000.
+> And there is a `PREEMPT_RT` line now, saying it is not set. Every
+> other value is the same, most at another line:
+>
+> | What | Built kernel (`config-7.3.0-lowlatency-sunlight-nf18`) |
+> |---|---|
+> | Preemption | `CONFIG_PREEMPT=y` (162), `CONFIG_PREEMPT_DYNAMIC=y` (168), `CONFIG_HZ_858=y` (579), `# CONFIG_HZ_1000 is not set` (580), `CONFIG_HZ=858` (581); `# CONFIG_PREEMPT_RT is not set` (164) |
+> | Tickless and isolation | `CONFIG_NO_HZ_FULL=y` (136), `CONFIG_CPU_ISOLATION=y` (189), `CONFIG_RCU_NOCB_CPU=y` (216) |
+> | NUMA | `CONFIG_NUMA=y` (541), `CONFIG_NUMA_BALANCING_DEFAULT_ENABLED=y` (252) |
+> | Huge pages | `CONFIG_HUGETLBFS=y` (11855), `CONFIG_TRANSPARENT_HUGEPAGE_MADVISE=y` (1384) |
+> | Pressure stall information | `CONFIG_PSI=y` (185) |
+> | Device passthrough | `CONFIG_VFIO_PCI=m` (10054), `CONFIG_INTEL_IOMMU=y` (10592), `CONFIG_AMD_IOMMU=y` (10590) |
+> | Debugging left on | `CONFIG_DEBUG_KERNEL=y` (12738), `CONFIG_SLUB_DEBUG=y` (12816), `CONFIG_PAGE_POISONING=y` (12821), `CONFIG_KFENCE=y` (12852), `CONFIG_DEBUG_PREEMPT=y` (12897) |
+>
+> `diff` of the file in slpkgs at `362e7f2` and this built configuration
+> shows four lines that differ (three added, one removed), none of
+> them a symbol the plans name. The workload
+> plans quote the `nf7` package in their own kernel rows; each has a
+> note of this date where a value moved.
 
 #### Packages: template, mirror, or Void
 
@@ -159,33 +206,74 @@ The template column is slpkgs `next` at
 | `cri-o`, `crun` | 1.36.3_2, 1.31_1 | — | 1.36.3_2, 1.31_1 | cloud |
 | `cloud-init` | no template | — | — | cloud |
 
+> **Update 2026-12-24.** Both of Sunlight's columns moved; Void's
+> repository was not queried for this update, so its column is as it
+> was read on 2026-12-09.
+>
+> - **Templates**, slpkgs `next` at
+>   [`362e7f2`](https://github.com/sunlightlinux/slpkgs/tree/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs)
+>   (`version=` and `revision=` of each template): `linux-next-full`
+>   7.3.0_21, `slurm-wlm` 19.05.5.1_6, `nvidia` 620.85.02_3,
+>   `mesa-opencl` 26.2.8_2, `ggml` 1.3.0_1, `qemu` 11.1.3_6,
+>   `cloud-guest-utils` 0.34_2, `moby` 29.10.2_2, `crun` 1.32_1. The
+>   other rows have the version the table gives, and `cloud-init` still
+>   has no template.
+> - **Sunlight mirror**, from its `x86_64-repodata` (`Last-Modified`
+>   2026-12-24 18:39:01 GMT), unpacked with `bsdtar` and its
+>   `index.plist` read directly, because the host had no `xbps-query`:
+>   every package in the table except `cloud-init` is on the mirror at
+>   its template's version at `362e7f2`. That includes the rows that
+>   were "—" (`slurm-wlm`, `opensm`, `charliecloud`, `dkms`,
+>   `nvidia-container-toolkit`, `ggml`, `whisper.cpp`, `cri-o`, `crun`)
+>   and the two in bold (`nfs-utils` 3.2.1_2, `libvirt` 12.10.0_2).
+> - **`nonfree`**: `nvidia` and `nvidia-dkms` 620.85.02_3 are in a
+>   `nonfree` subrepository of the mirror
+>   (`current/nonfree/x86_64-repodata`, `Last-Modified` 2026-12-12
+>   18:21:18 GMT), which an installed system does not search by itself:
+>   see the note under [Known risks](#known-risks).
+> - **Being published gave no daemon a service.** The published
+>   `slurm-wlm`, `opensm` and `cri-o` packages hold no file under
+>   `usr/lib/slinit.d` or `etc/sv` (`bsdtar -tf` of each), and at
+>   `362e7f2` the `pipewire` and `wireplumber` templates still install
+>   no slinit file, so the four rows of
+>   [the services table](#services-voids-runit-files-and-sunlights-slinit-files)
+>   stand.
+
 Two rows are the second situation: `nfs-utils` and `libvirt` are on the
 mirror at an older version than their template, so an installed system
 gets Sunlight's older build until the mirror republishes them. They
 are two of the lagging packages
 [the mirror requirement](../requirements/slpkgs-mirror-not-behind-next.md)
-lists. The
-template's version is what the plans describe; the mirror's is what a
-user gets. Where they differ, the plan says so.
+lists.
+
+The template's version is what the plans describe; the mirror's is what
+a user gets. Where they differ, the plan says so.
+
+> **Update 2026-12-24.** Neither row is in the second situation any
+> more: the mirror has `nfs-utils` 3.2.1_2 and `libvirt` 12.10.0_2, the
+> versions of their templates (the note above).
 
 #### Services: Void's runit files and Sunlight's slinit files
 
 Void's templates start daemons with runit directories (`files/<name>/run`).
 Sunlight's delta adds a `*.slinit` file beside them and installs it with
 `vslinit` (the munge, nfs-utils, qemu and libvirt templates at `0311c30`
-call both `vsv` and `vslinit` for each daemon). `vslinit <name>`
-installs `files/<name>.slinit` as `/usr/lib/slinit.d/<name>`, with its
-helper scripts; `vslinit <name> enable` also links it into
-`/usr/lib/slinit.d/boot.d`, which the boot target waits for, and that
-is what "enabled on install" means below. A `files/<name>.slinit-user`
-becomes a user service in `/usr/lib/slinit.d/user` (`mpd`, `mopidy`
-and `synergy` have one); the audio/video plan's PipeWire services would
-be of that kind
+call both `vsv` and `vslinit` for each daemon).
+
+`vslinit <name>` installs `files/<name>.slinit` as
+`/usr/lib/slinit.d/<name>`, with its helper scripts;
+`vslinit <name> enable` also links it into `/usr/lib/slinit.d/boot.d`,
+which the boot target waits for, and that is what "enabled on install"
+means below. A `files/<name>.slinit-user` becomes a user service in
+`/usr/lib/slinit.d/user` (`mpd`, `mopidy` and `synergy` have one); the
+audio/video plan's PipeWire services would be of that kind
 ([`_vslinit` in common/environment/setup/install.sh](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/common/environment/setup/install.sh),
-lines 38-89). A package that comes from
-Void (third situation above) has no slinit service; neither does a
-Sunlight template that never got one. Each workload plan lists the
-daemons it needs in that state; across the plans they are:
+lines 38-89).
+
+A package that comes from Void (third situation above) has no slinit
+service; neither does a Sunlight template that never got one. Each
+workload plan lists the daemons it needs in that state; across the
+plans they are:
 
 | Daemon | Package | State at `0311c30` | Plan |
 |---|---|---|---|
@@ -224,9 +312,11 @@ The profiles are in
 lines 195-229. Among them: *Audio/Video Workstation*, *Realtime*,
 *HPC / Compute*, *AMD Instinct (GPU compute)*, *NVIDIA GPU
 (proprietary)*, *Virtualization Host (KVM)*, *GPU Passthrough (VFIO)*,
-*VM Guest*, *Containers / Cloud*. The editions (`edition:` in the same
-document) are `minimal-server`, `server` and `kde-minimal`; `server` is
-the enterprise server's, and none is for the other five.
+*VM Guest*, *Containers / Cloud*.
+
+The editions (`edition:` in the same document) are `minimal-server`,
+`server` and `kde-minimal`; `server` is the enterprise server's, and
+none is for the other five.
 
 A profile is a command line, not a tested configuration: no profile
 has a recorded run of a workload on it.
@@ -240,14 +330,26 @@ in its own order.
    `libvirt`), and decide for each absent package in the table whether
    Sunlight builds it or Void's build is the intended one. First,
    because it is cheap and because everything a plan measures later is
-   measured on what the mirror ships. The rule that makes the second
-   situation possible is the open `bestmatching` question in
+   measured on what the mirror ships.
+
+   The rule that makes the second situation possible is the open
+   `bestmatching` question in
    [the install pipeline spec](../specs/slinstaller-install-pipeline.md#open-questions);
    this step does not decide it, it removes the two cases among the
    packages these plans name. The mirror lags in more packages than
    these (73 measured, most not in any workload):
    [the mirror requirement](../requirements/slpkgs-mirror-not-behind-next.md)
    owns that, and this step is the workloads' share of it.
+
+   > **Update 2026-12-24.** The two cases are gone, and no package of
+   > the table is absent from the mirror except `cloud-init`, which has
+   > no template: the note under
+   > [the package table](#packages-template-mirror-or-void). That is the
+   > mirror's state as read, not a record of the decision per package
+   > this step also asks for, and the step is not marked done here.
+   > How many packages the mirror lags in today is the mirror
+   > requirement's to say and was not re-measured.
+
 2. **One measured baseline on one machine**, shared by all plans: the
    audio/video plan's step 1 (`cyclictest` under load) plus, on the same
    boot, a CPU-bound and a memory-bound benchmark (for example
@@ -292,6 +394,23 @@ in its own order.
   `nvidia-powerd` slinit service Sunlight's template adds; a
   Sunlight build of it means signing and distributing NVIDIA's binary,
   which is a licensing question before it is a technical one.
+
+  > **Update 2026-12-24.** The mirror has a `nonfree` subrepository now
+  > ([slpkgs README](https://github.com/sunlightlinux/slpkgs/blob/7b445e362bb7f8ec27bbd8e70cb9ec770b06b591/README.md):
+  > "has `nonfree`, `debug` and `bootstrap` subrepositories"), and
+  > Sunlight's build of the driver is in it: the published
+  > `nvidia-620.85.02_3` contains `usr/lib/slinit.d/nvidia-powerd`
+  > (`bsdtar -tf` of the package, sha256
+  > `e27d0955b15a5b850a05b04705d6179f98b79166581f0a279fd5aee79a65e56f`).
+  > An installed system does not search that subrepository by itself:
+  > [`void-repo-nonfree`](https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/void-repo-nonfree/template)
+  > at `362e7f2` still writes Void's `nonfree` URL, and slinstaller
+  > v2.12.0 has no `nonfree` in its source (`git grep -i nonfree
+  > v2.12.0` prints nothing). So a user who enables `nonfree` with that
+  > package still gets Void's subrepository; what Void's holds today
+  > was not queried. The licensing question is the owner's and is not
+  > answered by this note.
+
 - **One maintainer, six workloads.** The order above exists so that work
   done once serves several plans; a plan that needs something no other
   does should expect to wait.

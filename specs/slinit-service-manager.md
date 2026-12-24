@@ -2,27 +2,42 @@
 
 **Status:** implemented — read at v4.1.0 (feature line) and v4.0.6
 (long-term-support line), both tagged 2026-11-28. On 2026-12-01 the
-feature line is at v4.12.0 and v4.0.6 is still the newest 4.0.x. This document
-is an overview: it says what slinit inherits, from where, and where it
-deliberately differs. The reference for every directive, option and
-command is slinit's own manual, linked below, and is not restated here.
+feature line is at v4.12.0 and v4.0.6 is still the newest 4.0.x.
 
-*Update 2026-12-02:* v4.13.0 was tagged later on 2026-12-01 (14:09 UTC,
-after the sentence above was written) and is the newest feature
-release; v4.0.6 is still the newest 4.0.x. Its CHANGELOG entry, and
-4.12.0's, add a faster `slinitctl` start and `slinitctl boot-time` for
-normal users, nothing this overview describes. At v4.13.0
-`pkg/control/protocol.go` still has `CPVersion` 7 and
-`MinCompatVersion` 1. The measured sizes below were not re-measured.
+This document is an overview: it says what slinit inherits, from where,
+and where it deliberately differs. The reference for every directive,
+option and command is slinit's own manual, linked below, and is not
+restated here.
 
-*Update 2026-12-09:* the feature line has moved on to v4.16.0
-(2026-12-08), through v4.14.0 (2026-12-02), v4.14.1 (2026-12-05) and
-v4.15.0 (2026-12-07); v4.0.6 is still the newest 4.0.x. At v4.16.0
-`pkg/control/protocol.go` still has `CPVersion` 7 and
-`MinCompatVersion` 1. v4.14.0 and v4.15.0 bring more of systemd's
-semantics to units loaded directly (their CHANGELOG ledes list what
-changes); this overview was not re-read against them, so a statement
-below about where slinit differs from systemd may be out of date.
+> **Update 2026-12-02.** v4.13.0 was tagged later on 2026-12-01 (14:09
+> UTC, after the sentence above was written) and is the newest feature
+> release; v4.0.6 is still the newest 4.0.x. Its CHANGELOG entry, and
+> 4.12.0's, add a faster `slinitctl` start and `slinitctl boot-time`
+> for normal users, nothing this overview describes. At v4.13.0
+> `pkg/control/protocol.go` still has `CPVersion` 7 and
+> `MinCompatVersion` 1. The measured sizes below were not re-measured.
+
+> **Update 2026-12-09.** The feature line has moved on to v4.16.0
+> (2026-12-08), through v4.14.0 (2026-12-02), v4.14.1 (2026-12-05) and
+> v4.15.0 (2026-12-07); v4.0.6 is still the newest 4.0.x. At v4.16.0
+> `pkg/control/protocol.go` still has `CPVersion` 7 and
+> `MinCompatVersion` 1. v4.14.0 and v4.15.0 bring more of systemd's
+> semantics to units loaded directly (their CHANGELOG ledes list what
+> changes); this overview was not re-read against them, so a statement
+> below about where slinit differs from systemd may be out of date.
+
+> **Update 2026-12-24.** The feature line is at v4.23.1 (2026-12-20);
+> v4.0.6 is still the newest 4.0.x. This overview has now been re-read
+> against v4.23.1. Four statements have a note, each placed where the
+> statement is: the measured sizes, the control-protocol numbering,
+> `slinitctl enable`, and which systemd units load (`.path` units and
+> template instances were added). The list of differences from systemd
+> stands as written. The rows of the dinit table were spot-checked at
+> v4.23.1 and stand: the framing sentence in slinit(8), the queues in
+> `pkg/service/set.go` (appended to, taken from the front), the
+> `dependency-fails` token and `prepared-by` in slinit-service(5), and
+> "PID 1 must boot" in slinit(8). The dinit side was not re-read: the
+> pin is still the commit of 2026-11-24.
 
 ## Scope
 
@@ -67,6 +82,14 @@ slinit-logind scope reaper; `main` has moved on since) with
 | Functional (QEMU) cases | 344 | cases (344 files on disk) |
 | Acceptance (SSH) cases | 218 | as reported ("219 files on disk") |
 
+> **Update 2026-12-24.** The same command at slinit `9932628b` (on
+> `main`, four commits after v4.23.1; of Go files they change two
+> `_test.go` files only) prints, in the table's order: 417 directives; 70
+> commands and 53 replies; 62 binary directories; 63 man pages; 7271
+> unit tests; 443 functional cases (443 files on disk); 218 acceptance
+> cases (219 files on disk). The table above is the 2026-11-28
+> measurement and is kept as it was.
+
 The directive count is slinit's own surface. It is a different number
 from "the 437 directives systemd defines" for `.service`, `.socket`
 and `.timer` units that the
@@ -102,10 +125,33 @@ of dinit's master branch (2026-11-24).
   starts** the dependency, and `reload` re-reads a service description
   — both as in
   [dinitctl(8)](https://github.com/davmac314/dinit/blob/26a689c6aeab39be18e75365f8588db9c351cc4b/doc/manpages/dinitctl.8.m4).
+
+  > **Update 2026-12-24.** Still so at v4.23.1. Since 4.15.0 `enable`
+  > and `disable` also take `--now`, and every service named is
+  > enabled, not only the first
+  > ([slinitctl(8) at v4.23.1](https://github.com/sunlightlinux/slinit/blob/v4.23.1/doc/man/slinitctl.8.md),
+  > the `enable` and `disable` entries). The entry also says when
+  > `enable` starts nothing: when the source service is not up, or the
+  > edge is already there.
+
 - **Control-protocol numbering.** Commands 0-28 and replies 50-79 keep
   the numbers of dinit's `cp_cmd` / `cp_rply` enums
   (`src/includes/control-cmds.h`); `CPVersion` is 7 and
   `MinCompatVersion` 1 (`pkg/control/protocol.go`).
+
+  > **Update 2026-12-24.** "0-28" understates it, and did at v4.1.0.
+  > dinit's `cp_cmd` at the pinned commit ends with
+  > `ENABLE_SERVICE_V7 = 29` and `REM_DEP_V7 = 30`, and slinit has
+  > `CmdEnableServiceV7` 29 and `CmdRmDepV7` 30, each commented as
+  > matching a dinit commit
+  > ([`pkg/control/protocol.go` at v4.23.1](https://github.com/sunlightlinux/slinit/blob/v4.23.1/pkg/control/protocol.go),
+  > lines 108 and 115; both are in the file at v4.1.0 too). The "0-28"
+  > is the wording of that file's own comment (line 71) and of
+  > STABILITY.md. At v4.23.1 `CPVersion` is still 7 and
+  > `MinCompatVersion` 1 (lines 66-67), and slinit's own commands,
+  > which are not dinit's, run from 35 to 73 and its own replies from
+  > 90 to 124.
+
 - **PID-1 command line.** Since v4.0.4 slinit reads it with the rules of
   dinit's `process_commandline_arg` (`src/dinit.cc`): every word
   starting with `-` is an option wherever it appears, and a naked word
@@ -125,6 +171,26 @@ table; doc/features.md records the provenance of each name where it
 has been traced (the README says about half so far). systemd
 `.service` units, with their drop-ins and their `.socket` / `.timer`
 units, load directly.
+
+> **Update 2026-12-24.** What loads at v4.23.1, from the FOREIGN
+> SERVICE FORMATS section of
+> [slinit(8)](https://github.com/sunlightlinux/slinit/blob/v4.23.1/doc/man/slinit.8.md):
+>
+> - "Only *.service* units load; a service's own timer, socket and
+>   path units are read with it". A `foo.path` beside `foo.service` is
+>   read since 4.14.0 (its CHANGELOG entry: "A service's systemd
+>   `.path` unit is read with it") and becomes the service's
+>   `start-on-path-*` directives, as `foo.timer` becomes
+>   `start-on-calendar`.
+> - An instance of a template unit loads since 4.22.0: `foo@bar` is
+>   `foo@bar.service` when a directory has that file, and else
+>   `foo@.service` read with `bar` as its instance, with the template's
+>   `foo@.socket`, `foo@.timer` and `foo@.path`.
+> - `.timer`, `.socket`, `.path`, `.mount` and `.target` units "on
+>   their own" are not loaded.
+>
+> A unit is read only when something names it; a directory is never
+> enumerated (same section).
 
 ## Deliberate divergences
 
@@ -158,6 +224,17 @@ reasons recorded there or in the README:
   daemon), and `enable` also starts. Inherited, see above.
 - **No separate `.socket` / `.timer` / `.path` objects** — these are
   directives on the service. "One file per service, always."
+
+  > **Update 2026-12-24.** Unchanged in substance at v4.23.1: there is
+  > still no such object in slinit. What changed is on the reading
+  > side: a systemd unit's own `foo.path` is now read with
+  > `foo.service` and turned into directives, as its `foo.socket` and
+  > `foo.timer` already were (see the note under
+  > [Taken from elsewhere](#taken-from-elsewhere)). Compared with
+  > v4.1.0, the guide's "five differences" text at v4.23.1 differs only
+  > in that sentence (`git diff v4.1.0 v4.23.1 -- doc/operators-guide.md`,
+  > the section named above).
+
 - **Runlevels, where present, are aliases over the dependency graph.**
   slinit "does not carry a second state machine or config format to
   accommodate them" (README).
@@ -185,12 +262,15 @@ and are not listed above.
   lost, a future "make it wire-compatible" change cannot be judged.
 - **The provenance of about half of the accepted names is untraced**
   (README), so "compatible with X" cannot yet be checked name by name
-  for the other half. *Update 2026-12-05:* the README still says "about
-  half" at v4.14.1; the count it rests on, in
-  [doc/features.md](https://github.com/sunlightlinux/slinit/blob/v4.14.1/doc/features.md),
-  is 297 curated of 486 there, which leaves 189, nearer two fifths.
-  *Update 2026-12-24:* at v4.23.1 the README says "about three in five"
-  traced, and
-  [doc/features.md](https://github.com/sunlightlinux/slinit/blob/v4.23.1/doc/features.md)
-  counts 312 curated of 501: the same 189 untraced, of fifteen more
-  names.
+  for the other half.
+
+  > **Update 2026-12-05.** The README still says "about half" at
+  > v4.14.1; the count it rests on, in
+  > [doc/features.md](https://github.com/sunlightlinux/slinit/blob/v4.14.1/doc/features.md),
+  > is 297 curated of 486 there, which leaves 189, nearer two fifths.
+
+  > **Update 2026-12-24.** At v4.23.1 the README says "about three in
+  > five" traced, and
+  > [doc/features.md](https://github.com/sunlightlinux/slinit/blob/v4.23.1/doc/features.md)
+  > counts 312 curated of 501: the same 189 untraced, of fifteen more
+  > names.

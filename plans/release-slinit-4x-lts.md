@@ -2,11 +2,25 @@
 
 **Status:** active · **Horizon:** 4.0.x until six months after the next
 LTS line ships (no date set); 4.1.x and later as ordinary releases.
+
 State as of 2026-11-28: v4.1.0 and v4.0.6 cut that day. On 2026-12-01
 the feature line is at v4.12.0 and v4.0.6 is still the newest 4.0.x;
 on 2026-12-09 the feature line is at v4.16.0 (tagged 2026-12-08) and
 v4.0.6 is still the newest 4.0.x; the rest of this document is as of
 2026-11-28.
+
+> **Update 2026-12-24.** The feature line is at v4.23.1 (2026-12-20),
+> its thirty-fifth tag (`git tag -l 'v4.*' | grep -vc '^v4\.0\.'`);
+> v4.0.6 is still the newest 4.0.x. `origin/lts/v4.0` and
+> `origin/release/v4.0` are both still at `804884f`, where the table
+> below has them: neither branch had had a commit since 2026-11-28
+> when this was read. Later the same day `lts/v4.0` received two
+> commits, `49273353` and `f7f785bd` (see the notes under step 2 and
+> under Known risks); `release/v4.0` is unchanged.
+> `origin/main` is at `9932628b`, four commits after v4.23.1 (two to
+> tests, two to documentation). What that means for each step and risk
+> is in the notes dated 2026-12-24 below; the plan itself is left as
+> written.
 
 The rules themselves live in slinit's own
 [STABILITY.md, "Long-term support"](https://github.com/sunlightlinux/slinit/blob/v4.1.0/STABILITY.md#long-term-support)
@@ -56,6 +70,14 @@ Six 4.0.x patches in eight days: v4.0.1 and v4.0.2 on 11-22, v4.0.3 on
 (`git log -1 --format=%cs <tag>`). Every tag from v3.0.0 on is annotated
 and signed (`git cat-file -p v4.1.0` shows the signature block).
 
+> **Update 2026-12-24.** "Signed" does not hold for every tag. All 111
+> tags from v3.0.0 to v4.23.1 are annotated (`git cat-file -t <tag>`
+> prints `tag`), but 14 of them, v3.11.0 to v3.16.2, carry no signature
+> block: `git cat-file -p v3.11.0` ends with the message, where v3.10.0
+> and v3.17.0 end with an SSH signature. Their tagger dates are
+> 2026-11-08 to 2026-11-15, before this document was written. Every
+> v4 tag, the 4.0.x ones included, is signed.
+
 ## Order of work, and why that order
 
 **1. Fix on `main` first.** Every fix lands on `main`, so the next
@@ -104,6 +126,25 @@ So `lts/v4.0` holds 782 commits since v4.0.0
 4.1 features, merging it into `lts/v4.0` again would bring features
 onto the LTS line. From here on, step 2 has to be a cherry-pick.
 
+> **Update 2026-12-24.** Since v4.0.6 neither kind of backport has
+> happened: `git log v4.0.6..origin/lts/v4.0` and
+> `git log v4.0.6..origin/release/v4.0` print nothing, so steps 2 and
+> 3 had not run since 2026-11-28. (Later on 2026-12-24 step 2 ran
+> once, as a cherry-pick with `-x`: `49273353` on `lts/v4.0` is
+> main's `c67b9a54`, the start-up thread reserve under a finite
+> `RLIMIT_NPROC`, first released in v4.15.0. Step 3 has not run.)
+> Step 1 has: in the
+> [CHANGELOG at v4.23.1](https://github.com/sunlightlinux/slinit/blob/v4.23.1/CHANGELOG.md),
+> of the 35 feature-line releases from 4.1.0 to 4.23.1, 26 have a
+> `### Fixed` section and 10 a `### Security` section (4.6.0, 4.9.0,
+> 4.15.0, 4.16.0, 4.17.0, 4.18.0, 4.19.0, 4.21.0, 4.22.0 and 4.23.0).
+> Whether any of those fixes applies to the code of v4.0.6 was not
+> assessed for this update.
+> [SECURITY.md at v4.23.1](https://github.com/sunlightlinux/slinit/blob/v4.23.1/SECURITY.md#supported-versions)
+> still lists 4.0.x as receiving bug and security fixes. Step 4 is
+> unchanged: `tests.yml` at v4.23.1 still runs on pushes to `main`,
+> `lts/**` and `release/**`.
+
 ## The patch-vs-minor rule
 
 [STABILITY.md, "Versioning"](https://github.com/sunlightlinux/slinit/blob/v4.1.0/STABILITY.md#versioning)
@@ -132,6 +173,10 @@ STABILITY.md's own *History* section, which lists "changes
 this policy would not have allowed", does not record them yet (checked
 at `main` `e0dcbb7`).
 
+> **Update 2026-12-24.** Still not recorded: the *History* section of
+> [STABILITY.md at v4.23.1](https://github.com/sunlightlinux/slinit/blob/v4.23.1/STABILITY.md#history)
+> has nine entries, none about v4.0.3 or v4.0.4.
+
 ## What is deliberately not in scope
 
 - New directives, options, commands or flags on 4.0.x, additive or not.
@@ -152,10 +197,27 @@ at `main` `e0dcbb7`).
   PID 1 under a small pids limit; v4.0.5 fixed it the same day. The
   timeline and why it was missed are in
   [the finding](../findings/slinit-thread-reserve-killed-container-pid1.md).
+
+  > **Update 2026-12-24.** On `main` the container suite is in CI
+  > since v4.15.0 (the `container` job of
+  > [`tests.yml`](https://github.com/sunlightlinux/slinit/blob/v4.23.1/.github/workflows/tests.yml);
+  > see [the requirement](../requirements/slinit-pid1-survives-task-limits.md)).
+  > On the LTS line it is not: `tests.yml` on `origin/lts/v4.0`, which
+  > is the file a push to that branch runs, has the jobs `vm-image`,
+  > `functional`, `perf`, `unit` and `fuzz` and no `container`, so a
+  > push there still does not run container cases 18 and 26. That was
+  > so until later the same day: `f7f785bd` on `lts/v4.0` adds main's
+  > `container` job, Docker and Podman. Before it, on that branch, the
+  > suite passed 34 of 34 under Docker and 31 of 34 under rootless
+  > Podman (cases 26, 29 and 31; 26 is the bug `49273353` fixes), and
+  > 34 of 34 under both with `49273353`, run by hand on one host. What
+  > the job reports in CI was not read for this note.
+
 - **Fix volume on the LTS line is high.** v4.0.3's entry alone runs to
   about 2,200 CHANGELOG lines (the lines between its `## [4.0.3]` and
-  `## [4.0.2]` headings in `git show v4.0.6:CHANGELOG.md`). Every fix is a chance to change
-  behaviour, which is what the two exceptions above already did.
+  `## [4.0.2]` headings in `git show v4.0.6:CHANGELOG.md`). Every fix
+  is a chance to change behaviour, which is what the two exceptions
+  above already did.
 - **Cuts happen while testing is still running**, so a fix and the
   release it is documented for can disagree. v4.0.4 was cut the
   morning its regression was found (see the finding). The same day's
@@ -164,3 +226,11 @@ at `main` `e0dcbb7`).
   slinit(8) says since 4.0.5." Before writing "since 4.0.x" for a
   change, check which tag actually contains it
   (`git tag --contains <commit>`).
+
+  > **Update 2026-12-24.** It happened again on the feature line:
+  > v4.18.1 (2026-12-13, the day of v4.18.0) changes no code and exists
+  > because "the tarball of 4.18.0 therefore does not pass its own
+  > verification", four unit tests failing on the machine that verifies
+  > a release
+  > ([CHANGELOG at v4.23.1](https://github.com/sunlightlinux/slinit/blob/v4.23.1/CHANGELOG.md),
+  > the 4.18.1 entry).

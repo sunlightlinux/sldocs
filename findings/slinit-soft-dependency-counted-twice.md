@@ -38,10 +38,11 @@ affected.** Its `prop_queue` and `stop_queue` are an `slist` whose
 ([`dinit-ll.h`](https://github.com/davmac314/dinit/blob/26a689c6aeab39be18e75365f8588db9c351cc4b/src/includes/dinit-ll.h),
 [`service.h` `process_queues`](https://github.com/davmac314/dinit/blob/26a689c6aeab39be18e75365f8588db9c351cc4b/src/includes/service.h)).
 So in dinit gdm's require runs before polkitd starts and step 2 finds
-the hold already taken. slinit's `propQueue` and `stopQueue`
-(`pkg/service/set.go`) append and are drained from the front — first
-in, first out. A fresh build of upstream dinit stops the same graph
-cleanly (per the commit message).
+the hold already taken.
+
+slinit's `propQueue` and `stopQueue` (`pkg/service/set.go`) append and
+are drained from the front — first in, first out. A fresh build of
+upstream dinit stops the same graph cleanly (per the commit message).
 
 The queues were deliberately **not** reordered to match dinit: every
 transition depends on their order, and an order-independent guard
@@ -64,12 +65,15 @@ removes the bug without changing anything else.
 ## Wrong hypotheses along the way
 
 None about the mechanism are recorded: it was found by measurement
-rather than by reading the state machine. A per-second `slinitctl list`
-trace over a session that survived into shutdown showed which services
-kept target "start"; the same graph replayed locally in user mode with
-`sleep` in place of the daemons hung 6 runs in 6; delta minimisation
-reduced it to the three-service case above. Reading the state machine
-first had produced
+rather than by reading the state machine.
+
+- A per-second `slinitctl list` trace over a session that survived
+  into shutdown showed which services kept target "start";
+- the same graph replayed locally in user mode with `sleep` in place
+  of the daemons hung 6 runs in 6;
+- delta minimisation reduced it to the three-service case above.
+
+Reading the state machine first had produced
 [wrong theories on earlier bugs of this kind](../ai/agents-lessons.md#three-wrong-theories-from-reading-the-state-machine),
 which is why the trace came first here.
 

@@ -1,6 +1,8 @@
 # What went wrong with agents, and what it cost
 
-**Status:** a record, as of 2026-11-28; one entry added 2026-12-09. Each entry below is checked
+**Status:** a record, as of 2026-11-28; one entry added 2026-12-09.
+
+Each entry below is checked
 against the git history of the code repository it concerns, and the
 commits are cited. Commits carry no co-author trailer, so git cannot
 show that an agent introduced a defect. That attribution comes from the
@@ -197,6 +199,16 @@ start. The overnight validation had run the unit suite, QEMU cases,
 *(working notes)*. `tests.yml` states in its header that the container
 tier is not in CI.
 
+> **Update 2026-12-24.** That header has changed: the container tier
+> is in CI now.
+> [`tests.yml` @ v4.23.1](https://github.com/sunlightlinux/slinit/blob/v4.23.1/.github/workflows/tests.yml)
+> begins "Unit (with -race) + functional (QEMU) + perf + fuzz +
+> container suites, on every push and pull request", has a `container`
+> job, and says in its header that the tier was left out "until
+> 2026-12-06". The job was added by slinit `632a9ef` ("ci: run the
+> container suite, under Docker and rootless Podman", 2026-12-06);
+> `git tag --contains` gives v4.15.0 first.
+
 - **Cost:** a broken LTS release, fixed in v4.0.5 the same day
   ([`705063f`](https://github.com/sunlightlinux/slinit/commit/705063f438170be9f34b22562a158be6d0dbfae0)
   and follow-ups; `tests/container` case 18 is the check).
@@ -210,8 +222,9 @@ tier is not in CI.
 
 In slinstaller, an agent ran one shell command in which a gate
 (`go test` and the rest, joined by `&&`) led into a heredoc edit, with
-`git commit` on the line after the heredoc terminator. A heredoc ends the `&&` chain at
-that terminator line, so the commit ran whatever the tests returned.
+`git commit` on the line after the heredoc terminator. A heredoc ends
+the `&&` chain at that terminator line, so the commit ran whatever the
+tests returned.
 
 - **Cost:**
   [`e03475b`](https://github.com/sunlightlinux/slinstaller/commit/e03475b81f015ca9011b8ace04790e7aacc413d1)
@@ -284,18 +297,22 @@ sentence anyone acts on.
 *Added 2026-12-09.* On the night of 2026-12-09, an agent wrote six
 distribution plans, a requirement and a spec in sldocs, citing pinned
 sources for its facts (the commits on `dev/features-20261210`).
-Independent reviews, each a fresh
-agent given the documents, the pinned sources and one instruction (a
-verdict for every claim: right, wrong, unsupported, overstated), then
-found wrong, unsupported or overstated claims in every one; in the
-requirement only in its wording, its counts held. The corrections are in the commits, with
-what was wrong:
+
+> **Update 2026-12-24.** sldocs no longer has a branch of that name:
+> `git ls-remote` lists only `main`. The four commits linked below,
+> and `e7e3246`, are on `main` (`git branch -r --contains`).
+
+Independent reviews, each a fresh agent given the documents, the pinned
+sources and one instruction (a verdict for every claim: right, wrong,
+unsupported, overstated), then found wrong, unsupported or overstated
+claims in every one; in the requirement only in its wording, its counts
+held. The corrections are in the commits, with what was wrong:
 
 - [`aef956d`](https://github.com/sunlightlinux/sldocs/commit/aef956dfa6f6b8c37cc35ea1276686c3879af230):
-  four wrong claims in two plans, and overstated ones in a third. Among them: slinit's three CI
-  workflows were said to share one action, when only one uses it, and
-  a grep was said to find "only socket activation and logind" when it
-  printed one unrelated line.
+  four wrong claims in two plans, and overstated ones in a third. Among
+  them: slinit's three CI workflows were said to share one action, when
+  only one uses it, and a grep was said to find "only socket activation
+  and logind" when it printed one unrelated line.
 - [`2c2880c`](https://github.com/sunlightlinux/sldocs/commit/2c2880cc029a3a68a958d6fe4ed0217dcdcca17b):
   a directive set said to have grown since v4.11.0 was already all
   there in v4.11.0, and a row of the audio/video plan, on `main` since
@@ -314,9 +331,9 @@ what was wrong:
 
 The draft of the agent-interface spec also said that a user without
 root could run `slinitctl list --json` over the read-only socket,
-reasoning that `--json` only changes the output. The review built slinit and
-showed that the command goes to the root-only socket. That draft was
-never committed, so the claim rests on this account alone.
+reasoning that `--json` only changes the output. The review built
+slinit and showed that the command goes to the root-only socket. That
+draft was never committed, so the claim rests on this account alone.
 
 - **Signal:** a re-read by the writer confirms the claim it is
   re-reading. The errors were in claims the writer had checked: the
@@ -326,8 +343,7 @@ never committed, so the claim rests on this account alone.
   was not measured.
 - **Rule (proposed; not yet adopted by the maintainer):** in sldocs, a
   document an agent writes is reviewed by another agent before it is
-  merged. The reviewer gets the sources and
-  a verdict to give for each claim, and not the writer's reasoning. A
-  document already on `main` that a review finds wrong gets a dated
-  correction, not a quiet edit.
+  merged. The reviewer gets the sources and a verdict to give for each
+  claim, and not the writer's reasoning. A document already on `main`
+  that a review finds wrong gets a dated correction, not a quiet edit.
 

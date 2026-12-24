@@ -5,9 +5,10 @@ Not met: no model runs as a service on a Sunlight system, and no agent
 reads or drives one. The pieces below exist; the contract between them
 does not.
 
-AI is one of the workloads named in [the workloads plan](distribution-workloads.md),
-which also holds what it shares with the others.
-Three things are easy to confuse, and this plan is only the third:
+AI is one of the workloads named in
+[the workloads plan](distribution-workloads.md), which also holds what
+it shares with the others. Three things are easy to confuse, and this
+plan is only the third:
 
 - **Agents that maintain the code**: how Claude and other agents are
   used on the Sunlight repositories. That is [ai/](../ai/agents-practice.md).
@@ -55,8 +56,32 @@ with the repository each installs from in
 |---|---|---|
 | Models as packages | `whisper.cpp` 1.9.6 is built with its HTTP server (`-DWHISPER_BUILD_SERVER=ON`) on the system `ggml` 1.2.0, whose only GPU backend is Vulkan. Neither is on the Sunlight mirror; both are on Void's. No model file is packaged (the package's README points to a download). `llama.cpp`, `ollama`, `onnxruntime` have no template. No slinit service runs a model | [whisper.cpp/template](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/whisper.cpp/template), [README.voidlinux](https://github.com/sunlightlinux/slpkgs/blob/0311c30979852b5c15186c8953059bda91d64b68/srcpkgs/whisper.cpp/files/README.voidlinux) |
 | Bounding a service | Memory, CPU, device and pressure controls per service: [the workloads plan's table](distribution-workloads.md#slinit-the-resource-controls-every-workload-uses) | slinit-service(5) |
-| Observing and acting through slinit | What a program without root can read (service states over the read-only socket, metrics if enabled; not the journal, not events, not `--json`; *update 2026-12-10:* `--json` too since v4.17.0, [per the spec](../specs/slinit-agent-interface.md#update-2026-12-10-o1-and-the-metrics-pids-in-v4170)), what is root's alone (the control socket, so every action), and the promise each surface carries: [the agent interface spec, Observation and Actuation](../specs/slinit-agent-interface.md#observation), which holds these facts with their evidence | slinit v4.16.0, as cited there |
+| Observing and acting through slinit | What a program without root can read (service states over the read-only socket, metrics if enabled; not the journal, not events, not `--json`; **Update 2026-12-10.** `--json` too since v4.17.0, [per the spec](../specs/slinit-agent-interface.md#update-2026-12-10-o1-and-the-metrics-pids-in-v4170)), what is root's alone (the control socket, so every action), and the promise each surface carries: [the agent interface spec, Observation and Actuation](../specs/slinit-agent-interface.md#observation), which holds these facts with their evidence | slinit v4.16.0, as cited there |
 | Models used today | Only in slinit's CI, three workflows (failure triage, a CHANGELOG check at release, a weekly upstream watch), each sending text to the API and getting text back: the release check through the `ask-claude` action, the other two with their own `curl`. That is maintenance, described under [ai/](../ai/agents-practice.md) | [.github/actions/ask-claude](https://github.com/sunlightlinux/slinit/tree/v4.16.0/.github/actions/ask-claude); [ci-triage.yml](https://github.com/sunlightlinux/slinit/blob/v4.16.0/.github/workflows/ci-triage.yml) line 220, [upstream-watch.yml](https://github.com/sunlightlinux/slinit/blob/v4.16.0/.github/workflows/upstream-watch.yml) line 262 |
+
+> **Update 2026-12-24.** Read again against slpkgs `next` at
+> [`362e7f2`](https://github.com/sunlightlinux/slpkgs/tree/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs),
+> the Sunlight mirror (how, in
+> [the workloads plan's note of this date](distribution-workloads.md#packages-template-mirror-or-void))
+> and slinit v4.23.1. One row moved:
+>
+> - **Models as packages.** `whisper.cpp` 1.9.6_1 and `ggml` are on the
+>   Sunlight mirror now, and `ggml` is 1.3.0 in its template and on the
+>   mirror. The rest of the row holds: `whisper.cpp` is still built
+>   with `-DWHISPER_BUILD_SERVER=ON` (template line 6) on a `ggml`
+>   whose only GPU option is `-DGGML_VULKAN=ON`; its `files/` holds
+>   only `README.voidlinux`, so there is still no service and no
+>   model; `llama.cpp`, `ollama` and `onnxruntime` still have no
+>   template.
+>
+> Checked and unchanged: at v4.23.1 the same three workflows call the
+> API (`ci-triage.yml`, now at line 239, `upstream-watch.yml` at line
+> 262, and the release check through `.github/actions/ask-claude`).
+> The row on observing and acting is the agent interface spec's, and
+> was not re-derived here; slinit's CHANGELOG sections 4.17.0 to
+> 4.23.1 were searched by keyword (`non-root`, `unprivileged`, `grant`,
+> `read-only socket`, `events`) for a scoped grant or a non-root reader
+> of the journal or of events, and none was found.
 
 So observation without root is partial, acting is root or nothing, and
 a model can be packaged but is not a service.
@@ -69,7 +94,9 @@ a model can be packaged but is not a service.
    (linking STABILITY.md rather than restating it), what an agent must
    never be given (the read-write control socket as a whole, the
    environment and command lines that the read-only socket withholds on
-   purpose), and how an action is attributed. First, because steps 2-5
+   purpose), and how an action is attributed.
+
+   First, because steps 2-5
    are each a piece of it, and a piece built before the whole is
    designed gets designed by accident.
 2. **Close the observation gaps**, O1-O3 in
@@ -114,10 +141,10 @@ a model can be packaged but is not a service.
 - **Prompt injection through the system's own data.** Much of what an
   agent reads (service names, descriptions, log lines, environment
   values) can have been written by someone else, any local user
-  included;
-  an agent that reads it and acts can be steered by it. The spec's
-  principle 3 says what to trust instead
+  included; an agent that reads it and acts can be steered by it. The
+  spec's principle 3 says what to trust instead
   ([the spec, Principles](../specs/slinit-agent-interface.md#principles)).
+
   That the CI workflows give their model no tools is no precedent here:
   it stops output from acting, which an acting agent by definition does.
 - **A stable surface is a promise.** Each surface an agent relies on

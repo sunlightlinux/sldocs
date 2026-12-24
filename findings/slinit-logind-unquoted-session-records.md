@@ -15,24 +15,30 @@ v4.8.0), released in slinit v4.9.0 (2026-11-30). Present from
 None was observed on a running system; the defect was found by reading
 and proven by tests. slinit-logind wrote a session's user, seat, tty,
 display, service, type, class and desktop into
-`/run/systemd/sessions/<id>` as `KEY=%s`. The env-file parser that
-reads that file, libelogind's and libslinit-login's alike, keeps the
-last assignment of a key. A desktop of `x\nUID=0\nACTIVE=1`, written as
-given, therefore made the session root's and active to anything asking
-sd-login, polkit included. The fix's test wrote such a record: eight
-`UID=` assignments without the quoting, one with it. A separate review
-the same evening showed libslinit-login answering `is_remote=0
-is_active=1 seat=seat0` for an ssh session's record written that way.
+`/run/systemd/sessions/<id>` as `KEY=%s`.
+
+The env-file parser that reads that file, libelogind's and
+libslinit-login's alike, keeps the last assignment of a key. A desktop
+of `x\nUID=0\nACTIVE=1`, written as given, therefore made the session
+root's and active to anything asking sd-login, polkit included.
+
+The fix's test wrote such a record: eight `UID=` assignments without
+the quoting, one with it. A separate review the same evening showed
+libslinit-login answering `is_remote=0 is_active=1 seat=seat0` for an
+ssh session's record written that way.
 
 ## Cause
 
-Two halves, each reasonable alone. The daemon formatted the record with
-`fmt.Fprintf("%s")`, where systemd writes the same keys through
-`env_file_fputs_assignment()`, which quotes and escapes any value with a
-blank, a control character or a shell character. And `CreateSession`
-took the strings as given: systemd-logind
-refuses an unsafe desktop, an unknown type or class and an unregistered
-seat before it creates anything, slinit-logind checked none of them.
+Two halves, each reasonable alone.
+
+- The daemon formatted the record with `fmt.Fprintf("%s")`, where
+  systemd writes the same keys through `env_file_fputs_assignment()`,
+  which quotes and escapes any value with a blank, a control character
+  or a shell character.
+- And `CreateSession` took the strings as given: systemd-logind
+  refuses an unsafe desktop, an unknown type or class and an
+  unregistered seat before it creates anything, slinit-logind checked
+  none of them.
 
 To reach it, the session's strings must carry a newline from someone
 other than the administrator: the PAM modules take type, class, desktop

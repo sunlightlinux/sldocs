@@ -2,24 +2,54 @@
 
 **Status:** implemented (as read at v2.3.1; the stage list is unchanged
 at v2.6.0, which adds a refusal of bad `services:` names before the
-wipe in 2.4.0 and a hostonly initramfs in 2.6.0, not described here). The stages, their order and the
-safety gates below are what the code does and what its tests check.
-What happens past the mount (bootloader, first boot) is tested
-automatically only with recorded commands and in a user namespace; the
-result is booted in manual VM and bare-metal installs, which are not
-recorded per release; see
+wipe in 2.4.0 and a hostonly initramfs in 2.6.0, not described here).
+
+The stages, their order and the safety gates below are what the code
+does and what its tests check. What happens past the mount (bootloader,
+first boot) is tested automatically only with recorded commands and in
+a user namespace; the result is booted in manual VM and bare-metal
+installs, which are not recorded per release; see
 [requirements/slinstaller-installed-system-boots-slinit.md](../requirements/slinstaller-installed-system-boots-slinit.md).
 
-*Update 2026-12-02:* re-read at v2.9.0. `allStages()` is unchanged from
-v2.6.0 (`diff` of the function between the two tags), as are
-`defaultPackages` and the four directories `bootsSlinit` looks in, and
-`system.IsSlinitSystem` still looks only in `/usr/lib/slinit.d` (the
-second open question stands). Not described here, per slinstaller's
-CHANGELOG: 2.7.0 builds the generic initramfs without graphics drivers
-and gives the layouts slinstaller writes a 1G ESP; 2.8.0 adds
-`networkManager`, which sets the target up on NetworkManager instead of
-dhcpcd, so the `network` row below is the default case only; 2.9.0 adds
-`edition`, which can install more than the default package set.
+> **Update 2026-12-02.** re-read at v2.9.0. `allStages()` is unchanged
+> from v2.6.0 (`diff` of the function between the two tags), as are
+> `defaultPackages` and the four directories `bootsSlinit` looks in, and
+> `system.IsSlinitSystem` still looks only in `/usr/lib/slinit.d` (the
+> second open question stands). Not described here, per slinstaller's
+> CHANGELOG: 2.7.0 builds the generic initramfs without graphics drivers
+> and gives the layouts slinstaller writes a 1G ESP; 2.8.0 adds
+> `networkManager`, which sets the target up on NetworkManager instead
+> of dhcpcd, so the `network` row below is the default case only; 2.9.0
+> adds `edition`, which can install more than the default package set.
+
+> **Update 2026-12-24.** Re-read at v2.12.0 (2026-12-19), the newest
+> tag. `allStages()` has one stage more, `verify` (see the note under
+> the stage table). The rest of what the note above lists reads at
+> v2.12.0 as this document states it: `defaultPackages`, the four
+> directories of `bootsSlinit`, `system.IsSlinitSystem` looking only in
+> `/usr/lib/slinit.d` (`pkg/system/system.go`), and the resume rule
+> (`resumeFirst = 4`, `base-install`, in `pkg/controller/controller.go`).
+> All three open questions stand; for the third, the jobs of
+> `.github/workflows/tests.yml` on slinstaller's `main` at `d9d1c23`
+> are `unit`, `fuzz`, `govulncheck`, `dry-run`, `loop` and `triage`,
+> and none boots an installed disk.
+>
+> Not described here, per slinstaller's
+> [CHANGELOG at v2.12.0](https://github.com/sunlightlinux/slinstaller/blob/v2.12.0/CHANGELOG.md):
+>
+> - 2.11.0: the interactive installers refuse a guessable password or
+>   LUKS passphrase, and encrypt the swap partition beside an encrypted
+>   root (a config file that leaves it plain installs as before, with a
+>   warning in the plan); `image-sha256` and `disk-image-sha256` check an
+>   image before it is used; the `--edition` flag names the edition as
+>   the config's `edition` does (`minimal-server`, `server`,
+>   `kde-minimal` in `pkg/config/edition.go`), and the dry run prints
+>   the edition and the package set after the partition commands.
+> - 2.11.1: the daily update the installer sets up, and its
+>   `systemUpgrade` step, no longer replace slxbps with the C xbps when
+>   slxbps has no newer version.
+> - 2.12.0: the wheel group's sudoers rule is written as
+>   `/etc/sudoers.d/00-wheel`.
 
 ## Scope
 
@@ -43,13 +73,23 @@ Does not cover, and links instead to slinstaller's own documents:
 - kernel command-line profiles:
   [doc/config.md, "Kernel settings"](https://github.com/sunlightlinux/slinstaller/blob/v2.4.0/doc/config.md#kernel-settings).
 
-*Update 2026-12-05:* the three config links above pointed at sections of
-the README at v2.3.1. From v2.4.0 (`b1371a5`) the README is a landing
-page and those sections are in doc/config.md, where the links now go.
-Compared word by word between the two tags, "Validation rules" and
-"Kernel settings" are unchanged, "The config" (now "The format") differs
-in two relative links, and "Beyond clr-installer's format" gains the
-`services` key that 2.4.0 added.
+> **Update 2026-12-05.** the three config links above pointed at
+> sections of the README at v2.3.1. From v2.4.0 (`b1371a5`) the README
+> is a landing page and those sections are in doc/config.md, where the
+> links now go. Compared word by word between the two tags, "Validation
+> rules" and "Kernel settings" are unchanged, "The config" (now "The
+> format") differs in two relative links, and "Beyond clr-installer's
+> format" gains the `services` key that 2.4.0 added.
+
+> **Update 2026-12-24.** One more of slinstaller's own documents belongs
+> in the list above. Since v2.11.0 the gates, what reaches a shell, how
+> secrets are handled, how packages and images are verified, and what
+> is not protected are written down in
+> [doc/security.md](https://github.com/sunlightlinux/slinstaller/blob/v2.12.0/doc/security.md)
+> (its "Destructive scope" section is the installer's own account of
+> the gates below). The section headings the three config links name
+> are still in doc/config.md at v2.12.0 (`grep '^## '`); their text was
+> not compared again.
 
 slinstaller has no man page; `slinstaller --help` and the README are
 the reference for flags.
@@ -86,15 +126,24 @@ In this order, in `cmd/slinstaller/main.go` and `config.Plan`:
    repository and every Sunlight mirror reachable (one minute each),
    and the package set resolved by an `xbps-install` dry run against
    them. A failure here refuses before the wipe.
-   *Update 2026-12-05:* that sentence is too strong for the last check.
-   A package that does not resolve refuses; a dry run that fails for
-   another reason prints "could not check that the packages resolve"
-   and the install goes on, at v2.3.1 as at v2.10.2.
-   [`a4c7b0a`](https://github.com/sunlightlinux/slinstaller/commit/a4c7b0a),
-   released in v2.10.3 a few hours after this note first called it
-   unreleased, takes one such failure as resolved: xbps aborting only on the free
-   space of the scratch directory the dry run uses, which the commit
-   says every desktop install hit on the live medium.
+
+   > **Update 2026-12-05.** that sentence is too strong for the last
+   > check. A package that does not resolve refuses; a dry run that
+   > fails for another reason prints "could not check that the packages
+   > resolve" and the install goes on, at v2.3.1 as at v2.10.2.
+   > [`a4c7b0a`](https://github.com/sunlightlinux/slinstaller/commit/a4c7b0a),
+   > released in v2.10.3 a few hours after this note first called it
+   > unreleased, takes one such failure as resolved: xbps aborting only
+   > on the free space of the scratch directory the dry run uses, which
+   > the commit says every desktop install hit on the live medium.
+
+   > **Update 2026-12-24.** Which runs get which check, as read at
+   > v2.12.0 in `cmd/slinstaller/main.go`: the tool, repository, mirror
+   > and package checks sit under `if through == ""`, so a run staged
+   > with `--through` skips them (when it partitions, it checks the
+   > partition stage's tools only). The package check is also skipped
+   > under `skipValidationAll` and for an install from an image. The
+   > disk checks run on every install, staged or not.
 4. **Confirmation.** `--apply` needs root and the operator retypes the
    target disk path; the prompt shows size and model and defaults to
    Cancel.
@@ -129,19 +178,19 @@ After the last stage a full run unmounts the target (`finish`); a run
 staged with `--through` leaves it mounted for inspection. After each
 stage the config's `stage-hooks` for that stage run.
 
-*Update 2026-12-24:* the table is short by one stage since v2.11.0
-([e9e7a80](https://github.com/sunlightlinux/slinstaller/commit/e9e7a80)).
-At [v2.12.0](https://github.com/sunlightlinux/slinstaller/blob/v2.12.0/pkg/controller/controller.go)
-`allStages()` ends with a thirteenth entry, `verify` (12), after
-`post-install`; the twelve above are unchanged in name and order. Per
-slinstaller's CHANGELOG (2.11.0), `verify` runs no command: it reads the
-boot chain back from the target (the loader on the ESP, the default
-GRUB entry, its kernel and initramfs, its `root=UUID=` against the
-fstab, its `init=`) and fails an install that could not boot.
-`--through` and `--resume-from` accept `verify`, and `stage-hooks`
-cannot follow it, so "after each stage" above holds for the first
-twelve only. The checks themselves were not read against the code for
-this update.
+> **Update 2026-12-24.** the table is short by one stage since v2.11.0
+> ([e9e7a80](https://github.com/sunlightlinux/slinstaller/commit/e9e7a80)).
+> At [v2.12.0](https://github.com/sunlightlinux/slinstaller/blob/v2.12.0/pkg/controller/controller.go)
+> `allStages()` ends with a thirteenth entry, `verify` (12), after
+> `post-install`; the twelve above are unchanged in name and order. Per
+> slinstaller's CHANGELOG (2.11.0), `verify` runs no command: it reads
+> the boot chain back from the target (the loader on the ESP, the
+> default GRUB entry, its kernel and initramfs, its `root=UUID=` against
+> the fstab, its `init=`) and fails an install that could not boot.
+> `--through` and `--resume-from` accept `verify`, and `stage-hooks`
+> cannot follow it, so "after each stage" above holds for the first
+> twelve only. The checks themselves were not read against the code for
+> this update.
 
 Control transitions:
 
@@ -170,16 +219,18 @@ Control transitions:
   `usr/local/lib/slinit.d` (`bootsSlinit`), unless the config lists
   that argument under `kernel-arguments: remove` or adds an `init=` of
   its own (the kernel takes the last `init=`).
-  *Update 2026-12-24:* since v2.12.0
-  ([27d5607](https://github.com/sunlightlinux/slinstaller/commit/27d5607))
-  there is a third exception, and it is the common case: nothing is
-  appended where the target's `/sbin/init` is already slinit
-  (`initIsSlinit`: the same file as `/usr/bin/slinit` through the
-  target's own links), as on a default install, where the
-  `slinit-services` package provides it. The CHANGELOG (2.12.0) gives
-  the reason: an `init=/usr/bin/slinit` there would outlast a switch of
-  that alternative to another init. Where `/sbin/init` is another
-  program the argument is appended as before.
+
+  > **Update 2026-12-24.** since v2.12.0
+  > ([27d5607](https://github.com/sunlightlinux/slinstaller/commit/27d5607))
+  > there is a third exception, and it is the common case: nothing is
+  > appended where the target's `/sbin/init` is already slinit
+  > (`initIsSlinit`: the same file as `/usr/bin/slinit` through the
+  > target's own links), as on a default install, where the
+  > `slinit-services` package provides it. The CHANGELOG (2.12.0) gives
+  > the reason: an `init=/usr/bin/slinit` there would outlast a switch
+  > of that alternative to another init. Where `/sbin/init` is another
+  > program the argument is appended as before.
+
 - **The Sunlight mirror** is layered ahead of Void for the install and
   recorded in the target, for the reasons in
   [the requirement](../requirements/slinstaller-target-updates-from-sunlight-mirror.md).
@@ -188,6 +239,14 @@ Control transitions:
   and the reachability loop in
   [cmd/slinstaller/main.go](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/cmd/slinstaller/main.go)
   (search for "the Sunlight mirror is needed"). It arrived in steps:
+
+  > **Update 2026-12-24.** Both functions read the same at v2.12.0:
+  > `writeTargetRepos` writes one `repository=` line per mirror to the
+  > target's `/etc/xbps.d/10-sunlight.conf` before the `system-upgrade`
+  > step, and the loop waits up to a minute for each http mirror of a
+  > run that reaches `base-install`. No test pins that loop yet; the
+  > [requirement](../requirements/slinstaller-target-updates-from-sunlight-mirror.md#how-it-is-verified)
+  > has the measurement, repeated at v2.12.0.
 
 | Since | What | Commit |
 |-------|------|--------|
@@ -211,7 +270,8 @@ Control transitions:
 
 ## Deliberate divergences
 
-**From clr-installer: same config format, independent code.**
+### From clr-installer: same config format, independent code
+
 clr-installer is GPL-3.0 (GitHub reports `GPL-3.0`, checked
 2026-11-28 with `gh api repos/clearlinux/clr-installer`; the repository
 is archived). slinstaller is Apache-2.0. A GPL-3.0 work cannot be
@@ -220,6 +280,7 @@ read as a design reference and its config schema is implemented, but
 its code is not used: the first commit
 ([b54aac8](https://github.com/sunlightlinux/slinstaller/commit/b54aac8fe80e91c2ac7214e5f49112808b70a576))
 states the rule ("GPL-3.0-only and is a design reference only").
+
 Checked 2026-11-28 on `main`: no `clearlinux` module in `go.mod`/
 `go.sum`, and no "Intel Corporation" or GPL SPDX line in any `.go` or
 module file (`grep -rln`). Whether every line was in fact written with
@@ -232,21 +293,32 @@ doc/architecture.md); they mean the mechanisms and semantics, and say
 contributors to check clr-installer "for both *behavior* and
 *structure*", which sits uneasily with the clean-room rule above; that
 inconsistency had not been raised in the slinstaller repository when
-this was written. **Update 2026-12-01.** It was settled there in `85442de`, first
-released in v2.4.0: CLAUDE.md now says not to mirror clr-installer's
-package structure, type names or function layout. **Update 2026-12-05.**
-The first sentence of this paragraph describes the documents up to
-v2.3.1. Since v2.4.0 the README no longer uses the word, and
-[doc/architecture.md](https://github.com/sunlightlinux/slinstaller/blob/v2.10.1/doc/architecture.md)
-says "Older commits and documents call the core "a port"; they mean the
-mechanisms and semantics, not the code."
+this was written.
 
-Other divergences, each recorded in doc/port-status.md: `xbps` replaces
-`swupd`; telemetry, the GTK GUI and ISO generation are not ported;
-`dhcpcd` replaces systemd-networkd; UEFI only (no BIOS/MBR); slinit,
-not systemd, on the target.
+> **Update 2026-12-01.** It was settled there in `85442de`, first
+> released in v2.4.0: CLAUDE.md now says not to mirror clr-installer's
+> package structure, type names or function layout.
 
-**Toward safety, against clr-installer's literal behaviour:** a config
+> **Update 2026-12-05.** The first sentence of this paragraph describes
+> the documents up to v2.3.1. Since v2.4.0 the README no longer uses
+> the word, and
+> [doc/architecture.md](https://github.com/sunlightlinux/slinstaller/blob/v2.10.1/doc/architecture.md)
+> says "Older commits and documents call the core "a port"; they mean
+> the mechanisms and semantics, not the code."
+
+### What is replaced or not ported
+
+Other divergences, each recorded in doc/port-status.md:
+
+- `xbps` replaces `swupd`;
+- telemetry, the GTK GUI and ISO generation are not ported;
+- `dhcpcd` replaces systemd-networkd;
+- UEFI only (no BIOS/MBR);
+- slinit, not systemd, on the target.
+
+### Toward safety, against clr-installer's literal behaviour
+
+A config
 that clr-installer would install but that fails after the wipe or
 cannot boot may be refused before the wipe. STABILITY.md permits this.
 

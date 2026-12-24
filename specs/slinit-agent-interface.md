@@ -1,16 +1,24 @@
 # slinit for programs that act on a system: what an agent reads, and how it may act
 
-**Status:** proposed. Nothing here is implemented as a contract. The
-surfaces under "Observation" exist in slinit
+**Status:** proposed. Nothing here is implemented as a contract.
+
+The surfaces under "Observation" exist in slinit
 [v4.16.0](https://github.com/sunlightlinux/slinit/tree/v4.16.0), and
 this document only says which of them an agent uses and on what
 promise; everything under "Actuation" is a set of requirements for a
 mechanism that does not exist. Drafted 2026-12-09 as step 1 of
 [the AI plan](../plans/distribution-ai-on-the-running-system.md#order-of-work-and-why-that-order);
-not reviewed by the maintainer. **Update 2026-12-10:** gap O1 is closed
-in slinit v4.17.0, and `/status` no longer gives PIDs to every peer
-([below](#update-2026-12-10-o1-and-the-metrics-pids-in-v4170)); the
-Observation table still describes v4.16.0.
+not reviewed by the maintainer.
+
+> **Update 2026-12-10.** Gap O1 is closed in slinit v4.17.0, and
+> `/status` no longer gives PIDs to every peer
+> ([below](#update-2026-12-10-o1-and-the-metrics-pids-in-v4170)); the
+> Observation table still describes v4.16.0.
+
+> **Update 2026-12-24.** Re-read against slinit v4.23.1 (2026-12-20):
+> nothing more of this specification has been implemented since
+> v4.17.0. O2, O3 and the Actuation requirements are where they were;
+> the evidence is [below](#update-2026-12-24-nothing-further-in-v4231).
 
 ## Scope
 
@@ -147,6 +155,51 @@ O2, O3 and every requirement under Actuation are unchanged: nothing in
 v4.17.0 addresses them. The packages are on the Sunlight mirror as
 `slinit-4.17.0_1`; no installed system is recorded as upgraded.
 
+#### Update 2026-12-24: nothing further in v4.23.1
+
+Checked in [v4.23.1](https://github.com/sunlightlinux/slinit/tree/v4.23.1),
+released 2026-12-20, with `git show v4.23.1:<file>`:
+
+- **The read-only socket's closed list is the same seven commands**
+  as at v4.17.0: `CmdQueryVersion`, `CmdBootTime`, `CmdListServices`,
+  `CmdListServices5`, `CmdFindService`, `CmdServiceStatus5` and
+  `CmdQueryDescription`
+  ([pkg/control/rosocket.go](https://github.com/sunlightlinux/slinit/blob/v4.23.1/pkg/control/rosocket.go),
+  the comment at lines 26-46 and the `case` labels of its loop). The
+  test of O1 is still there: container case 36 runs `list --json` as
+  `nobody`
+  ([line 80](https://github.com/sunlightlinux/slinit/blob/v4.23.1/tests/container/cases/36-unprivileged-boot-time.sh));
+  the case was not run for this update.
+- **O2 is not met.** No event command is on that list, and
+  [slinit-monitor(8)](https://github.com/sunlightlinux/slinit/blob/v4.23.1/doc/man/slinit-monitor.8.md),
+  line 50, still prints the pressure events as `unknown(5)` to
+  `unknown(7)`.
+- **O3 is not met.**
+  [slinit-journalctl(8)](https://github.com/sunlightlinux/slinit/blob/v4.23.1/doc/man/slinit-journalctl.8.md),
+  lines 651-652: "Only root and PID 1's own user are served journal
+  queries on the control socket; the read-only socket serves none."
+- **Actuation: no mechanism exists.** The control socket is still
+  mode 0600 and takes root or the manager's own uid
+  ([server.go](https://github.com/sunlightlinux/slinit/blob/v4.23.1/pkg/control/server.go), line 31;
+  [connection.go](https://github.com/sunlightlinux/slinit/blob/v4.23.1/pkg/control/connection.go), lines 126-128).
+  The two searches quoted under Actuation, run on `v4.23.1` in place
+  of `v4.16.0`, give the same results: the first prints one line, the
+  `polkit-agent-helper` template (now `doc/man/slinit.8.md` line 818),
+  and the A9 search prints nothing.
+
+The CHANGELOG entries after 4.17.0 that name the read-only socket are
+in 4.18.0, with one in 4.22.0, and none adds a command: a panic
+while answering a request on it no longer ends PID 1, its boot report
+is built at most four times a second, and (4.22.0) it refuses file
+descriptors sent to it (found with
+`git show v4.23.1:CHANGELOG.md | grep -n -i -E 'read-only (control )?socket'`;
+the list of commands itself was compared in `rosocket.go`).
+slinit(8) at v4.23.1 still documents no D-Bus or Varlink interface of
+PID 1 (`git show v4.23.1:doc/man/slinit.8.md | grep -i varlink` prints
+nothing; `grep -n -i d-bus` gives line 24, what is out of scope, and
+line 1385, a D-Bus call of slinit-logind's), so the reasoning under
+"Deliberate divergences" stands.
+
 ### Actuation
 
 At v4.16.0 a program that is not root cannot change the system
@@ -154,8 +207,8 @@ manager's services at all: the control socket is mode 0600 and
 checks its peer (the Observation table's last row), and no narrower
 grant was found (`git grep -niE 'socket-(group|mode)|polkit|authoriz'
 v4.16.0 -- doc/man/slinit.8.md doc/man/slinitctl.8.md` prints one
-line, a socket-activation template named `polkit-agent-helper`). Any mechanism
-proposed to give one must meet all of these:
+line, a socket-activation template named `polkit-agent-helper`). Any
+mechanism proposed to give one must meet all of these:
 
 - **A1. The grant is a file root writes** and the agent cannot: an
   identity, and for it a list of services and, per service, the verbs
@@ -173,10 +226,10 @@ proposed to give one must meet all of these:
   lines 123-136). A request with a flag the grant does not allow is
   refused, not stripped.
 - **A3. `restart` is not a third verb but both.** `slinitctl restart`
-  is a stop then a start (slinitctl(8), lines 236-240), and starts a service that was stopped; a
-  grant that allows `restart` allows `start` and `stop`. If a narrower
-  restart (only if running) is wanted, the mechanism has to perform it
-  itself, as one request.
+  is a stop then a start (slinitctl(8), lines 236-240), and starts a
+  service that was stopped; a grant that allows `restart` allows
+  `start` and `stop`. If a narrower restart (only if running) is
+  wanted, the mechanism has to perform it itself, as one request.
 - **A4. A grant names a resolved service, not a string.** The check is
   made on the service slinit resolves the name to: a `name@argument`
   instance is a different service from its template, and its argument
@@ -184,8 +237,9 @@ proposed to give one must meet all of these:
   `foo@bar` does not cover `foo@baz`, and a grant on a template covers
   no instance ([slinit-service(5)](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit-service.5.md),
   lines 85-86); an alias registered with `provides=` resolves to the
-  service that provides it, and the grant is checked against that. The service must already be loaded or loadable from
-  the system's service directories; the grant cannot name a path.
+  service that provides it, and the grant is checked against that. The
+  service must already be loaded or loadable from the system's service
+  directories; the grant cannot name a path.
 - **A5. Everything a granted service runs is root's.** The service file
   and every file it loads (`@include`, overlays and overrides, env
   files) and every executable it names are writable only by root;
@@ -245,17 +299,20 @@ its own socket, and an agent running as that user does too.
 The closest model is systemd's: an unprivileged program asks systemd
 over D-Bus, and polkit decides per action
 (`org.freedesktop.systemd1.manage-units`), with rules that can name a
-unit and a verb. This specification does not require polkit and does
-not require D-Bus, because slinit's PID 1 has neither (no D-Bus or
-Varlink interface of PID 1 is documented in its manual pages at
-v4.16.0; the `org.freedesktop.systemd1` name that slinit-logind
-registers is a compatibility stub for per-user activation, not a path
-to the system's services,
+unit and a verb.
+
+This specification does not require polkit and does not require D-Bus,
+because slinit's PID 1 has neither (no D-Bus or Varlink interface of
+PID 1 is documented in its manual pages at v4.16.0; the
+`org.freedesktop.systemd1` name that slinit-logind registers is a
+compatibility stub for per-user activation, not a path to the system's
+services,
 [slinit-logind(8)](https://github.com/sunlightlinux/slinit/blob/v4.16.0/doc/man/slinit-logind.8.md),
-lines 35 and 53). systemd uses one action for all of it and passes the unit
-and the verb to the rules as details; a polkit-based candidate below
-would do the same. What is fixed is A1-A12, whichever mechanism meets
-them.
+lines 35 and 53).
+
+systemd uses one action for all of it and passes the unit and the verb
+to the rules as details; a polkit-based candidate below would do the
+same. What is fixed is A1-A12, whichever mechanism meets them.
 
 ## Open questions
 
@@ -263,11 +320,11 @@ them.
   Candidates: a second restricted socket beside `/run/slinit-ro.socket`
   with the grant file, answered by its own loop as that socket is; a
   polkit action, with the service and verb as details as systemd does,
-  checked by a small broker that holds the control socket; a broker service with its own socket and no change to
-  PID 1. The first puts the security boundary in PID 1's code; the
-  second and third keep it out of PID 1 but add a privileged program
-  that has to be right. Who maintains and audits that boundary is the
-  decision.
+  checked by a small broker that holds the control socket; a broker
+  service with its own socket and no change to PID 1. The first puts
+  the security boundary in PID 1's code; the second and third keep it
+  out of PID 1 but add a privileged program that has to be right. Who
+  maintains and audits that boundary is the decision.
 - **Which journal rule (O3).** Entries of granted services only; or also
   entries the reader sent; or per-uid as systemd-journald does for a
   user's own journal. *Responsibility:* it decides what one user may

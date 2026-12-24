@@ -62,6 +62,7 @@ template_of() { # NAME -> prints the source package's name, or nothing
 		if [ "${tmode[$name]}" = 120000 ]; then
 			name=$(git -C "$repo" cat-file -p "${tobj[$name]}" </dev/null)
 			name=${name%/}
+			name=${name#./}
 			continue
 		fi
 		echo "$name"

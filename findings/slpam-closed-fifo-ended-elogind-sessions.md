@@ -28,6 +28,7 @@ case passes with the fix, and the session is gone without it.
 `CreateSession` returns a file descriptor. In slpam v1.10.x the module
 closed it at once, whatever it was
 ([v1.10.3 `src/pam_slinit.c`](https://github.com/sunlightlinux/slpam/blob/v1.10.3/src/pam_slinit.c#L638-L644)).
+
 That is correct for slinit-logind 3.16.0 and later and for systemd v258
 and later, which return a placeholder and end a session when its leader
 exits. It is wrong for any logind older than v258, elogind included.
@@ -41,6 +42,7 @@ is duplicated above stdio, close-on-exec, and not cleaned up at
 end the session. The FIFO is closed after `ReleaseSession`, and also
 when the release cannot reach the bus, since closing it is what ends
 the session for an old logind. A placeholder is closed as before.
+
 `6ffb121`, from a review of the first fix, closes the FIFO for a session
 the daemon reported as `existing`, and when a second open on the same
 handle stores a new one.

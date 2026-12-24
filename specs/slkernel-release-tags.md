@@ -14,6 +14,12 @@ It does not cover the kernel configuration (see
 [../config/slkernel-kernel-config.md](../config/slkernel-kernel-config.md))
 or the contents of the patches ([PATCHES.md][patches]).
 
+> **Update 2026-12-24.** The two links above are pinned to slkernel
+> `199ffbb` (2026-11-22). Both files have been rewritten since; as of
+> `main` `5d64fdd` (2026-12-24) the [README][readme-main] lists every
+> tag up to `n5` and `nf18` with its date, and
+> [PATCHES.md][patches-main] gives its hashes "as of" `nf18`.
+
 ## The specification
 
 Tags are `7.3.0-lowlatency-sunlight-n<N>` on `next` (package
@@ -24,13 +30,26 @@ Checked against the repository:
   (`git cat-file -t <tag>` prints `commit`), each on the commit that
   writes the `localversion` file, and each is reachable from the matching
   branch (`git branch -r --contains <tag>`).
-  *Update 2026-12-02:* two tags have been added since, `n3` and `nf6`,
-  both on commits dated 2026-12-01. Each passes the same checks, read
-  through the GitHub API: `git/ref/tags/<tag>` has object type `commit`
-  (lightweight), `contents/localversion?ref=<tag>` is
-  `-lowlatency-sunlight-n3` and `-nf6`, `contents/Makefile` says
-  `7.3.0`, and `compare/<tag>...next` (`...next-full`) is `behind_by` 0,
-  so each is reachable from its branch.
+
+  > **Update 2026-12-02.** two tags have been added since, `n3` and
+  > `nf6`, both on commits dated 2026-12-01. Each passes the same
+  > checks, read through the GitHub API: `git/ref/tags/<tag>` has
+  > object type `commit` (lightweight),
+  > `contents/localversion?ref=<tag>` is `-lowlatency-sunlight-n3` and
+  > `-nf6`, `contents/Makefile` says `7.3.0`, and `compare/<tag>...next`
+  > (`...next-full`) is `behind_by` 0, so each is reachable from its
+  > branch.
+
+  > **Update 2026-12-24.** "reachable from the matching branch" no
+  > longer holds for `nf1`..`nf13`. The GitHub API's
+  > `compare/<tag>...next-full` gives status `diverged` for each of the
+  > thirteen, with `behind_by` from 5 (`nf1`) to 148 (`nf13`); for
+  > `nf14`..`nf18` it gives `behind_by` 0, and `compare/<tag>...next`
+  > gives `behind_by` 0 for `n1`..`n5`. The [README][readme-main]
+  > ("Versions and tags") gives the reason: the Sunlight patches on
+  > `next-full` were rebuilt by hand for `nf14`, so the branch does not
+  > descend from `nf13`. The thirteen tags themselves are still listed
+  > by `git ls-remote --tags`.
 - At every tag, `git show <tag>:localversion` is
   `-lowlatency-sunlight-<n|nf><N>` and the top of `Makefile` says
   `7.3.0` (`VERSION = 7`, `PATCHLEVEL = 3`, `SUBLEVEL = 0`). The leading
@@ -48,18 +67,21 @@ Checked against the repository:
 - What `nf` stands for is not written down anywhere in the repository.
   "next-full" is the reading the README's branch table supports; treat it
   as that, not as a definition.
-  *Update 2026-12-02:* `next` has now been tagged three times and
-  `next-full` six (`git ls-remote --tags` lists `n1`..`n3` and
-  `nf1`..`nf6`); `n3` and `nf6` share a date, and the numbers still do
-  not correspond.
-  *Update 2026-12-24:* `git ls-remote --tags` lists `n1`..`n5` and
-  `nf1`..`nf18`: `next` has been tagged five times and `next-full`
-  eighteen. The newest two of each series were checked the same way as
-  on 2026-12-02 (`n4`, `n5`, `nf17`, `nf18`): each is lightweight, has
-  its own name in `localversion` and `7.3.0` in `Makefile`, and is
-  reachable from its branch (`behind_by` 0). Their commits are dated
-  2026-12-22 (`n4`), 2026-12-24 (`n5`), 2026-12-23 (`nf17`) and
-  2026-12-24 (`nf18`). `nf7`..`nf16` were not checked for this update.
+
+  > **Update 2026-12-02.** `next` has now been tagged three times and
+  > `next-full` six (`git ls-remote --tags` lists `n1`..`n3` and
+  > `nf1`..`nf6`); `n3` and `nf6` share a date, and the numbers still
+  > do not correspond.
+
+  > **Update 2026-12-24.** `git ls-remote --tags` lists `n1`..`n5` and
+  > `nf1`..`nf18`: `next` has been tagged five times and `next-full`
+  > eighteen. The newest two of each series were checked the same way
+  > as on 2026-12-02 (`n4`, `n5`, `nf17`, `nf18`): each is lightweight,
+  > has its own name in `localversion` and `7.3.0` in `Makefile`, and
+  > is reachable from its branch (`behind_by` 0). Their commits are
+  > dated 2026-12-22 (`n4`), 2026-12-24 (`n5`), 2026-12-23 (`nf17`) and
+  > 2026-12-24 (`nf18`). `nf7`..`nf16` were not checked for this
+  > update.
 
 ### Tags are the only stable name
 
@@ -70,6 +92,13 @@ not reproducible and not a release; the README builds the source tarball
 with `git archive` from the tag for that reason. Anything that records
 "the kernel we shipped" should record the tag, not a branch.
 
+> **Update 2026-12-24.** "twice a day" still holds: at slkernel `main`
+> `5d64fdd`, `.github/workflows/sync-android-mainline.yml` has two
+> `cron` lines, `0 3 * * *` and `0 15 * * *`. The branch tip is less
+> stable than this section says: besides moving forward, `next-full`
+> was replaced once, for `nf14` (see the 2026-12-24 note under the
+> first item of the list above).
+
 ### A tag names a Linux version that will go stale
 
 The tag prefix is `7.3.0` because that was the version of the tree when
@@ -78,6 +107,13 @@ whatever version the tree has then. Nothing in the repository says how
 the prefix is advanced across a Linux release, and the single existing
 example (the tag series has never changed prefix) cannot show it.
 
+> **Update 2026-12-24.** Still so. The top of `Makefile` on both branch
+> tips still says `7.3.0` (`contents/Makefile?ref=next` and
+> `?ref=next-full`, read through the GitHub API), every tag has the
+> `7.3.0` prefix, and the [README][readme-main] lists "choosing or
+> bumping a Linux release" as deliberately out of scope without saying
+> what happens to the prefix.
+
 ## Deliberate divergences
 
 One, made by two patches recorded in [PATCHES.md][patches] (the
@@ -85,10 +121,10 @@ versioning table): `setlocalversion` is patched so that the contents of
 `localversion` end the release string, and so that no `+` follows them.
 (Until 2026-12-05 this paragraph named the second effect only; the table
 had both patches at the pinned commit.)
-Note that
-upstream `setlocalversion` looks for an *annotated* tag matching the
-`localversion` contents; these tags are lightweight, so that lookup does
-not apply and the suffix comes from the file alone.
+
+Note that upstream `setlocalversion` looks for an *annotated* tag
+matching the `localversion` contents; these tags are lightweight, so
+that lookup does not apply and the suffix comes from the file alone.
 
 ## Open questions
 
@@ -97,35 +133,49 @@ not apply and the suffix comes from the file alone.
   a new tag has a new `localversion`, or that the packaging revision
   follows `<N>` as the README says. The slpkgs templates are not in any
   pushed slpkgs branch, so the second part is **not verified**.
-  *Update 2026-11-28:* the templates are now on slpkgs' `next` branch
-  ([`linux-next`][tpl-next], [`linux-next-full`][tpl-next-full]). At
-  `21a8fc3`, `linux-next` has `revision=2`, distfile `...-n2.tar.gz` and
-  `_kernver="7.3.0-lowlatency-sunlight-n2"`; `linux-next-full` has
-  `revision=5`, `...-nf5.tar.gz` and `_kernver` equal to the `nf5` tag.
-  So the current revisions follow `<N>`. Whether earlier revisions did
-  cannot be checked: both templates arrived in slpkgs as one commit,
-  with no history of `n1` or `nf1` .. `nf4`. Nothing enforces the match.
-  *Update 2026-12-02:* at slpkgs `next` [`d081672`][tpl-next-n3],
-  `linux-next` has `revision=3`, distfile `...-n3.tar.gz` and
-  `_kernver="7.3.0-lowlatency-sunlight-n3"`, and
-  [`linux-next-full`][tpl-next-full-nf6] has `revision=6`,
-  `...-nf6.tar.gz` and `_kernver` equal to the `nf6` tag: the revisions
-  still follow `<N>`.
-  *Update 2026-12-24:* they no longer do. At slpkgs `next`
-  [`362e7f2`][tpl-next-n5], `linux-next` has `revision=6`, distfile
-  `...-n5.tar.gz` and `_kernver="7.3.0-lowlatency-sunlight-n5"`, and
-  [`linux-next-full`][tpl-next-full-nf18] has `revision=21`,
-  `...-nf18.tar.gz` and `_kernver` equal to the `nf18` tag. The
-  revision is one ahead of `<N>` in one package and three ahead in the
-  other, so a package revision does not name its tag any more; the
-  tarball name and `_kernver` do. The invariant above is unaffected:
-  in both templates `_kernver` equals the tag the tarball was made
-  from. Where the counts parted was not traced.
+
+  > **Update 2026-11-28.** the templates are now on slpkgs' `next`
+  > branch ([`linux-next`][tpl-next],
+  > [`linux-next-full`][tpl-next-full]). At `21a8fc3`, `linux-next` has
+  > `revision=2`, distfile `...-n2.tar.gz` and
+  > `_kernver="7.3.0-lowlatency-sunlight-n2"`; `linux-next-full` has
+  > `revision=5`, `...-nf5.tar.gz` and `_kernver` equal to the `nf5`
+  > tag. So the current revisions follow `<N>`. Whether earlier
+  > revisions did cannot be checked: both templates arrived in slpkgs
+  > as one commit, with no history of `n1` or `nf1` .. `nf4`. Nothing
+  > enforces the match.
+
+  > **Update 2026-12-02.** at slpkgs `next` [`d081672`][tpl-next-n3],
+  > `linux-next` has `revision=3`, distfile `...-n3.tar.gz` and
+  > `_kernver="7.3.0-lowlatency-sunlight-n3"`, and
+  > [`linux-next-full`][tpl-next-full-nf6] has `revision=6`,
+  > `...-nf6.tar.gz` and `_kernver` equal to the `nf6` tag: the
+  > revisions still follow `<N>`.
+
+  > **Update 2026-12-24.** they no longer do. At slpkgs `next`
+  > [`362e7f2`][tpl-next-n5], `linux-next` has `revision=6`, distfile
+  > `...-n5.tar.gz` and `_kernver="7.3.0-lowlatency-sunlight-n5"`, and
+  > [`linux-next-full`][tpl-next-full-nf18] has `revision=21`,
+  > `...-nf18.tar.gz` and `_kernver` equal to the `nf18` tag. The
+  > revision is one ahead of `<N>` in one package and three ahead in
+  > the other, so a package revision does not name its tag any more;
+  > the tarball name and `_kernver` do. The invariant above is
+  > unaffected: in both templates `_kernver` equals the tag the tarball
+  > was made from. Where the counts parted was not traced.
+
+  > **Update 2026-12-24.** "as the README says" is true of the README
+  > at the pinned `199ffbb` only ("The package version stays `7.3.0`
+  > and its revision follows `<N>`"). The [README][readme-main] at
+  > `main` `5d64fdd` no longer has that sentence; it gives the two
+  > revisions beside their tags (`n5`, revision 6; `nf18`, revision 21)
+  > and its build steps say only to "bump `revision`".
 - Responsibility, not implementation: who decides when `7.3.0` becomes
   the next Linux version, and whether old tags are kept installable.
 
 [readme]: https://github.com/sunlightlinux/slkernel/blob/199ffbb2262230be3186607e14f647cd2af80b06/README.md
 [patches]: https://github.com/sunlightlinux/slkernel/blob/199ffbb2262230be3186607e14f647cd2af80b06/PATCHES.md
+[readme-main]: https://github.com/sunlightlinux/slkernel/blob/5d64fdd0ae4dfd9675d166b02aa617a045414c79/README.md
+[patches-main]: https://github.com/sunlightlinux/slkernel/blob/5d64fdd0ae4dfd9675d166b02aa617a045414c79/PATCHES.md
 [tpl-next]: https://github.com/sunlightlinux/slpkgs/blob/21a8fc38ba87061cb9328e69643749ba6e5f66a6/srcpkgs/linux-next/template
 [tpl-next-full]: https://github.com/sunlightlinux/slpkgs/blob/21a8fc38ba87061cb9328e69643749ba6e5f66a6/srcpkgs/linux-next-full/template
 [tpl-next-n3]: https://github.com/sunlightlinux/slpkgs/blob/d0816728815e1ab09aa555af2d94d74696159e9e/srcpkgs/linux-next/template
