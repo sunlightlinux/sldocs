@@ -261,6 +261,15 @@ Not done:
 - Which sldist commit built the published images, and which slinstaller
   version they carry, was not established.
 
+  > **Update 2026-12-24.** The second half can be read: by
+  > the manifests beside the two images on the mirror (`https://repo-default.ionutnechita.ro/iso/`, version 2026.12.2, built 2026-12-19),
+  > both carry `slinstaller` 2.12.0_1, `slinit` 4.22.0_1,
+  > `sunlight-base` 0.1_8 and `linux-next-full` 7.3.0_17. So a medium
+  > of that version boots the `nf14` kernel and slinit 4.22.0, while
+  > what it installs comes from the mirror at install time. The
+  > manifest does not name the sldist commit; see
+  > [the sldist spec](../specs/sldist-image-builder.md).
+
 [tpl-base]: https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/sunlight-base/template
 [tpl-void-base]: https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/base-system/template
 [tpl-kernel]: https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/linux-next-full/template

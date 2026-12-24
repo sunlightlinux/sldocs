@@ -153,6 +153,12 @@ verified: the ISO build is not in a public repository.
 > `<name>-<version>-<arch>.manifest.json` with every package in the
 > image and its version; none was read for this update, so which
 > slinstaller is on a published ISO is still not verified.
+>
+> Read later the same day: the manifests beside the two images on the mirror (`https://repo-default.ionutnechita.ro/iso/`, version 2026.12.2, built 2026-12-19)
+> both list `slinstaller` 2.12.0_1, with `slinit` 4.22.0_1,
+> `sunlight-base` 0.1_8 and `linux-next-full` 7.3.0_17 (kernel
+> `7.3.0-lowlatency-sunlight-nf14`). That is what the media carry, by
+> their manifests; no medium was booted or installed from.
 
 ### What is still missing
 

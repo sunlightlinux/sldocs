@@ -85,6 +85,12 @@ section 1.
 > ISO images Sunlight offers for download, and whether an ISO built
 > from these definitions was installed from in a VM (sldist's README
 > says its Jenkins job "builds no image"). The item stays open on that.
+>
+> Read later the same day: the two images on the mirror each come with
+> a manifest whose fields are the ones sldist writes, and both list the
+> `slinstaller` package (2.12.0_1). That fits sldist and the package
+> route; it does not prove which tool or commit built them. See
+> [the sldist spec](../specs/sldist-image-builder.md).
 
 ### 4. Drop the elogind package
 

@@ -72,3 +72,18 @@ whatever `go.mod` says; the 2.3.1 changelog and
 say so. Which Go built the slinstaller binary on the current live ISO
 is **not verified** here: neither the ISO build nor the slinstaller
 xbps template is in a pushed repository.
+
+> **Update 2026-12-24.** Both are public now, and the answer can be
+> read. The template is on slpkgs `next`
+> ([`srcpkgs/slinstaller/template`](https://github.com/sunlightlinux/slpkgs/blob/0a8f65ab16ec40d496421138f7453543ea365dbe/srcpkgs/slinstaller/template),
+> 2.12.0_1) and the ISO build is
+> [sldist](https://github.com/sunlightlinux/sldist/tree/0ea77f32c09cc491ff5c80aa5c0830123736371b),
+> whose live images install that package. The manifests of the two
+> images published on the mirror (version 2026.12.2, built 2026-12-19)
+> list `slinstaller` 2.12.0_1. The package of that version on the
+> mirror (`slinstaller-2.12.0_1.x86_64.xbps`, sha256 `41020a44...`,
+> read on this date) holds a binary that `go version` reports as built
+> with go1.27.5, the version this finding's fix names. The binary was
+> taken from the package, not from an ISO; that the ISO holds the same
+> file follows from the manifest's version and was not checked by
+> opening an image.

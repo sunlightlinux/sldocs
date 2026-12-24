@@ -16,7 +16,7 @@ Plain Markdown with no code, build or tests, checked out at `docs/` by the
 
 | Project | Details |
 |---------|---------|
-| Covers | slinit, slpam, slinstaller, slkernel and slpkgs, the base system as a whole, and the distribution's workloads. slxbps, sldist and ci have no document of their own yet; each document names the releases it was checked against, so this page does not (first content: 2026-11-28) |
+| Covers | slinit, slpam, slinstaller, slxbps, sldist, slkernel, slpkgs and ci, the base system as a whole, and the distribution's workloads. Each document names the releases it was checked against, so this page does not (first content: 2026-11-28) |
 | Contents | Six document kinds, one directory each: requirements, specs, plans, config, ai, findings (see [Layout](#layout)) |
 | Checks | Form, links and pinning on every push to `main` and every pull request, by [check-docs](.github/workflows/check-docs.yml); statements against the code twice a week, as advice, by [check-drift](.github/workflows/check-drift.yml). See [Checks](#checks) |
 | Not checked | Whether a claim is true: the script checks form, links and pinning, the reviewer reads the evidence |
@@ -58,6 +58,9 @@ findings about defects that have not yet shipped a fix.
 | **slinstaller** | [boots slinit](requirements/slinstaller-installed-system-boots-slinit.md), [Sunlight mirror](requirements/slinstaller-target-updates-from-sunlight-mirror.md) | [install pipeline](specs/slinstaller-install-pipeline.md) | | | [4 findings](#findings) |
 | **slkernel** | | [release tags](specs/slkernel-release-tags.md) | | [kernel config](config/slkernel-kernel-config.md) | |
 | **slpkgs** | [mirror not behind next](requirements/slpkgs-mirror-not-behind-next.md) | | | | |
+| **slxbps** | | [the xbps tools in Go](specs/slxbps-package-tools.md) | | | |
+| **sldist** | | [image builder](specs/sldist-image-builder.md) | | | |
+| **ci** | | [package build pipeline](specs/ci-package-build-pipeline.md) | | | |
 
 ### Distribution
 
