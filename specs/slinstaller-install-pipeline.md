@@ -129,6 +129,20 @@ After the last stage a full run unmounts the target (`finish`); a run
 staged with `--through` leaves it mounted for inspection. After each
 stage the config's `stage-hooks` for that stage run.
 
+*Update 2026-12-24:* the table is short by one stage since v2.11.0
+([e9e7a80](https://github.com/sunlightlinux/slinstaller/commit/e9e7a80)).
+At [v2.12.0](https://github.com/sunlightlinux/slinstaller/blob/v2.12.0/pkg/controller/controller.go)
+`allStages()` ends with a thirteenth entry, `verify` (12), after
+`post-install`; the twelve above are unchanged in name and order. Per
+slinstaller's CHANGELOG (2.11.0), `verify` runs no command: it reads the
+boot chain back from the target (the loader on the ESP, the default
+GRUB entry, its kernel and initramfs, its `root=UUID=` against the
+fstab, its `init=`) and fails an install that could not boot.
+`--through` and `--resume-from` accept `verify`, and `stage-hooks`
+cannot follow it, so "after each stage" above holds for the first
+twelve only. The checks themselves were not read against the code for
+this update.
+
 Control transitions:
 
 - **Failure** in any stage: best-effort cleanup (the target's own
@@ -156,6 +170,16 @@ Control transitions:
   `usr/local/lib/slinit.d` (`bootsSlinit`), unless the config lists
   that argument under `kernel-arguments: remove` or adds an `init=` of
   its own (the kernel takes the last `init=`).
+  *Update 2026-12-24:* since v2.12.0
+  ([27d5607](https://github.com/sunlightlinux/slinstaller/commit/27d5607))
+  there is a third exception, and it is the common case: nothing is
+  appended where the target's `/sbin/init` is already slinit
+  (`initIsSlinit`: the same file as `/usr/bin/slinit` through the
+  target's own links), as on a default install, where the
+  `slinit-services` package provides it. The CHANGELOG (2.12.0) gives
+  the reason: an `init=/usr/bin/slinit` there would outlast a switch of
+  that alternative to another init. Where `/sbin/init` is another
+  program the argument is appended as before.
 - **The Sunlight mirror** is layered ahead of Void for the install and
   recorded in the target, for the reasons in
   [the requirement](../requirements/slinstaller-target-updates-from-sunlight-mirror.md).

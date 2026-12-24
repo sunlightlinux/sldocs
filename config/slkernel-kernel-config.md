@@ -23,6 +23,22 @@ kernel gets is therefore whatever `olddefconfig` chooses; the
 configuration step was not run against `nf7`, so the value is not
 recorded here.
 
+*Update 2026-12-24:* the two packages no longer share one input file, so
+"byte-identical" below and the table's "In the file" column describe
+`21a8fc3` only. At slpkgs `next` `362e7f2`, whose templates build `n5`
+and `nf18`, [the `linux-next` file][dotconfig-n5] is blob `fa8e801` and
+still begins "Linux/x86_64 6.18.32 Kernel Configuration";
+[the `linux-next-full` file][dotconfig-nf18] is blob `6d9c21c`, begins
+"Linux/x86_64 7.3.0 Kernel Configuration", and `diff` of the two prints
+6231 changed lines. Of the symbols in the table, the `linux-next-full`
+file now has `CONFIG_PREEMPT=y` and no `CONFIG_PREEMPT_VOLUNTARY` line,
+`CONFIG_HZ=858` (the `linux-next` file keeps `1000`) and
+`CONFIG_EFIVAR_FS=m` (`y` in the `linux-next` file); the others are as
+the table gives them in both. So for `linux-next-full` the file is no
+longer Void's 6.18 one with a line changed. The configuration step was
+not re-run against any tag after `nf5`: what `olddefconfig` makes of
+either file today is not recorded here.
+
 **Status: this document gives the configuration's source, not a copy of
 it.** The `.config` is a file in slpkgs, published on its `next` branch
 on 2026-11-28; until then it was on no public branch, and the first
@@ -119,6 +135,12 @@ Check a symbol in the `olddefconfig` result, not in the file.
 ## What was tried and rejected
 
 Nothing about the kernel configuration is recorded in the repositories.
+*Update 2026-12-24:* that is no longer so for `next-full`: slkernel's
+[PATCHES.md][patches-main] lists a patch that adds a configuration
+file to the kernel tree, `sunlight/gcc/config-sunlight-lowlatency`
+(`816e3b5`), and describes it. Whether the slpkgs file for
+`linux-next-full` was made from it was not checked. The README sentence
+quoted next is still in the [README][readme-main].
 The README ends with "A dedicated Sunlight config, in place of the
 adapted Void one, is still to come", which makes the present
 configuration a stopgap by the project's own account; that it is
@@ -157,3 +179,7 @@ to a run someone can repeat, not to this file.
 [patches-nf7]: https://github.com/sunlightlinux/slkernel/blob/1595a33799c001996ff7f7f3e89d670d755db203/PATCHES.md
 [dotconfig-nf7]: https://github.com/sunlightlinux/slpkgs/blob/1458fe54e3dc4ebfbe657f61f3496f9fcd33ce42/srcpkgs/linux-next-full/files/x86_64-dotconfig
 [dotconfig]: https://github.com/sunlightlinux/slpkgs/blob/21a8fc38ba87061cb9328e69643749ba6e5f66a6/srcpkgs/linux-next/files/x86_64-dotconfig
+[dotconfig-n5]: https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/linux-next/files/x86_64-dotconfig
+[dotconfig-nf18]: https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/linux-next-full/files/x86_64-dotconfig
+[patches-main]: https://github.com/sunlightlinux/slkernel/blob/08bad4b6759121a7a3432a1ed905e609f9b443ee/PATCHES.md
+[readme-main]: https://github.com/sunlightlinux/slkernel/blob/08bad4b6759121a7a3432a1ed905e609f9b443ee/README.md

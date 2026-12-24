@@ -52,6 +52,14 @@ Checked against the repository:
   `next-full` six (`git ls-remote --tags` lists `n1`..`n3` and
   `nf1`..`nf6`); `n3` and `nf6` share a date, and the numbers still do
   not correspond.
+  *Update 2026-12-24:* `git ls-remote --tags` lists `n1`..`n5` and
+  `nf1`..`nf18`: `next` has been tagged five times and `next-full`
+  eighteen. The newest two of each series were checked the same way as
+  on 2026-12-02 (`n4`, `n5`, `nf17`, `nf18`): each is lightweight, has
+  its own name in `localversion` and `7.3.0` in `Makefile`, and is
+  reachable from its branch (`behind_by` 0). Their commits are dated
+  2026-12-22 (`n4`), 2026-12-24 (`n5`), 2026-12-23 (`nf17`) and
+  2026-12-24 (`nf18`). `nf7`..`nf16` were not checked for this update.
 
 ### Tags are the only stable name
 
@@ -103,6 +111,16 @@ not apply and the suffix comes from the file alone.
   [`linux-next-full`][tpl-next-full-nf6] has `revision=6`,
   `...-nf6.tar.gz` and `_kernver` equal to the `nf6` tag: the revisions
   still follow `<N>`.
+  *Update 2026-12-24:* they no longer do. At slpkgs `next`
+  [`362e7f2`][tpl-next-n5], `linux-next` has `revision=6`, distfile
+  `...-n5.tar.gz` and `_kernver="7.3.0-lowlatency-sunlight-n5"`, and
+  [`linux-next-full`][tpl-next-full-nf18] has `revision=21`,
+  `...-nf18.tar.gz` and `_kernver` equal to the `nf18` tag. The
+  revision is one ahead of `<N>` in one package and three ahead in the
+  other, so a package revision does not name its tag any more; the
+  tarball name and `_kernver` do. The invariant above is unaffected:
+  in both templates `_kernver` equals the tag the tarball was made
+  from. Where the counts parted was not traced.
 - Responsibility, not implementation: who decides when `7.3.0` becomes
   the next Linux version, and whether old tags are kept installable.
 
@@ -112,3 +130,5 @@ not apply and the suffix comes from the file alone.
 [tpl-next-full]: https://github.com/sunlightlinux/slpkgs/blob/21a8fc38ba87061cb9328e69643749ba6e5f66a6/srcpkgs/linux-next-full/template
 [tpl-next-n3]: https://github.com/sunlightlinux/slpkgs/blob/d0816728815e1ab09aa555af2d94d74696159e9e/srcpkgs/linux-next/template
 [tpl-next-full-nf6]: https://github.com/sunlightlinux/slpkgs/blob/d0816728815e1ab09aa555af2d94d74696159e9e/srcpkgs/linux-next-full/template
+[tpl-next-n5]: https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/linux-next/template
+[tpl-next-full-nf18]: https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/linux-next-full/template

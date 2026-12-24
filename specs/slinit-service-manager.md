@@ -189,3 +189,8 @@ and are not listed above.
   half" at v4.14.1; the count it rests on, in
   [doc/features.md](https://github.com/sunlightlinux/slinit/blob/v4.14.1/doc/features.md),
   is 297 curated of 486 there, which leaves 189, nearer two fifths.
+  *Update 2026-12-24:* at v4.23.1 the README says "about three in five"
+  traced, and
+  [doc/features.md](https://github.com/sunlightlinux/slinit/blob/v4.23.1/doc/features.md)
+  counts 312 curated of 501: the same 189 untraced, of fifteen more
+  names.

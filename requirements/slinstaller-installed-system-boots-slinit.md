@@ -34,6 +34,11 @@ Checkable on the installed machine:
 - `cat /proc/1/comm` prints `slinit`;
 - `/proc/cmdline` carries `init=/usr/bin/slinit` (unless the config
   removed it on purpose, see the spec);
+  *Update 2026-12-24:* not on a default install since slinstaller
+  v2.12.0, which adds no `init=` where the installed `/sbin/init` is
+  slinit already (see the spec's update of the same date). There the
+  check is that `/sbin/init` resolves to `/usr/bin/slinit`; the first
+  check, `/proc/1/comm`, is unchanged and is the one that decides.
 - the firmware boot entry the installer registered is the one that
   booted (`efibootmgr -v`).
 
