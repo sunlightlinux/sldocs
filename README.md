@@ -53,7 +53,7 @@ findings about defects that have not yet shipped a fix.
 
 | | requirements | specs | plans | config | findings |
 |---|---|---|---|---|---|
-| **slinit** | [task limits](requirements/slinit-pid1-survives-task-limits.md), [signals](requirements/slinit-pid1-survives-signals.md), [LTS fixes only](requirements/slinit-lts-fixes-only.md) | [service manager](specs/slinit-service-manager.md), [agent interface](specs/slinit-agent-interface.md) | [4.0 LTS and 4.1](plans/release-slinit-4x-lts.md) | | [10 findings](#findings) |
+| **slinit** | [task limits](requirements/slinit-pid1-survives-task-limits.md), [signals](requirements/slinit-pid1-survives-signals.md), [LTS fixes only](requirements/slinit-lts-fixes-only.md) | [service manager](specs/slinit-service-manager.md), [agent interface](specs/slinit-agent-interface.md) | [4.0 LTS and 4.1](plans/release-slinit-4x-lts.md) | | [11 findings](#findings) |
 | **slpam** | [login without elogind](requirements/slpam-login-without-elogind.md) | [login sessions over login1](specs/slpam-login-session-architecture.md) | [dropping elogind](plans/slpam-dropping-the-elogind-package.md) | | [4 findings](#findings) |
 | **slinstaller** | [boots slinit](requirements/slinstaller-installed-system-boots-slinit.md), [Sunlight mirror](requirements/slinstaller-target-updates-from-sunlight-mirror.md) | [install pipeline](specs/slinstaller-install-pipeline.md) | | | [4 findings](#findings) |
 | **slkernel** | | [release tags](specs/slkernel-release-tags.md) | | [kernel config](config/slkernel-kernel-config.md) | |
@@ -98,6 +98,7 @@ fix is in a released tag, named in its header.
 - [Ctrl+Alt+Del killed PID 1: the shutdown signals were claimed 1600 lines into main](findings/slinit-pid1-signals-claimed-late.md)
 - [protect-proc changed the host's /proc: procfs options belong to the superblock](findings/slinit-protect-proc-remounted-host-proc.md)
 - [PID 1's reaper took children before their waiters did: lost exit codes and a failing service reported STARTED](findings/slinit-reaper-stole-exit-statuses.md)
+- [slinit died at start in a rootless container: a finite RLIMIT_NPROC taken for a pids limit that had been read](findings/slinit-rlimit-nproc-taken-for-a-pids-limit.md)
 - [Hardening silently missing: slinit-runner set per-thread state and exec'd from another thread](findings/slinit-runner-exec-thread-not-locked.md)
 - [Concurrent setenv killed PID 1, and the suite that would have run it stopped halfway, silently](findings/slinit-setenv-map-race-killed-pid1.md)
 - [90-second shutdown: a soft dependency counted twice, because slinit's queue is FIFO and dinit's is LIFO](findings/slinit-soft-dependency-counted-twice.md)
