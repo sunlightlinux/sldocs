@@ -19,6 +19,15 @@ left out and why, and the order in which the rest could follow.
 > tables of what was left out no longer hold; the note under step 3
 > has the detail. Still nothing released.
 
+> **Update 2026-12-26, night.** `lts/v4.0` is at `82cc617b`, 205
+> commits over v4.0.6: steps 4 and 5 below were worked through, each
+> fix rewritten for the line or left out with its reason, and the man
+> pages' version numbers of step 2 were set to 4.0.7. The line's
+> [CHANGELOG.md](https://github.com/sunlightlinux/slinit/blob/82cc617b4a1fedffafb34f2aebb6e8cd640ff100/CHANGELOG.md)
+> lists the behaviour changes of each batch in its introduction; there
+> are five batches now. The notes under steps 4 and 5 have the detail.
+> Still nothing released.
+
 The rules for the line are in slinit's own STABILITY.md and SECURITY.md
 and in [the 4.0 LTS release plan](release-slinit-4x-lts.md); the
 requirement the line is held to is
@@ -272,6 +281,42 @@ read PID 1's name as "slinit" where the 4.0 line, booted through
    - `caa378ac` is bound to a feature added after 4.0 and has no 4.0
      form yet.
 
+   > **Update 2026-12-26.** Worked through on the night of 2026-12-25.
+   > A fix went in only if a test first showed the defect on 4.0, and
+   > only if it could be had in about 400 lines without a package of
+   > `main`'s.
+   >
+   > *On the line:* `095adcd9` and `42d1f122` (`socket-listen`), with
+   > `134114fc` brought first as what they stand on; `d35b9dce`,
+   > `64a37e47` and `e28005bc` (`dynamic-user`, `namespace-user`);
+   > `2eb92c1e` and the four of `e4026d5a`; `77cf35f0` and `5440f77e`
+   > (completion; run with bash only, zsh and fish were not installed).
+   >
+   > *Narrower on 4.0 than the triage said:* `2eb92c1e`. Plain
+   > `delegate` with `run-as` is not exposed here, because
+   > `cgroup.freeze` stays root's; only an explicit `cgroup` inside a
+   > tree another user controls is.
+   >
+   > *Not on the line:* `0bbe3569` and `5dd5f543`, with `2f836010` and
+   > `d4fb905b`. Both defects were reproduced on 4.0 (a tmpfs and a
+   > bind landing on a directory of root's through a user's link; a
+   > submount left writable in 7 of 300 starts while two directories
+   > are exchanged). The four commits are about 1450 lines without
+   > tests, the first alone refuses setups that work on 4.0.6, and
+   > `main` needed some ten more commits to get them right, one of
+   > which repairs a case where the first fix started the service with
+   > nothing applied. What 4.0 would need is `main`'s end state, two
+   > blocks of 1500 to 2000 lines together; that was not done in a
+   > night run. Until it is, these are two known issues of the line: a
+   > `run-as` user can redirect a sandbox mount with a link in a
+   > directory it owns, and can leave a mount below a read-only tree
+   > writable. `caa378ac` was not looked at again.
+   >
+   > *To follow up:* `main` corrected `d35b9dce` six times afterwards;
+   > one of those (`08008dcd`) is about a UID released when the cgroup
+   > cannot be read. An audit of later corrections for everything on
+   > the line was started the same night.
+
 5. **The PID 1 fixes that need a rewrite.** Each is its own piece of
    work; grouped by what must be done as one:
    - the shutdown group `5db1aa0e` and `1bb5d200`: swap turned off
@@ -294,6 +339,45 @@ read PID 1's name as "slinit" where the 4.0 line, booted through
      `90f80c27`, `44e33757`;
    - `6557332a` only after an audit of what holds the 4.0 loop for
      more than a minute.
+
+   > **Update 2026-12-26.** Worked through on the night of 2026-12-25,
+   > under the same two conditions as step 4.
+   >
+   > *On the line:* the shutdown group, as a batch of its own so that it
+   > can be reverted alone: `f193c388` first (the rounds need `/proc`,
+   > `/sys` and `/dev` to stay), `5db1aa0e` rewritten on 4.0's unmount
+   > pass, and `1bb5d200` with `5e2788ec`, which no table of the triage
+   > had and which holds the code `1bb5d200` uses. Left out of
+   > `5db1aa0e`: the read-only remount before each unmount, which
+   > stands on `d3142b55`, and the changes for containers. Also on the
+   > line: `90f80c27` (only the action fired before the loop; a machine
+   > with `failure-action = reboot` on a boot service that cannot start
+   > now reboots, as configured), `422a54da`, `4b98d4ee` (a `tty-path`
+   > service no longer waits for carrier; no real serial line was
+   > tried), `44e33757`, and of `f800231e` only the half that kept a
+   > stop-command from running as slinit's own user.
+   >
+   > *Not on the line:* the look-ups that hold up slinit (`f800231e`'s
+   > other half, `938f43d1`, `9053b8ea`). `main` moves them off the
+   > lock through hooks that only one service type has on 4.0. What
+   > was written instead bounds each look-up to 30 seconds under the
+   > lock; it turns a start that was slow into one that fails, is a
+   > design `main` does not have, and was kept as a branch for a
+   > decision, not put on the line. `156ce62f`: a name in
+   > `socket-listen` held the lock 40 seconds with a resolver that
+   > does not answer; a bound does not help there. `ba5bcc40` with
+   > `d7047f67`: the defect could not be shown on 4.0, which has no
+   > Varlink, and the fix can drop ordinary signals. `5f86e1a4` and
+   > `87945fc7` (crashguard) and `6557332a` were not attempted.
+   >
+   > *How it was checked:* each batch with `go vet`, the unit tests
+   > with the race detector (102 packages) and the container suite (34
+   > of 34) before it was pushed, then GitHub Actions: runs
+   > 51852176480 on `c9d28825` and 51854090281 on `82cc617b`, every
+   > job passed, the functional VM suite among them. The shutdown
+   > changes were never run on a real machine: no loop device, swap
+   > file, md array or iSCSI root was behind any test, only fakes and
+   > the functional VMs.
 
 6. **B, then C.** 132 B rows with a small conflict, 80 that need a
    rewrite, 33 not settled; 217 C rows. None has been looked at a
