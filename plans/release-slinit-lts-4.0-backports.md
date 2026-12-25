@@ -1,0 +1,289 @@
+# slinit 4.0 LTS: the fixes brought over from main, and what is still to bring
+
+**Status:** active · **Horizon:** the next 4.0.x release (4.0.7, not
+cut, no date set) for steps 1 and 2; no date for the rest.
+
+State as of 2026-12-25. On that day `lts/v4.0` went from three commits
+over v4.0.6 to 170: 161 fixes from `main` (releases 4.1.0 to 4.24.0)
+plus their changelog and test corrections. Nothing of it is released:
+`release/v4.0` is still at `804884f`, the commit v4.0.6 names, and no
+4.0.7 exists. This document records how the 161 were chosen, what was
+left out and why, and the order in which the rest could follow.
+
+The rules for the line are in slinit's own STABILITY.md and SECURITY.md
+and in [the 4.0 LTS release plan](release-slinit-4x-lts.md); the
+requirement the line is held to is
+[fixes only](../requirements/slinit-lts-fixes-only.md). What is on the
+line, entry by entry, is in its
+[CHANGELOG.md, under Unreleased](https://github.com/sunlightlinux/slinit/blob/03980aeb9a0e9ebd55fc879ec387c41ff8237021/CHANGELOG.md).
+This document does not restate those entries.
+
+## Goal
+
+A 4.0.7 that carries the fixes `main` has made since 2026-11-28 to
+defects 4.0 also has, with every behaviour change it brings named, and
+a known list of what it still lacks.
+
+## How the fixes were chosen
+
+`main`'s CHANGELOG from 4.1.0 to 4.24.0 was read in eleven slices, one
+agent per slice. For each entry under *Security* and *Fixed* the agent
+looked for the code on the 4.0 line, read it where the fix touched it,
+found the commit on `main`, and tried `git cherry-pick -n` on the line
+for the security entries and the gravest ones. Each entry got a
+severity:
+
+- **A**: security; PID 1 dies, hangs or stops reaping; the machine
+  does not boot or shut down; data loss; a service reported up when it
+  is down, or the reverse.
+- **B**: a misbehaviour met in normal use of a 4.0 feature.
+- **C**: cosmetic, a rare corner, tests or documentation only.
+
+1038 entries were read; 682 were judged to apply to 4.0. By severity
+and by how the patch met the line:
+
+| | applies clean | small conflict | needs a rewrite | not settled |
+|---|---|---|---|---|
+| A | 23 | 51 | 24 | 1 |
+| B | 104 | 132 | 80 | 33 |
+| C | 69 | 98 | 50 | 17 |
+
+The other 356 were judged not to apply (the code came after 4.0, the
+defect was introduced after 4.0, or the entry is a behaviour change
+filed under *Changed*) or were left unsettled; 46 of the unsettled
+ones are in the second half of 4.22.0, where the code exists on 4.0
+but the defect was not confirmed there.
+
+The rows themselves, one per applicable entry with the commit on `main`
+and the place in the 4.0 source, are kept as the agents wrote them:
+[s01](release-slinit-lts-4.0-backports/s01.md) (4.1.0 to 4.13.0),
+[s02](release-slinit-lts-4.0-backports/s02.md) (4.14.0 to 4.17.4,
+without 4.15.0),
+[s03](release-slinit-lts-4.0-backports/s03.md) (4.15.0),
+[s04](release-slinit-lts-4.0-backports/s04.md) (4.18.0),
+[s05](release-slinit-lts-4.0-backports/s05.md) (4.18.1 to 4.20.0),
+[s06](release-slinit-lts-4.0-backports/s06.md) (4.21.0, 4.21.1),
+[s07](release-slinit-lts-4.0-backports/s07.md) and
+[s08](release-slinit-lts-4.0-backports/s08.md) (4.22.0),
+[s09](release-slinit-lts-4.0-backports/s09.md) (4.23.0, 4.23.1),
+[s10](release-slinit-lts-4.0-backports/s10.md) and
+[s11](release-slinit-lts-4.0-backports/s11.md) (4.24.0 and what was
+unreleased after it).
+
+These counts are the agents' triage, not a measurement. Two of the 51
+"small conflict" A rows turned out wrong when the fix was actually
+adapted and run on the line:
+
+- `bf0e632c` (a systemd unit whose `User=` expands to nothing ran as
+  root): on 4.0 `User=%i` is taken literally and the start is refused,
+  so nothing runs as root. The triage had counted the fix's test
+  failing on 4.0 as proof; it fails there because the unit loads, and
+  the refusal comes at start.
+- `bf98f207` (a FIFO in the place of an `env-dir` blocks PID 1): 4.0
+  reads the directory with `os.ReadDir`, which does not block on a
+  FIFO. Only the `pkg/pathwatch` half of the commit fixes something on
+  4.0.
+
+The rows of the table that were not acted on (all of B and C beyond
+"applies clean" for B, every "rewrite") have had no such second look.
+
+## What is on the line
+
+Two batches, both on 2026-12-25. Each commit keeps its author and date
+and names its origin with `(cherry picked from commit ...)`.
+
+**First batch, 107 fixes.** The A and B rows that apply clean, taken
+one by one in `main`'s order; a pick stayed only if no source file
+conflicted and the tree built and vetted. Of 119 tried, eleven did not
+stay and one was reverted after CI:
+
+| commit on main | why it is not on the line |
+|---|---|
+| `08a684ab` | source conflict |
+| `25656cbc` | applies, does not build on 4.0 |
+| `9cca2919` | nothing left to apply on 4.0 but the changelog |
+| `68ef5a86` | source conflict |
+| `5f25bb32` | needs `68ef5a86`, or it leaks descriptors in PID 1 |
+| `c93a0f90`, `9b3e637a`, `f518f8c8`, `6e42e89e` | their own tests fail on 4.0 |
+| `7702dcdc` | its test needs `f518f8c8` |
+| `a351ddbc` | behaviour change (journal files removed at the first start), not security |
+| `30a5fdda` | its functional case fails on 4.0 before it reaches the fix; reverted as `25c5714f` |
+
+**Second batch, 54 fixes.** The A rows with a small conflict, adapted
+by hand by six agents, one area each (shutdown and crash path; the
+service state machine; process launching, descriptors and logs; links
+planted by a service's user; the sandbox; logind, tmpfiles, watchdog,
+journal). Each commit ends with a paragraph `On lts/v4.0:` that says
+what differs from the commit on `main`. Several are partial. Of the 63
+commits the 51 rows name, nine are not on the line:
+
+| commit on main | why it is not on the line |
+|---|---|
+| `ef68ca08` | passes the service's directories to the runner by path, which `main` later found unsafe (`cb1a9240`); 4.0 does not have that hole now |
+| `f9e29489` | changes what a stop does to `exit-type = cgroup`; first of seven commits on `main`, the other six not brought; not security |
+| `d3142b55` | behaviour change, not security; worse on 4.0, which still unmounts `/dev`, `/run`, `/proc`, `/sys` in that pass |
+| `dedacb32`, `156ce62f`, `53be80fb` | rewrites of the sd_notify descriptor path, the socket-open path and the log path |
+| `6557332a` | assumes no step of the main loop takes a minute; on 4.0 `runPreShutdown` holds it for up to 90 s |
+| `bf0e632c` | the defect is not in 4.0 (above) |
+| `03a056a8` | switch-root; its tests could not be shown failing before the change, since the old code deletes the root before the move |
+
+What was run before the line was left where it is, at `03980aeb`:
+`go vet ./...`; the unit tests with the race detector; the container
+suite under Docker, 34 of 34; and GitHub Actions run 51830599698 on
+`03980aeb`, which passed in every job (unit, container under Docker
+and Podman, fuzz, perf, the VM image, eight functional shards). Two
+earlier runs on the day failed and were corrected by new commits, not
+by rewriting the branch: a functional case that came with `30a5fdda`,
+and, after the second batch, a load-sensitive test whose repair on
+`main` (`78c957f7`) had not been picked, with a functional case that
+read PID 1's name as "slinit" where the 4.0 line, booted through
+`/sbin/init`, says "init".
+
+## Order of work, and why that order
+
+1. **Decide what 4.0.7 may change, before cutting it.** The second
+   batch brings six changes a working 4.0.6 setup can notice, listed
+   at the top of the line's CHANGELOG: console shells are `sulogin`
+   only; a service directory, log file or `lock-file` behind a link
+   the service's user could have planted is refused; a `dynamic-user`
+   service gets its UID from its name and its directories belong to
+   root while it is stopped; `temporary-filesystem` mounts are mode
+   0755 without `mode=`; a capability outside
+   `capability-bounding-set` is not passed on; `slinit-logind` refuses
+   a seat name not of the form `seat[A-Za-z0-9_-]*`. All six came with
+   security fixes, which SECURITY.md promises to the line; all six
+   also go against
+   [fixes only](../requirements/slinit-lts-fixes-only.md), as the
+   exceptions of v4.0.3 and v4.0.4 did. This comes first because it
+   decides whether step 2 is a patch release or needs commits taken
+   back out, and taking one out is cheap only while nothing is
+   released.
+
+2. **Close what was not tested, then cut.** Two things reached the
+   line unexercised: the logind change against slpam's own suite (the
+   seat-name refusal answers `NoSuchSeat` to pam_slinit; the original
+   commit's "76 end-to-end cases pass" was said of `main`, not of this
+   cut), and the hardware watchdog change `b38448be` on a real device.
+   The `dynamic-user` series, about 1900 lines, has unit tests and the
+   functional suite behind it but no run aimed at it on 4.0. After
+   that: `lts/v4.0` into `release/v4.0`, the CHANGELOG cut there, the
+   tag, as the release plan describes. The man pages brought over say
+   "since 4.15.0", "since 4.18.0" and "since 4.22.0" in places and
+   "until 4.0.6" in others; they want 4.0 numbers before the cut.
+
+3. **The fixes that wait for a companion.** Cheap once the pair is
+   taken together, wrong if taken apart:
+   - `ef68ca08` with `cb1a9240` and its three follow-ups
+     (`protect-system = strict` leaves `/run` writable on 4.0 today);
+   - `5f25bb32` with `68ef5a86` (a journal sender named by a reused
+     pid);
+   - `03a056a8`, ready as a patch, once its tests can be run against
+     the old `switchroot.go` somewhere a deleted root does no harm.
+
+4. **The security fixes that need a rewrite.** In this order because
+   the later ones stand on the earlier:
+   - `0bbe3569`, then `5dd5f543`: a service's user redirects the
+     sandbox's mounts with a symlink (a tmpfs or bind over `/etc`),
+     and a mount below a read-only tree is left writable by a rename.
+     4.0 mounts by path, as root.
+   - `095adcd9`, `42d1f122`: `socket-listen` follows a service user's
+     link. The log-file and lock-file halves of the same series are on
+     the line; the socket half is not.
+   - `2eb92c1e`: the user of a delegated service (`delegate` with
+     `run-as`) can freeze the cgroup PID 1 forks into.
+   - `d35b9dce`, `64a37e47`: two more `dynamic-user` holes, to go on
+     top of the series now on the line.
+   - `e28005bc` (`namespace-user`), `e4026d5a` and its three
+     companions (bounds on what cleaning up after a service may cost),
+     `77cf35f0` and `5440f77e` (bash completion runs what a service
+     name says).
+   - `caa378ac` is bound to a feature added after 4.0 and has no 4.0
+     form yet.
+
+5. **The PID 1 fixes that need a rewrite.** Each is its own piece of
+   work; grouped by what must be done as one:
+   - the shutdown group `5db1aa0e` and `1bb5d200`: swap turned off
+     before the unmounts, a single unmount pass, loop devices not
+     detached, mdmon and iscsid killed with the rest. Two parts of it
+     (`e29b954b`, `3cd9f3cc`) are on the line already, adapted to
+     stand alone;
+   - `5f86e1a4` and `87945fc7`: a panic on any goroutine but main ends
+     PID 1 with nothing synced. On `main` this is `internal/crashguard`,
+     74 files. The second batch replaced `crashguard.Go` with a plain
+     `go` in every fix that used it, so bringing crashguard later means
+     going back over those;
+   - `f800231e` with `938f43d1`, `9053b8ea` and `156ce62f`: a lookup
+     that gets no answer (a user name, a path on NFS, a mount-point
+     check, DNS for `socket-listen`) holds up all of slinit;
+   - `4b98d4ee` (`tty-path` on a serial line without carrier blocks
+     every start and stop), `422a54da` (removing a runtime directory
+     deletes what is mounted inside it), `ba5bcc40` with `d7047f67`
+     (logind stops every login while the bus daemon does not read),
+     `90f80c27`, `44e33757`;
+   - `6557332a` only after an audit of what holds the 4.0 loop for
+     more than a minute.
+
+6. **B, then C.** 132 B rows with a small conflict, 80 that need a
+   rewrite, 33 not settled; 217 C rows. None has been looked at a
+   second time. Last because nothing here is security or PID 1, and
+   because each adapted commit moves the line further from `main` (see
+   the risks).
+
+## What is deliberately not in scope
+
+- Features, and fixes to code 4.0 does not have: the eleven commands
+  that exist only on `main`, Varlink, the `systemctl`-style verbs, the
+  directives added since 4.1.0.
+- Behaviour changes that are not security fixes, however small. Three
+  were turned away on that ground (`a351ddbc`, `f9e29489`, `d3142b55`).
+- Cutting 4.0.7, and anything on `release/v4.0`. Both are the owner's.
+- Rewording the brought-over CHANGELOG entries. They are `main`'s
+  words with the release and commit they came from; an entry of the
+  second batch may describe more than the line received, and points at
+  the commit that says what differs.
+- Backports to anything older than 4.0.
+
+## Known risks
+
+- **The triage is not a measurement.** Two A rows of 51 were wrong
+  when run (above). The same share among the rows not yet acted on
+  would mean dozens of entries listed as applying that do not, and
+  nothing says the error runs only that way: an entry judged "not
+  applicable" was never run at all.
+- **A fix that is on the line and wrong.** 54 commits were adapted by
+  hand in code that runs as PID 1. For each, the fix's test was seen
+  failing without the change, but not always against the old code:
+  where the new tests do not compile against it, "without the change"
+  was the new code with the fix logic taken out (six of the eight
+  commits in the process group, by its own report; the other groups
+  used the same method in places and were not counted). For two of the
+  `dynamic-user` commits, the ones adapted from `bfc6f8ec` and
+  `5528370e`, not every new test was shown to fail.
+- **The line no longer takes `main`'s patches as they are.** Before
+  2026-12-25 a later fix either applied to 4.0 or did not. Now 54
+  commits differ from their originals, several are partial, and
+  `crashguard.Go` is a plain `go` wherever a fix used it. A fix made
+  on `main` tomorrow in the same places will conflict, and the person
+  resolving it has to know what 4.0 left out.
+- **Tests carry `main`'s assumptions.** Two functional cases and one
+  unit test that came with fixes failed on 4.0 for reasons that had
+  nothing to do with the fix. More may be waiting in cases that pass
+  for the wrong reason.
+- **The container probe on 4.0 is the weaker one.** `main`'s is a
+  later port of systemd's. The part of `e29b954b` that lets a
+  container's PID 1 exit when the reboot call is refused was left out
+  for that reason, so a container without `CAP_SYS_BOOT` behaves at
+  shutdown as it did on 4.0.6. Which containers the 4.0 probe misses
+  was not measured.
+- **One test fails under load on the 4.0 base itself.**
+  `TestForwardOnlyLoopSurvivesALongLine` in `pkg/service` failed 3 of
+  8 runs under twelve CPU hogs on `25c5714f` and 3 of 8 on the
+  adapted branch. A red unit job naming it is not evidence against a
+  backport.
+- **The per-entry tables are raw.** The eleven files under
+  [release-slinit-lts-4.0-backports/](release-slinit-lts-4.0-backports/s01.md)
+  are the agents' output as written, read against `482dd01f`: they do
+  not say what has been brought over since, and the rows found wrong
+  are corrected in this document only. Line numbers in them are
+  those of `main`'s CHANGELOG.md as it was read that day, a few
+  commits after v4.24.0.

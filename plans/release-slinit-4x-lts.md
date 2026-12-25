@@ -22,6 +22,15 @@ v4.0.6 is still the newest 4.0.x; the rest of this document is as of
 > is in the notes dated 2026-12-24 below; the plan itself is left as
 > written.
 
+> **Update 2026-12-25.** `lts/v4.0` is at `03980aeb`, 170 commits over
+> v4.0.6: 161 fixes from `main` were brought over that day. Nothing of
+> it is released; `release/v4.0` is still at `804884f` and v4.0.6 is
+> still the newest 4.0.x. How they were chosen, the behaviour they
+> change and what is still to bring is in
+> [the 4.0 LTS backports plan](release-slinit-lts-4.0-backports.md).
+> The feature line is at v4.24.0. The notes dated 2026-12-24 below that
+> say no fix has been backported since v4.0.6 are as of that date.
+
 The rules themselves live in slinit's own
 [STABILITY.md, "Long-term support"](https://github.com/sunlightlinux/slinit/blob/v4.1.0/STABILITY.md#long-term-support)
 and the supported-versions table in

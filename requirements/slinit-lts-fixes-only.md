@@ -26,6 +26,14 @@ bound. No automated check enforces the rule; it is kept by review.
 > Whether a 3.22 setup works unchanged on the feature releases after
 > v4.1.0, the rest of (2) below, was not assessed for this update.
 
+> **Update 2026-12-25.** This covers the releases, and the newest is
+> still v4.0.6. The branch is no longer where the note above has it:
+> `lts/v4.0` took 161 fixes from `main` that day, unreleased, and six
+> of them change behaviour a working setup could notice. Whether a
+> 4.0.7 cut from it meets this requirement is step 1 of
+> [the 4.0 LTS backports plan](../plans/release-slinit-lts-4.0-backports.md);
+> the measurements below were not repeated on the branch.
+
 ## What is required
 
 As written in slinit's
