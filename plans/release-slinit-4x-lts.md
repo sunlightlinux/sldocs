@@ -28,6 +28,8 @@ v4.0.6 is still the newest 4.0.x; the rest of this document is as of
 > still the newest 4.0.x. How they were chosen, the behaviour they
 > change and what is still to bring is in
 > [the 4.0 LTS backports plan](release-slinit-lts-4.0-backports.md).
+> Later that day the line took eight more commits and is at
+> `ea160726`, 179 over v4.0.6.
 > The feature line is at v4.24.0. The notes dated 2026-12-24 below that
 > say no fix has been backported since v4.0.6 are as of that date.
 

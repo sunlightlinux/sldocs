@@ -10,6 +10,15 @@ plus their changelog and test corrections. Nothing of it is released:
 4.0.7 exists. This document records how the 161 were chosen, what was
 left out and why, and the order in which the rest could follow.
 
+> **Update 2026-12-25, evening.** `lts/v4.0` is at `ea160726`, 179
+> commits over v4.0.6: step 3 below was done for two of its three
+> items, eight more commits from `main` and their changelog. The line's
+> [CHANGELOG.md](https://github.com/sunlightlinux/slinit/blob/ea16072619489a4f631680b4105558ed297fcbd8/CHANGELOG.md)
+> now lists ten behaviour changes, not six. `ef68ca08` and `5f25bb32`
+> are on the line with their companions, so their rows in the two
+> tables of what was left out no longer hold; the note under step 3
+> has the detail. Still nothing released.
+
 The rules for the line are in slinit's own STABILITY.md and SECURITY.md
 and in [the 4.0 LTS release plan](release-slinit-4x-lts.md); the
 requirement the line is held to is
@@ -193,6 +202,55 @@ read PID 1's name as "slinit" where the 4.0 line, booted through
      pid);
    - `03a056a8`, ready as a patch, once its tests can be run against
      the old `switchroot.go` somewhere a deleted root does no harm.
+
+   > **Update 2026-12-25, evening.** Two of the three are on the line,
+   > each as a group that was to go in whole or not at all.
+   >
+   > *Sandbox*, six commits: `ef68ca08`, `cb1a9240`, `5fe26199`,
+   > `a280607f`, `b018ecbc`, and between the last two the runner half
+   > of `9bf5b8e9`, which was not in the list above. Without it an
+   > administrator's link directly in the base (`/var/lib/foo` pointing
+   > elsewhere), which PID 1 on 4.0 follows, failed the start under
+   > `protect-system`. The commit from `a280607f` also carries the
+   > `temporary-filesystem` part of `9087f5c3`, without which a service
+   > directory below a `:ro` temporary file system failed the start
+   > where 4.0.6 started the service. Of `cb1a9240` only the runner
+   > half was taken; "strict for `DynamicUser=`" in the converter was
+   > not. That the hole `ef68ca08` opens alone is closed was shown by
+   > two tests of `cmd/slinit-runner` that fail when the bind by
+   > descriptor is turned back into a bind by path.
+   >
+   > *Journal*, two commits: `5f25bb32` and `68ef5a86`. The second has
+   > no straight form on 4.0; a 56-line copy of `main`'s closer lives in
+   > `pkg/journal/fdcloser.go`. This is the weakest trade of the day: a
+   > severity B fix (a wrong process name in the journal when a PID is
+   > reused) for about 470 added lines, some 310 of them tests, on PID
+   > 1's syslog path, and for descriptors that the kernel used to drop
+   > now arriving in PID 1 to be closed there. Taking both commits out
+   > leaves the line as it was.
+   >
+   > What a 4.0.6 setup can notice, added to the six of step 1: `/run`
+   > is read-only under `protect-system = strict` (a `pid-file` or
+   > socket written directly there needs a `runtime-directory` or
+   > `read-write-paths`); a link below the base of a service directory,
+   > or a read-only bind that covers one from a tree without it, fails
+   > the start in the runner too; `slinit` and `slinit-runner` must be
+   > of the same release, in both directions, which a 4.0.7 release
+   > note has to say and which was not tested; descriptors sent to
+   > `/dev/log` arrive and are closed.
+   >
+   > Run on the joined tree: `go vet ./...`, the unit tests with the
+   > race detector (102 packages, none failed), the container suite
+   > under Docker (34 of 34), and GitHub Actions run 51843482652 on
+   > `ea160726`, every job passed. Not run anywhere: acceptance case
+   > 19, which the sandbox group edits; the journal changes on a kernel
+   > older than 6.5, where there is no `SO_PASSPIDFD`; a bind or
+   > temporary file system over `/proc` together with a service
+   > directory, which three later commits of `main` on the same file
+   > (`0bbe3569`, `2f836010`, `d4fb905b`) deal with and 4.0 does not
+   > have.
+   >
+   > `03a056a8` is still out, for the reason in the table above.
 
 4. **The security fixes that need a rewrite.** In this order because
    the later ones stand on the earlier:

@@ -33,6 +33,8 @@ bound. No automated check enforces the rule; it is kept by review.
 > 4.0.7 cut from it meets this requirement is step 1 of
 > [the 4.0 LTS backports plan](../plans/release-slinit-lts-4.0-backports.md);
 > the measurements below were not repeated on the branch.
+> That evening eight more commits followed, with four more such
+> changes; the plan has them under its step 3.
 
 ## What is required
 
