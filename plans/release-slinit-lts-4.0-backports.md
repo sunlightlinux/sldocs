@@ -209,6 +209,12 @@ read PID 1's name as "slinit" where the 4.0 line, booted through
    > does not run as root. No case of the suite sends a seat name that
    > the new check refuses, so the refusal itself is covered by slinit's
    > unit tests only. The watchdog on a real device is still not done.
+   >
+   > **Update 2026-12-26.** Run again with `slinit-logind` built from
+   > `54bbd7eb`, since the sixth batch changed the daemon (a bound on
+   > the reply descriptors that wait for a stalled bus, and one log
+   > line). Same slpam commit, same containers, same counts, and again
+   > the same result as v4.0.6 case by case.
 
 3. **The fixes that wait for a companion.** Cheap once the pair is
    taken together, wrong if taken apart:
