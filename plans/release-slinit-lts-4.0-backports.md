@@ -28,6 +28,13 @@ left out and why, and the order in which the rest could follow.
 > are five batches now. The notes under steps 4 and 5 have the detail.
 > Still nothing released.
 
+> **Update 2026-12-26, morning.** `lts/v4.0` is at `54bbd7eb`, 253
+> commits over v4.0.6, after a sixth batch of 47 corrections: see
+> "Corrections of what was brought" below. The line's
+> [CHANGELOG.md](https://github.com/sunlightlinux/slinit/blob/54bbd7eb9ebcbc029e814ad7fd26cdf6aa1b2f8f/CHANGELOG.md)
+> has six batches. GitHub Actions run 51861690028 on `54bbd7eb`
+> passed in every job. Still nothing released.
+
 The rules for the line are in slinit's own STABILITY.md and SECURITY.md
 and in [the 4.0 LTS release plan](release-slinit-4x-lts.md); the
 requirement the line is held to is
@@ -384,6 +391,74 @@ read PID 1's name as "slinit" where the 4.0 line, booted through
    second time. Last because nothing here is security or PID 1, and
    because each adapted commit moves the line further from `main` (see
    the risks).
+
+## Corrections of what was brought
+
+Added 2026-12-26. A fix that comes over without the commit that later
+corrected it on `main` is worse than no fix. It happened twice before
+anyone looked: a test of the first batch failed in CI until `78c957f7`
+was brought, and `430337e9` of the first batch made a tmpfiles `z` or
+`Z` line that changes an owner and names no mode leave setuid and
+setgid on the file, which 4.0.6 did not do.
+
+So on the night of 2026-12-25 each of the 195 origin commits then on
+the line was looked up on `main`: the commits that name it, the ones
+that later changed the lines it added, and a pass by keyword over the
+commits on its files. A correction was classed as already on the line,
+not needed (what it corrects did not come over), or needed; the needed
+ones that were small were brought, each with its test seen failing on
+the line first. A correction that does none of the three things the
+search looked for would have been missed.
+
+For 115 of the 195 origins no correction was found. 47 commits were
+brought; they are the sixth batch in the line's CHANGELOG. Among them
+`b57d835d`, which undoes the tmpfiles regression, `08008dcd` and five
+more for `dynamic-user`, `7f657ed8` (no sync inside PID 1 when the
+sync child cannot be started), four for descriptors in D-Bus replies,
+and `fa892ff3` with `6c427f9d` for a start that waited for good on a
+dependency stopped while held. Those two are in PID 1's state machine
+and were validated on `main` by a model check that 4.0 does not have;
+here they have their own tests and the package's suite behind them.
+
+One finding reads the other way. A scenario of `main`'s tests passes
+on the line before `1bbf7c44` and fails after it, which looked like a
+regression from the backport. Traced on v4.0.6, it is not: 4.0.6
+already wedges there with a plain stop, and passed with a forced stop
+only because a forced stop of a woken dependency did not stay a stop.
+`1bbf7c44` fixes that, and stays.
+
+Needed on the line and not brought, each too large for the method or
+standing on code 4.0 lacks:
+
+- the sandbox block of step 4 (`0bbe3569` and what corrects it), and
+  with it `d4fb905b`: since the third batch, under `protect-system`
+  with a service directory, a `temporary-filesystem` or bind on
+  `/proc` fails the start where 4.0.6 started the service. Read from
+  the code, not run. It fails closed.
+- `dynamic-user`: `8a577f93` with `5ebef813`, `d9eba1f4`, `764b179e`,
+  `f342ef1b`, `a19bedbb`, `c4d3896b`. On the line a start still
+  re-owns a running service's nested or shared directory, a re-own
+  crosses a mount point inside the tree, and a UID can be given back
+  after the `cgroup` setting was changed and reloaded while processes
+  run in the old one.
+- the state machine: seven scenarios of `main`'s
+  `transition_restart_pin_test.go` fail on the line, all of them on
+  the commit before `1bbf7c44` too. `main` fixed them with the series
+  of 2026-12-07 (thirteen commits that correct one another) and some
+  forty later ones. Also `519d8003`, `bf69bbd8`, `afa21579`.
+- `5a117dc3` (656 lines): on 4.0 a reload whose `run-as` look-up
+  fails, for any reason, ends the run of a service under smooth
+  recovery.
+- `45ccfce1` (a forced stop removes a pin), `0b5b924c` (a stop waits
+  up to five seconds under the lock for a stuck health check; before
+  the second batch that wait had no bound), `1707c5bb` (`remove-ipc`
+  after a reload that changes `run-as`; no test seam, so a test would
+  remove the machine's real IPC objects), `3c78ddae`, `a49a536a`,
+  `16a28bcb`.
+- tests only: `0e2db0df` and `c8dfb008` do not apply as they are. With
+  umask 002 the unit tests of `pkg/shutdown`, `pkg/rng` and
+  `cmd/slinit` fail on the line on the modes of their own fixtures,
+  as they did before any of this.
 
 ## What is deliberately not in scope
 
