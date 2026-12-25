@@ -171,6 +171,20 @@ read PID 1's name as "slinit" where the 4.0 line, booted through
    "since 4.15.0", "since 4.18.0" and "since 4.22.0" in places and
    "until 4.0.6" in others; they want 4.0 numbers before the cut.
 
+   > **Update 2026-12-25, later.** The slpam half is done. The three
+   > suites of slpam's `real-daemon` CI job were run locally, in the
+   > same privileged Docker containers, with slpam at `c22fbb5` against
+   > `slinit-logind` built from `lts/v4.0` at `03980aeb` and, for
+   > comparison, from v4.0.6. Both daemons gave the same result case by
+   > case: `make e2e` 138 run, none failed, 18 skipped; the logins
+   > through `login` and `sshd` 8 run, none failed, 2 skipped;
+   > `pam-elogind.sh` 6 of 6. The skips are the same on both: 9 are for
+   > elogind, 7 need Varlink (4.11.0), 3 are the session-limit cases
+   > (`SLPAM_E2E_LIMITS=1` was left off; 4.0 has no such limits), 1
+   > does not run as root. No case of the suite sends a seat name that
+   > the new check refuses, so the refusal itself is covered by slinit's
+   > unit tests only. The watchdog on a real device is still not done.
+
 3. **The fixes that wait for a companion.** Cheap once the pair is
    taken together, wrong if taken apart:
    - `ef68ca08` with `cb1a9240` and its three follow-ups
