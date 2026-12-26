@@ -632,6 +632,14 @@ next start. They are in the Compat note with the others. Whether the
 "History" section of STABILITY.md should name them, as it names the
 exceptions of earlier releases, is open.
 
+> **Update 2026-12-26, late.** It names them now:
+> [STABILITY.md, History](https://github.com/sunlightlinux/slinit/blob/1b872188b555689b0bb0722526cba16c3da01ae5/STABILITY.md#history)
+> has an entry for v4.0.7 with six changes that are not security
+> fixes (the four above, a `tty-path` service that no longer waits for
+> the carrier, and the take-over of a directory owned by a UID of the
+> dynamic pool). The entry is on `main` and, as `a4837ca3`, on
+> `lts/v4.0`, one commit after the tag.
+
 Not tried before the release, and said in its notes: the shutdown
 changes on real hardware, the hardware watchdog on a device, a
 `tty-path` service on a real serial line, the zsh and fish
