@@ -642,3 +642,51 @@ Still needed on the line after 4.0.7, from the lists above: the state
 machine series, `5a117dc3`, `45ccfce1`, `0b5b924c`, `1707c5bb`,
 `3c78ddae`, `a49a536a`, the rest of `16a28bcb`, the bounded look-ups
 that were written and kept off the line, and all of step 6.
+
+### The packages
+
+Added 2026-12-26, late. The release is packaged for Sunlight as its
+own stack, beside the one the distribution runs (slinit 4.24.0), in
+[slpkgs at `63de9f927240`](https://github.com/sunlightlinux/slpkgs/tree/63de9f92724044071af8d818680a9cab001087bc/srcpkgs)
+and on the mirror since 14:29 UTC:
+
+| Package | Version | What it is |
+|---|---|---|
+| `slinit-lts` | 4.0.7_1 | slinit v4.0.7; conflicts with `slinit`, so no update moves a system from one to the other |
+| `slinit-lts-openrc-shims` | 4.0.7_1 | the OpenRC names, as `slinit-openrc-shims` |
+| `slinit-lts-services` | 20261226_1 | the boot services of `slinit-services` 20261108_20 without `logind` and `user-manager`; conflicts with `slinit-services` |
+| `sunlight-base-lts` | 0.1_1 | `sunlight-base` with `slinit-lts-services`, without `libslinit-login-elogind` |
+
+It could not be one package. `slinit-services` needs slinit 4.17 or
+later, slpam needs 4.3.0, and 498 of the 549 service files in the
+packaging tree set `log-type = journal`, which is a 4.1.1 setting:
+slinit-check built from v4.0.7 refused 500 of the 549, all for that
+line, and accepted all of them without it.
+
+So `slinit-lts` carries one patch that is not in v4.0.7, named
+`sunlight-log-type-journal-as-buffer.patch`: `log-type = journal` is
+accepted and the output is kept in the in-memory buffer, read with
+`slinitctl catlog`. The buffer holds the first 8192 bytes since the
+service started. `slinit --version` still says v4.0.7. Whether the
+same change should go into a 4.0.8, so that the package is the tag
+unmodified, is open.
+
+Booted in a virtual machine (QEMU/KVM, UEFI, ext4, installed with
+xbps from the mirror, 164 packages): slinit v4.0.7 as PID 1, 21
+services started and none failed, DHCP and sshd up, a reboot, a second
+boot with the root mounted without recovery, and a poweroff; both
+shutdowns ended within about a second. This is also the first time the
+release's shutdown path ran outside tests. Not tried: real hardware,
+BIOS boot, LUKS, LVM, btrfs, swap, a soft reboot, a shutdown with busy
+mounts, and moving an installed system between the two stacks.
+
+What a system installed from `sunlight-base-lts` does not have: login
+sessions (no slinit-logind, no `pam_slinit`, no `/run/user/<uid>`), and
+so no desktop, since slpam cannot be installed beside `slinit-lts`;
+the services of gdm, lightdm, sddm and polkitd, which depend on
+`logind` and do not load; `loginctl`, the coredump handler,
+`systemd-detect-virt` and the other tools added between 4.4 and 4.24;
+service output in the journal. It is a server and console flavour.
+slinstaller and sldist do not know it yet: the install was made by
+hand.
+
