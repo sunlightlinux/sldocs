@@ -3,6 +3,10 @@
 **Status:** active · **Horizon:** the next 4.0.x release (4.0.7, not
 cut, no date set) for steps 1 and 2; no date for the rest.
 
+> **Update 2026-12-26, evening.** v4.0.7 is cut and tagged from this
+> line: see "The 4.0.7 release" at the end. What follows is kept as
+> it was written while the line was being filled.
+
 State as of 2026-12-25. On that day `lts/v4.0` went from three commits
 over v4.0.6 to 170: 161 fixes from `main` (releases 4.1.0 to 4.24.0)
 plus their changelog and test corrections. Nothing of it is released:
@@ -42,6 +46,12 @@ left out and why, and the order in which the rest could follow.
 > [CHANGELOG.md](https://github.com/sunlightlinux/slinit/blob/24e33be531aab1aa78aecb5747f882b037038cd9/CHANGELOG.md)
 > has seven batches. GitHub Actions run 51939090535 on `24e33be5`
 > passed in every job. Still nothing released.
+
+> **Update 2026-12-26, evening.** `lts/v4.0` took an eighth batch of
+> 31 commits, the directories and the UID of a `dynamic-user`
+> service, and stood at `c692049a`, 311 commits over v4.0.6 (GitHub
+> Actions run 51951642360 passed in every job). The owner then closed
+> the line for this release and v4.0.7 was cut from it.
 
 The rules for the line are in slinit's own STABILITY.md and SECURITY.md
 and in [the 4.0 LTS release plan](release-slinit-4x-lts.md); the
@@ -496,6 +506,25 @@ standing on code 4.0 lacks:
   crosses a mount point inside the tree, and a UID can be given back
   after the `cgroup` setting was changed and reloaded while processes
   run in the old one.
+  **Update 2026-12-26, evening:** brought, at the owner's request, as
+  the eighth batch: 31 commits, about 1400 lines without tests, one
+  per commit of `main`. Besides the seven named here it holds their
+  later corrections (`7e58d3ff`, `b57d0b23`, `5fa4d281`, `9ba8d7e6`,
+  `26f2d0e7`, `b2f77fd4`, `34543e5d`, `aee63f93`, `208a50a0`,
+  `2495a5c6`, `5276bf11`, `50e0ebf6`, `1a845d3e`, `bc870614`,
+  `0632a518`), `main`'s form of the hard-link rule `ed888d57` in
+  place of the hand-made one, and `8fa6c70c`, the cgroup a run was
+  started in, which `c4d3896b` stands on. `8fa6c70c` is the one
+  commit written by hand for this line, and it changes the stop of
+  any service whose `cgroup` a reload changed. Left out: the new
+  slinit-check warnings, `fdb9eb58`, `4032d245`, `0b849645`,
+  `cfe00869`, `bb5cc1a1`. Two things for whoever updates a machine: a
+  start without `dynamic-user` takes over a directory owned by a UID
+  in 61184 to 65519, an administrator's account in that range
+  included, and this line has no slinit-check warning for it; and
+  between the revert of the hand-made hard-link rule and `main`'s
+  there are ten commits without the rule, so a build is made from
+  the tip.
 - the state machine: seven scenarios of `main`'s
   `transition_restart_pin_test.go` fail on the line, all of them on
   the commit before `1bbf7c44` too. `main` fixed them with the series
@@ -523,6 +552,7 @@ standing on code 4.0 lacks:
 - Behaviour changes that are not security fixes, however small. Three
   were turned away on that ground (`a351ddbc`, `f9e29489`, `d3142b55`).
 - Cutting 4.0.7, and anything on `release/v4.0`. Both are the owner's.
+  (2026-12-26: done at the owner's word, see the end.)
 - Rewording the brought-over CHANGELOG entries. They are `main`'s
   words with the release and commit they came from; an entry of the
   second batch may describe more than the line received, and points at
@@ -573,3 +603,42 @@ standing on code 4.0 lacks:
   are corrected in this document only. Line numbers in them are
   those of `main`'s CHANGELOG.md as it was read that day, a few
   commits after v4.24.0.
+
+## The 4.0.7 release
+
+Added 2026-12-26. The owner closed the line at `c692049a` and asked
+for the release. The cut is `6bbd4d45` on `release/v4.0`, with
+`lts/v4.0` brought to the same commit, and the tag `v4.0.7` is
+annotated and signed, like every tag since v3.0.0. The cut touches the
+CHANGELOG, the README and the roadmap only, so the test run on
+`c692049a` is the one that covers it.
+
+The release has 43 entries under Security, 267 under Fixed and 2 under
+Changed; it adds no directive, option, command or flag, and the
+control protocol stays at version 7. It is not an ordinary patch
+release, and its
+[CHANGELOG section](https://github.com/sunlightlinux/slinit/blob/6bbd4d45311f5a76224c1bb77628a86e681b742e/CHANGELOG.md)
+says so first: a Compat note lists the changes a 4.0.6 setup is most
+likely to meet, and each batch's introduction lists the rest.
+
+Step 1 of the order of work asked for a decision on what 4.0.7 may
+change before it was cut. The decision taken is that everything on the
+line ships. Most of the changes come with security fixes, which
+STABILITY.md lets a patch release carry with a Compat note. Some do
+not: the precedence of environment values, `failure-action` firing
+for a boot service that cannot start, a start that brings a
+dependency up again, and a reload of `cgroup` taking effect at the
+next start. They are in the Compat note with the others. Whether the
+"History" section of STABILITY.md should name them, as it names the
+exceptions of earlier releases, is open.
+
+Not tried before the release, and said in its notes: the shutdown
+changes on real hardware, the hardware watchdog on a device, a
+`tty-path` service on a real serial line, the zsh and fish
+completions, a user's FUSE mount under a sandbox path, and kernels
+before 5.12 for the read-only remount.
+
+Still needed on the line after 4.0.7, from the lists above: the state
+machine series, `5a117dc3`, `45ccfce1`, `0b5b924c`, `1707c5bb`,
+`3c78ddae`, `a49a536a`, the rest of `16a28bcb`, the bounded look-ups
+that were written and kept off the line, and all of step 6.

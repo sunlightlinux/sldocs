@@ -35,6 +35,10 @@ bound. No automated check enforces the rule; it is kept by review.
 > the measurements below were not repeated on the branch.
 > That evening eight more commits followed, with four more such
 > changes; the plan has them under its step 3.
+>
+> **Update 2026-12-26.** v4.0.7 is released from that branch, with
+> all of it. Its notes open with a Compat paragraph; the plan's last
+> section says which of its changes are not security fixes.
 
 ## What is required
 
