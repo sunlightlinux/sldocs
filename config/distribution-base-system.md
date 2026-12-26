@@ -5,6 +5,42 @@ slinstaller v2.12.0, sldist at `0ea77f3` · **Verified on:** nothing was
 installed or booted; templates, image definitions and code were read on
 2026-12-24 and `sldist check` was run (see "How it was verified")
 
+> **Update 2026-12-26.** Read again on slpkgs `next` at
+> [`dcb005b`](https://github.com/sunlightlinux/slpkgs/tree/dcb005bf8cc8072d5d839319e0cb388df2264488)
+> (`next` was rebased since; `362e7f2` is kept by the tag
+> `next-2026-12-24-362e7f2fbaea`, on which this page's links rely).
+> `sunlight-base` is still 0.1_8 with the same `depends`. What moved
+> in the packages this page names:
+>
+> - `linux-next-full` is 7.3.0 revision 22 and builds slkernel tag
+>   `nf19` (was revision 21, `nf18`); its configuration file is the
+>   same blob.
+> - `slinit` is 4.24.1_1 (was 4.23.1_1) and `slinit-services` is
+>   20261108_20 (was `_19`; the change is in `files/libexec/filesystems`,
+>   "let a soft reboot pass fsck with /home or /var mounted"). The
+>   alternatives, the `depends` line and the sixteen service files of
+>   `slinit-services` are unchanged.
+> - **A second base exists.** Since 2026-12-26 `next` has
+>   `sunlight-base-lts` 0.1_1, `slinit-lts` 4.0.7_1 and
+>   `slinit-lts-services` 20261226_1. By its template's comment the
+>   LTS base is this page's list with `slinit-lts-services` in place
+>   of `slinit-services` and without `libslinit-login-elogind`; it
+>   starts no slinit-logind and cannot take `slpam` or a desktop
+>   metapackage, and `slinit-lts` conflicts with `slinit`. Everything
+>   below about the init's services, the login path and elogind
+>   describes `sunlight-base` only. slinstaller v2.12.0 still installs
+>   `sunlight-base` by default (`defaultPackages` in
+>   `cmd/slinstaller/main.go`), so nothing here changes for a default
+>   install.
+> - sldist `main` is at `7e2f141`; `git diff 0ea77f3 main -- images
+>   pkg/build/iso.go` prints nothing, so the four definitions are as
+>   read. slinstaller, slpam and slxbps have no newer tag.
+>
+> The published media are the same files (`iso/` on the mirror still
+> lists version 2026.12.2 only), so the distance between what a medium
+> boots (`nf14`, slinit 4.22.0, by its manifest) and what it installs
+> from the mirror has grown.
+
 **Status: a reading of the sources, not a tested configuration.** This
 page says which packages, which init, which login path, which package
 manager and which images make up the system, each from the file that

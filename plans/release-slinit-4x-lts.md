@@ -38,6 +38,15 @@ v4.0.6 is still the newest 4.0.x; the rest of this document is as of
 > The feature line is at v4.24.0. The notes dated 2026-12-24 below that
 > say no fix has been backported since v4.0.6 are as of that date.
 
+> **Update 2026-12-26.** The feature line is at v4.24.1 (2026-12-26),
+> its thirty-seventh tag by the command above; v4.24.0 was tagged on
+> 2026-12-25. v4.24.1 is a patch release that changes a default (the
+> respawn period of `slinit-supervise-daemon`, 12 s to 120 s), which
+> the patch-versus-minor rule does not allow; it is recorded as an
+> exception in STABILITY.md's History, as is v4.24.0 (see the note of
+> this date under "The patch-vs-minor rule"). `main` is one commit
+> past the tag (`0c1dd79e`, a test).
+
 The rules themselves live in slinit's own
 [STABILITY.md, "Long-term support"](https://github.com/sunlightlinux/slinit/blob/v4.1.0/STABILITY.md#long-term-support)
 and the supported-versions table in
@@ -192,6 +201,17 @@ at `main` `e0dcbb7`).
 > **Update 2026-12-24.** Still not recorded: the *History* section of
 > [STABILITY.md at v4.23.1](https://github.com/sunlightlinux/slinit/blob/v4.23.1/STABILITY.md#history)
 > has nine entries, none about v4.0.3 or v4.0.4.
+
+> **Update 2026-12-26.** Recorded now. The *History* section of
+> [STABILITY.md at v4.24.1](https://github.com/sunlightlinux/slinit/blob/v4.24.1/STABILITY.md#history) has thirteen
+> entries (`grep -c '^- \*\*'` over the section; nine at v4.23.1).
+> The four new ones: "v4.0.3 and v4.0.4 carried behaviour changes onto
+> the LTS line" (slinit `fef607b5`, 2026-12-24), "v4.0.7 brought what
+> 4.1 to 4.24 fixed onto the LTS line, in one patch", "v4.24.0 changed
+> exit statuses and three other things, in a minor" and "v4.24.1
+> changed the default respawn period of `slinit-supervise-daemon`".
+> So every exception this plan knows of is in the policy's own
+> record.
 
 ## What is deliberately not in scope
 

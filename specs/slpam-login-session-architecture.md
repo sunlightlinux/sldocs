@@ -42,6 +42,38 @@ unreleased, as it was a few hours before the cut.)
 > `session.go`, and the flat `c<N>` scope. The rest of the document
 > was not read against the code again for this update.
 
+> **Update 2026-12-26.** slinit's newest tag is now
+> [v4.24.1](https://github.com/sunlightlinux/slinit/tree/v4.24.1)
+> (2026-12-26), after v4.24.0 (2026-12-25); slpam's is still v1.16.0.
+> The four functions this document describes by name (`busyReason`,
+> `seatFromTTY`, `releaseEndedOnVT`, `leaderExited`) are the same text
+> at v4.23.1 and v4.24.1 (`git grep -h -W <name> <tag> --
+> cmd/slinit-logind`, compared), and `syscalls_linux.go` and
+> `varlinklogin.go` have no difference between the two tags. Three
+> things v4.24.0 changed are inside this document's scope and have a
+> note of this date: what is stored for an empty type and class (under
+> "Open questions"), a leader that could not be watched, and a section
+> the manual gained, both just below. The status stays "partial".
+>
+> - **A leader that could not be watched is tried again.** The
+>   lifetime rule here is that a session ends when its leader exits.
+>   Until v4.24.0 a session whose leader could not be watched at login
+>   (no descriptor free) stayed listed after that process was killed,
+>   until the daemon was restarted; since v4.24.0 the watch is tried
+>   again every five seconds (`leaderWatchRetry` in
+>   [session.go at v4.24.1](https://github.com/sunlightlinux/slinit/blob/v4.24.1/cmd/slinit-logind/session.go);
+>   CHANGELOG 4.24.0, "a session no longer stays behind because its
+>   leader could not be watched").
+> - **The manual now lists the differences from elogind itself.**
+>   [slinit-logind(8) at v4.24.1](https://github.com/sunlightlinux/slinit/blob/v4.24.1/doc/man/slinit-logind.8.md#what-differs-from-elogind)
+>   has a section "What differs from elogind" that v4.23.1 did not
+>   have (`git show v4.23.1:doc/man/slinit-logind.8.md | grep -c
+>   'differs from elogind'` prints 0). Among its entries: "A session
+>   ends with its leader. elogind keeps it until the descriptor
+>   *CreateSession* returned is closed." It is the project's own
+>   statement of what this document calls deliberate divergences; where
+>   the two disagree, the manual at the tag is the source.
+
 **Registration over Varlink: released on 2026-12-01, in slpam 1.14.0
 and slinit 4.11.0.** The module registers over systemd's Varlink
 interface `io.systemd.Login` first and over login1 when the daemon does
@@ -268,6 +300,10 @@ which was cut earlier the same day. On slinit main it is commit
 `git tag --contains 094d99a` (lts/v4.0: `v4.0.6` only) and
 `git show v4.1.0:cmd/slinit-logind/scopereaper.go` (absent).
 
+> **Update 2026-12-26.** The same command now prints two tags,
+> `v4.0.6` and `v4.0.7`: the second 4.0.x release with the fix was
+> tagged on 2026-12-26.
+
 > **Update 2026-12-24.** On the 4.x line the first release with
 > `0bc90bb` is v4.1.1 (`git tag --contains 0bc90bb | sort -V | head
 > -1`); slpam's README at v1.16.0 gives the same two versions under
@@ -422,6 +458,17 @@ The module's own list is in
   the input comes from a PAM module running as root. But `class=greeter`
   is what allows a session to share a VT, and the module takes the class
   from the environment.
+
+  > **Update 2026-12-26.** "As given" no longer holds for an empty
+  > type or class. Since v4.24.0 `createSession` fills them in before
+  > storing (`defaultTypeClass` in
+  > [createargs.go at v4.24.1](https://github.com/sunlightlinux/slinit/blob/v4.24.1/cmd/slinit-logind/createargs.go),
+  > absent at v4.23.1): type *x11* with a display, *tty* with a
+  > terminal, else *unspecified*; class *background* for an unspecified
+  > type, else *user*. CHANGELOG 4.24.0 gives the reason ("They were
+  > stored empty, so `sd_session_get_class()` failed for the session")
+  > and says that pam_slinit always sends both, so a login through
+  > slpam is stored as before.
 
   **Answered on 2026-11-30** (slinit
   [`3b129008`](https://github.com/sunlightlinux/slinit/commit/3b129008),

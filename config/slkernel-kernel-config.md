@@ -41,6 +41,23 @@ slpkgs file at `21a8fc3`; no built kernel was booted for this document
 > `nf5`: what `olddefconfig` makes of either file today is not recorded
 > here.
 
+> **Update 2026-12-26.** slpkgs `next` is at `dcb005b` and its
+> `linux-next-full` template builds `nf19` (revision 22); `linux-next`
+> still builds `n5`. Both input files are unchanged: `git diff 362e7f2
+> next -- srcpkgs/linux-next-full/files/x86_64-dotconfig
+> srcpkgs/linux-next/files/x86_64-dotconfig` prints nothing, and the
+> blobs are still `fa8e801` and `6d9c21c`. So every value the note
+> above gives stands. `nf19` adds no configuration symbol
+> (`git diff --name-only nf18 nf19 | grep -c Kconfig` prints 0), and
+> the configuration step was again not run.
+>
+> One thing the notes of 2026-12-05 and 2026-12-24 leave open can be
+> closed for the input file: `CONFIG_CPU_IDLE_PSD`, which the file did
+> not name at `nf7`, is in the `linux-next-full` file as
+> `CONFIG_CPU_IDLE_PSD=y` (`grep -n CPU_IDLE_PSD`, line 837; the same
+> blob at `362e7f2`), and is not in the `linux-next` file. That is the
+> value in the input, not what `olddefconfig` produces.
+
 > **Update 2026-12-24.** Which of the two packages is installed by
 > default has changed since this document was written. At slpkgs `next`
 > `362e7f2`, [`srcpkgs/sunlight-base/template`][base-tpl] (revision 8)

@@ -20,6 +20,12 @@ not reviewed by the maintainer.
 > v4.17.0. O2, O3 and the Actuation requirements are where they were;
 > the evidence is [below](#update-2026-12-24-nothing-further-in-v4231).
 
+> **Update 2026-12-26.** Re-read against slinit v4.24.1 (2026-12-26;
+> v4.24.0 is of 2026-12-25): still nothing more of this specification
+> has been implemented, and two things inside what principle 1 calls
+> a promised surface changed. The evidence is
+> [below](#update-2026-12-26-v4241).
+
 ## Scope
 
 Covered: a program running on a Sunlight system, without root, that
@@ -199,6 +205,45 @@ PID 1 (`git show v4.23.1:doc/man/slinit.8.md | grep -i varlink` prints
 nothing; `grep -n -i d-bus` gives line 24, what is out of scope, and
 line 1385, a D-Bus call of slinit-logind's), so the reasoning under
 "Deliberate divergences" stands.
+
+#### Update 2026-12-26: v4.24.1
+
+Checked in [v4.24.1](https://github.com/sunlightlinux/slinit/tree/v4.24.1)
+with `git show v4.24.1:<file>`, the same checks as on 2026-12-24:
+
+- **The read-only socket's list is the same seven commands**
+  (`grep -c -E '^\s*case .*Cmd'` on
+  [pkg/control/rosocket.go](https://github.com/sunlightlinux/slinit/blob/v4.24.1/pkg/control/rosocket.go) prints 7), and
+  no CHANGELOG entry of 4.24.0 or 4.24.1 names the socket (the search
+  above, limited to those two sections, prints nothing). Container
+  case 36 is the same file at both tags; it was not run.
+- **O2 and O3 are not met**, by the same two sentences: slinit-monitor(8)
+  line 50 still prints `unknown(5)` to `unknown(7)`, and the
+  slinit-journalctl(8) sentence is now at lines 678-679.
+- **Actuation: no mechanism exists.** The `os.Chmod(path, 0600)` is
+  now line 34 of server.go and the peer check lines 130-132 of
+  connection.go. The first search still prints one line (the
+  `polkit-agent-helper` template, `doc/man/slinit.8.md` line 863), the
+  A9 search nothing, and slinit(8) still has no Varlink (`grep -i
+  varlink` prints nothing; `d-bus` is at lines 24 and 1464).
+
+What changed inside a promised surface:
+
+- **Exit statuses of `slinitctl`.** v4.24.0 made it exit 1 in four
+  cases where it exited 0 "with the work not done", and when its
+  output is lost.
+  [STABILITY.md, History](https://github.com/sunlightlinux/slinit/blob/v4.24.1/STABILITY.md#history) records it as an
+  exception ("v4.24.0 changed exit statuses and three other things,
+  in a minor") and lists the cases. A caller that read 0 as success
+  in those cases was reading a wrong answer; one that compares exact
+  statuses across versions sees a difference.
+- **A subscriber that stops reading is disconnected.** CHANGELOG
+  4.24.0: past 16 MiB of waiting events in all, a client holding more
+  than 256 KiB of them is dropped. This is on the control socket, so
+  it concerns O2 only once events are served to unprivileged peers.
+- The control protocol is still version 7 with no new command or
+  reply number; one reply (`reload-all`'s summary) gained a third
+  count.
 
 ### Actuation
 

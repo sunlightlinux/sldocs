@@ -51,6 +51,17 @@ still required. As of slpam v1.11.0 and slinit v4.1.0 / v4.0.6
 > base system depends on a package that declares a conflict with
 > elogind. See the note under "Level 2".
 
+> **Update 2026-12-26.** slinit's newest tag is now
+> [v4.24.1](https://github.com/sunlightlinux/slinit/tree/v4.24.1)
+> (2026-12-26; v4.24.0 is of 2026-12-25); slpam's is still v1.16.0, and
+> the three commits on its `main` since change no code
+> (`git diff --stat v1.16.0 main -- src lib include tools tests Makefile`
+> prints nothing). The status stays "partially met": the section of
+> TESTING.md quoted above is untouched on slpam's `main`
+> (`git diff v1.16.0 main -- docs/TESTING.md`). slpkgs' `next` was
+> rebased twice since the note above and is at `dcb005bf8cc8`; what
+> that changes is in the notes of this date below.
+
 ## What is required
 
 The requirement has two levels. Only the first is close to met.
@@ -126,6 +137,18 @@ could lock users out or make a session wrongly "active" waits.
 > Whether those jobs passed on the v1.16.0 commit was not read for
 > this update.
 
+> **Update 2026-12-26.** The pin is the same on slpam's `main`
+> (`git grep -n 'SLINIT_TAG:' main -- .github/workflows` gives
+> `tests.yml:189: SLINIT_TAG: v4.11.0`), and slinit's newest tag is
+> v4.24.1, so the distance has grown: `cmd/slinit-logind` has 23
+> commits between v4.23.1 and v4.24.0 and one more to v4.24.1
+> (`git rev-list --count <a>..<b> -- cmd/slinit-logind`), none of them
+> run by slpam's CI. On slpam's `main` the "In CI" table has one more
+> row than at v1.16.0, `triage` (it runs only when another job failed
+> and writes a reading of the logs into the run's summary; "advice,
+> not a gate"), and the text below it now also says `make fuzz-gcc` is
+> not run. Whether the jobs passed was again not read.
+
 slpam's README describes what each suite covers
 ([Testing](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md#testing)).
 The CI results for the v1.11.0 commit could not be read from GitHub
@@ -193,6 +216,22 @@ lists them, are in
 > system with `sunlight-base` cannot also have the elogind package.
 > What is still recorded nowhere is the three logins of level 2 checked
 > on a second system, and no automated check of it exists.
+
+> **Update 2026-12-26.** The statement above is about `sunlight-base`
+> and still holds for it on `next` at `dcb005bf8cc8`: version and
+> `depends` are unchanged (0.1_8; only its header comment differs from
+> `4bc29a2`). Since 2026-12-26 the tree has a second base package for
+> which it does not hold. `sunlight-base-lts` 0.1_1 (with `slinit-lts`
+> 4.0.7_1 and `slinit-lts-services` 20261226_1) has neither `slpam` nor
+> `libslinit-login-elogind` in its `depends`; its template comment
+> says why: "this line starts no slinit-logind", and slpam "needs
+> slinit>=4.3.0", which xbps refuses beside slinit 4.0.x. On a system
+> built from that base nothing declares a conflict with the elogind
+> package, and `pam_slinit.so` cannot be installed. This requirement
+> was written for the base with slinit's feature line; whether it is
+> meant to cover the LTS base is not decided in any document read
+> here. Read with `git show next:srcpkgs/sunlight-base-lts/template`;
+> no install was made.
 
 ### A caveat on "works"
 

@@ -4,6 +4,14 @@
 packages on the mirror was older than its template on `next`. Nothing
 keeps it so between measurements.
 
+> **Update 2026-12-26.** Not met when measured on 2026-12-26, 18:15 to
+> 18:23 UTC: 382 of the 14939 packages on the mirror were older than
+> their template on `next`, and for 367 of them Void's repository
+> already had the newer version. `next` had been rebased onto a newer
+> Void 100 minutes earlier. The status line above is the measurement
+> of 2026-12-24 and is kept as made; the new one is under
+> [The measurement of 2026-12-26](#the-measurement-of-2026-12-26).
+
 > **Update 2026-12-24.** Until this date the status read: "not met.
 > Measured on 2026-12-09: 73 of the 5269 packages on the mirror were
 > older than their template on `next`, and for 37 of them Void's
@@ -193,6 +201,40 @@ What this does and does not show:
   status above is true of the measurement, not a promise.
 - The subrepositories (`nonfree`, `debug`, `bootstrap`) were not
   measured: the script lists `/current` only.
+
+
+### The measurement of 2026-12-26
+
+`mirror-lag.sh`, run once on a Sunlight build machine against a fresh
+clone of slpkgs `next` at `dcb005bf8cc` and the public mirror:
+
+| When (UTC) | Packages | Same as template | Older | Older than Void's | Newer | No template |
+|---|---|---|---|---|---|---|
+| 18:15 to 18:23 | 14939 | 14550 | 382 | 367 | 0 | 7 |
+
+What this does and does not show:
+
+- The requirement did not hold at that time. The count it names is
+  382, and for 367 of them an installed Sunlight system, which takes
+  the first repository that has a package, stays on the older one
+  while Void's users get the newer.
+- The lag opened with a sync, as "Who needs it" describes. The second
+  commit below the tip of `next` is "srcpkgs: keep revisions above
+  Void's after rebasing on 09a3668d1c0", committed at 16:35:58 UTC
+  the same day: the templates Void changed arrived on `next` then, and
+  the mirror's index is of 16:55:32 UTC (`Last-Modified` of
+  `x86_64-repodata`), a publication of three packages built from the
+  tip commit. No build of the other 382 was looked for, so whether one
+  was "under way", the exception the requirement allows, is not
+  established.
+- None of the packages Sunlight itself maintains is among the 382
+  (`grep -E ' (slinit|linux-next|sunlight|slpam|slxbps|slinstaller)'`
+  over the `LAG` lines prints nothing). Fifteen of the 382 are
+  templates whose revision the sync raised above Void's and which
+  Void does not have newer (`void-not-newer`), among them
+  `libboost_container` and `snapper`.
+- One run is one moment. It was not repeated, so how long the lag
+  lasted is not known.
 
 ### The comparison as a command
 

@@ -205,6 +205,12 @@ Source:
 >   over the host is refused beside `private-users`, and the entry
 >   says what doing it in systemd's order would take.
 
+> **Update 2026-12-26.** Re-read at
+> [v4.24.1](https://github.com/sunlightlinux/slinit/blob/v4.24.1/doc/roadmap.md#open-now), the newest tag: the "Open
+> now" section is the same text as at v4.23.1 (`diff` of the section
+> at the two tags prints nothing), with the same four entries. The
+> item stays open.
+
 ### What the projects' own documents list as open
 
 > **Update 2026-12-24.** This page was written when the organization

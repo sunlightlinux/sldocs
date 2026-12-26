@@ -32,10 +32,12 @@ trap 'rm -rf "$tmp"' EXIT
 : > "$out/found.md"
 
 # The branch a project's files are developed on. slpkgs keeps its
-# packages on next; main there holds documentation and CI.
+# packages and the build tool on next (Void's tree); main there holds
+# documentation and CI.
 branch_of() {
 	case $1:$2 in
-	slpkgs:srcpkgs/*|slpkgs:common/*) echo next ;;
+	slpkgs:srcpkgs/*|slpkgs:common/*|slpkgs:etc/*) echo next ;;
+	slpkgs:xbps-src|slpkgs:Manual.md) echo next ;;
 	*) echo main ;;
 	esac
 }

@@ -299,3 +299,36 @@ and slim were not tried, and no machine other than that VM.
 > what would show that on more than one machine, or automatically,
 > does not exist yet
 > ([requirement](../requirements/slpam-login-without-elogind.md)).
+
+> **Update 2026-12-26.** Read again on slpkgs' `next` at
+> `dcb005bf8cc8` (rebased since the note above; the tag
+> `next-2026-12-24-4bc29a263925` still resolves, so the links above
+> hold) and slinit v4.24.1. Of the eighteen templates this plan cites,
+> three differ from `4bc29a2`: `slinit`, `slinit-services` and
+> `sunlight-base` (`git diff --stat 4bc29a263925 next -- srcpkgs/<each>`).
+>
+> - **Step 1.** mate-screensaver, not read on 2026-12-24, was read:
+>   the plan's own search,
+>   `git grep -l pam_elogind next -- 'srcpkgs/*/files/*' 'srcpkgs/*/patches/*' 'srcpkgs/*/template'`,
+>   prints three files (`gdm/patches/pam-turnstile-elogind.patch`,
+>   `gdm/template`, `sddm/template`) and nothing under
+>   mate-screensaver or slim. The two template hits are the rewrite
+>   lines themselves; the gdm patch file was not read.
+> - **Step 2.** The `slinit` template is 4.24.1_1 (was 4.23.1_1); it
+>   still installs the bus policies, polkit actions and udev rules,
+>   and `slinit-loginctl` still has `conflicts="elogind>=0"`. One gap
+>   in what slinit took over was closed in v4.24.0 and was in no
+>   inventory here: the static device nodes udev lists under
+>   `/run/udev/static_node-tags/uaccess` (`/dev/snd/seq`,
+>   `/dev/snd/timer`) now go to the user at the seat
+>   ([slinit-logind(8) at v4.24.1](https://github.com/sunlightlinux/slinit/blob/v4.24.1/doc/man/slinit-logind.8.md),
+>   "since 4.24.0"; `cmd/slinit-logind/uaccess.go`).
+> - **Step 3.** Unchanged for `sunlight-base` (0.1_8, same `depends`).
+>   New on 2026-12-26: `sunlight-base-lts` 0.1_1, a base on slinit's
+>   4.0 line, depends on neither `slpam` nor
+>   `libslinit-login-elogind`, so the conflict with the elogind
+>   package is declared by nothing on a system built from it. What
+>   that means for the requirement is noted
+>   [there](../requirements/slpam-login-without-elogind.md#how-it-is-verified).
+> - **Step 4.** Unchanged: slpam has no release after v1.16.0 and its
+>   README on `main` still cites the demo VM only.

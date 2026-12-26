@@ -13,6 +13,18 @@ meet it.
 > The statement above, and the "hand" in the table below, were true at
 > v4.1.0 and are kept as they were.
 
+> **Update 2026-12-26.** Re-read at v4.24.1: cases 18, 26, 318 and 327
+> and `cmd/slinit/threadbudget.go` are the same files as at v4.23.1
+> (`git diff --stat` prints nothing), and the `container` job of
+> [`tests.yml`](https://github.com/sunlightlinux/slinit/blob/v4.24.1/.github/workflows/tests.yml) still runs the suite
+> under `runtime: [docker, podman]`. The suite has 38 cases (37 at
+> v4.23.1; `38-writable-cgroup.sh` is new). No case was run for this
+> update. v4.24.0 also fixed two starts that failed for want of
+> threads in `slinit-runner`, the helper that starts a service, not
+> in PID 1 (CHANGELOG 4.24.0: `sched-policy = deadline` with
+> `sched-reset-on-fork = no`, and a small `cgroup-pids-max`); this
+> requirement is about PID 1 and is not touched by them.
+
 ## What is required
 
 Running as PID 1 of a machine or a container, or as a user instance,

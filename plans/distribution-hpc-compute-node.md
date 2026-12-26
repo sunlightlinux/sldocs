@@ -92,6 +92,14 @@ whether a binary package was built was not checked unless a row says so.
 > built `openmpi` package, and the `munge`, `rdma-core` and `nfs-utils`
 > service files.
 
+> **Update 2026-12-26.** Run again at slinit v4.24.1 and slpkgs `next`
+> `dcb005b`: nothing this plan says about what exists today moved.
+> `slurm-wlm` and `opensm` still ship no service file, and `git grep -il slurm
+> v4.24.1 -- doc README.md` prints nothing.
+> The kernel package is now `linux-next-full-7.3.0_22` (tag `nf19`);
+> the values quoted here are at the same lines of its configuration
+> ([the workloads plan](distribution-workloads.md)).
+
 ## Order of work, and why that order
 
 1. **Decide which Slurm.** Void's `slurm-wlm` is 19.05.5.1. Whether to

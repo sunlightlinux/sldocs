@@ -39,6 +39,22 @@ restated here.
 > "PID 1 must boot" in slinit(8). The dinit side was not re-read: the
 > pin is still the commit of 2026-11-24.
 
+> **Update 2026-12-26.** The feature line is at v4.24.1 (2026-12-26),
+> after v4.24.0 (2026-12-25), and the newest 4.0.x is v4.0.7
+> (2026-12-26). The statements with a note of 2026-12-24 were run
+> again at v4.24.1; three have a note of this date where they are
+> (the measured sizes, the control-protocol numbering, the provenance
+> count). The others read the same: the `enable` and `disable`
+> entries of slinitctl(8), "Only *.service* units load" and the
+> sentences around it in slinit(8), and the guide's section on the
+> five differences (`diff` of each between the two tags). Two things
+> v4.24.0 added that this overview does not describe: an OpenRC script
+> "runs without OpenRC (since 4.24.0 ...)"
+> ([slinit(8)](https://github.com/sunlightlinux/slinit/blob/v4.24.1/doc/man/slinit.8.md), FOREIGN SERVICE FORMATS), and
+> eight service settings, named in the lede of
+> [CHANGELOG 4.24.0](https://github.com/sunlightlinux/slinit/blob/v4.24.1/CHANGELOG.md). The overview was not re-read
+> line by line against the 393 commits between v4.23.1 and v4.24.0.
+
 ## Scope
 
 Covers slinit the daemon (PID 1, system manager, per-user manager,
@@ -89,6 +105,14 @@ slinit-logind scope reaper; `main` has moved on since) with
 > unit tests; 443 functional cases (443 files on disk); 218 acceptance
 > cases (219 files on disk). The table above is the 2026-11-28
 > measurement and is kept as it was.
+
+> **Update 2026-12-26.** The same command on the tree of v4.24.1
+> (`git archive v4.24.1 | tar -x`, then `go run ./tools/stats`)
+> prints: 425 directives; 70 commands and 53 replies; 62 binary
+> directories; 63 man pages; 7899 unit tests; 467 functional cases
+> (467 files on disk); 218 acceptance cases (219 files on disk). Three
+> figures moved since the note above: eight directives, 628 unit
+> tests and 24 functional cases more.
 
 The directive count is slinit's own surface. It is a different number
 from "the 437 directives systemd defines" for `.service`, `.socket`
@@ -151,6 +175,19 @@ of dinit's master branch (2026-11-24).
   > `MinCompatVersion` 1 (lines 66-67), and slinit's own commands,
   > which are not dinit's, run from 35 to 73 and its own replies from
   > 90 to 124.
+
+  > **Update 2026-12-26.** slinit has since corrected the wording
+  > the note above quotes. At v4.24.1 the comment in
+  > [`pkg/control/protocol.go`](https://github.com/sunlightlinux/slinit/blob/v4.24.1/pkg/control/protocol.go) (line 71)
+  > reads "Numbers 0–30 match dinit's cp_cmd enum (29 and 30 are its V7
+  > enable and remove-dependency commands, below)", and
+  > [STABILITY.md](https://github.com/sunlightlinux/slinit/blob/v4.24.1/STABILITY.md) says "Commands 0–30 and replies
+  > 50–79 are dinit's" (slinit `fef607b5`, 2026-12-24). `CPVersion` is
+  > still 7 and `MinCompatVersion` 1 (lines 66-67); the two V7
+  > constants are now at lines 109 and 116. One reply grew without a
+  > new number: `RplyReloadAllResult` (98) carries a third count
+  > "since 4.24.0", which per the CHANGELOG "an older slinitctl
+  > ignores".
 
 - **PID-1 command line.** Since v4.0.4 slinit reads it with the rules of
   dinit's `process_commandline_arg` (`src/dinit.cc`): every word
@@ -274,3 +311,8 @@ and are not listed above.
   > [doc/features.md](https://github.com/sunlightlinux/slinit/blob/v4.23.1/doc/features.md)
   > counts 312 curated of 501: the same 189 untraced, of fifteen more
   > names.
+
+  > **Update 2026-12-26.** At v4.24.1
+  > [doc/features.md](https://github.com/sunlightlinux/slinit/blob/v4.24.1/doc/features.md) counts 320 curated of 509:
+  > eight more names, all traced, and the same 189 untraced. The
+  > README's "about three in five" is unchanged.

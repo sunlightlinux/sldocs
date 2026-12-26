@@ -159,6 +159,27 @@ commitment exists for any component.
 >   and one `fix/` branch). Not checked: JACK's limits file and
 >   `system-auth`.
 
+> **Update 2026-12-26.** Read again at slinit v4.24.1 and slpkgs
+> `next` `dcb005b`. The four scheduling settings are in
+> slinit-service(5) as before, SECURITY.md is the same file as at
+> v4.23.1, and the preemption values are the same in the published
+> `nf19` configuration ([the workloads plan](distribution-workloads.md)).
+> Two things moved:
+>
+> - **The 4.0 line is packaged.** Since 2026-12-26 slpkgs `next` has
+>   `slinit-lts` 4.0.7_1, `slinit-lts-services` 20261226_1 and
+>   `sunlight-base-lts` 0.1_1, and slinit has tag v4.0.7. By its
+>   template's comment the LTS base is "a base for a server or a
+>   console machine": no slinit-logind, no slpam, no desktop. That is
+>   a first piece of the enterprise-server half that exists as
+>   packages. It does not change the rows above on commitments: the
+>   support line has no end date, `sunlight-base-lts` depends on the
+>   same rolling `linux-next-full`, and the package set is still
+>   `next`.
+> - **slpkgs' branches.** `git ls-remote --heads` now gives `main`,
+>   `mainline-check`, `next` and two `sync/next-...` branches; no `fix/` branch. There is
+>   still no release branch.
+
 ## Order of work, and why that order
 
 The two targets share the base and differ in what they need from it:

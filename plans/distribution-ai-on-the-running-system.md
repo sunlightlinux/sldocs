@@ -83,6 +83,14 @@ with the repository each installs from in
 > `read-only socket`, `events`) for a scoped grant or a non-root reader
 > of the journal or of events, and none was found.
 
+> **Update 2026-12-26.** Run again at slinit v4.24.1: the control
+> protocol has no new command, the read-only socket serves the same
+> seven, and no entry of CHANGELOG 4.24.0 or 4.24.1 adds a scoped
+> grant or a reader of the journal or of events for a peer that is
+> not root ([the agent interface, update of this date](../specs/slinit-agent-interface.md#update-2026-12-26-v4241)).
+> No model runtime was packaged (`llama*`, `ollama`, `onnx*`: no
+> template on `next` at `dcb005b`).
+
 So observation without root is partial, acting is root or nothing, and
 a model can be packaged but is not a service.
 

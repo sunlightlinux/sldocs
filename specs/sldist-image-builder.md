@@ -4,6 +4,14 @@
 repository has no tags). Read from the code and its tests. No image was
 built or booted for this document, and the test suite was not run.
 
+> **Update 2026-12-26.** sldist `main` is at `7e2f141`, two commits
+> on: one adds a "Published images" section to the README, the other
+> puts `-keys` in the usage text. `git diff 0ea77f3 main --stat` lists
+> `README.md` and `cmd/sldist/main.go` only, so what this document
+> says of definitions, the build and the images is unaffected. Three
+> statements have a note of this date: the usage text, the commit
+> status, and slinstaller's packaging guide.
+
 sldist turns one `image.yaml` into one image: a UEFI live ISO, a
 container image as an OCI archive, or a WSL distribution. The schema
 and its refusals are unit-tested. The steps that need root and xbps
@@ -56,6 +64,13 @@ comment at the top of `main.go`. `help` is accepted and is not in the
 usage text it prints. `sldist build -h` prints Go's own flag listing,
 which does show `-keys`, and exits 2. All of this was observed on a
 binary built from `0ea77f3` (`go build ./cmd/sldist`, Go 1.27.5).
+
+> **Update 2026-12-26.** `-keys` is in both now. At `7e2f141` the
+> usage text and the package comment read `sldist build [-work dir]
+> [-out dir] [-keys dir] [-repo url]... image-dir`
+> (`git show main:cmd/sldist/main.go`, lines 4 and 29), so the table's
+> **no** is of `0ea77f3`. What is left of "they do not agree" is
+> `help`, accepted and not in the usage text.
 
 Exit codes: 0 on success, 1 when a definition does not load or a build
 fails, 2 for a usage error.
@@ -263,6 +278,10 @@ Two limits on the evidence:
   `0ea77f3` had no status when read; the two commits after `94786fb`
   change only the README.
 
+  > **Update 2026-12-26.** `7e2f141` has
+  > `continuous-integration/jenkins/branch: success`, dated 2026-12-25
+  > (`gh api repos/sunlightlinux/sldist/commits/7e2f141/status`).
+
 **Reproducibility is not provided.** The manifest and the OCI
 configuration carry the wall-clock build time, nothing in the code
 reads `SOURCE_DATE_EPOCH` or fixes file times, and the four definitions
@@ -381,6 +400,14 @@ No `.oci.tar` or `.wsl` file is in that directory.
 - **No BIOS boot.** The README: "UEFI only, like Sunlight";
   packaging.md section 5 says why the installer needs it.
 
+  > **Update 2026-12-26.** True of the guide at the tags; on
+  > slinstaller's `main` (`f2121f6`, not in a release) section 3a now
+  > reads "Sunlight's ISO build is public since 2026-12-12: it is
+  > sldist", and says that an install from its images "takes these
+  > packages from the mirror and needs the network". The open question
+  > below, whether the guide should describe sldist, is answered there
+  > the same way.
+
 ## Open questions
 
 About responsibility:
@@ -423,6 +450,12 @@ About the implementation:
 - **The claim "The host's own repository configuration is ignored"**
   rests on xbps's `-i` and `-r`. It was not measured here, for example
   by building on a host whose xbps.d names another repository.
+
+  > **Update 2026-12-26.** The `-keys` half is closed (note under
+  > "Commands and flags"); the `-repo` half stands. The README's new
+  > section says of the published images what this document did not:
+  > "the images are not signed", and the checksum file "shows a damaged
+  > download, not a replaced one".
 
 [main]: https://github.com/sunlightlinux/sldist/blob/0ea77f32c09cc491ff5c80aa5c0830123736371b/cmd/sldist/main.go
 [image]: https://github.com/sunlightlinux/sldist/blob/0ea77f32c09cc491ff5c80aa5c0830123736371b/pkg/image/image.go

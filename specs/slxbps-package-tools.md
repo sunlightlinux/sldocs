@@ -5,6 +5,13 @@ with the C tools runs in containers on x86_64 glibc; the package is on
 the mirror but nothing in the base, the installer or the images installs
 it by name; see "Open questions" for what was not established).
 
+> **Update 2026-12-26.** v1.54.0 is still the newest tag, but `main`
+> (`f7d3132`) is no longer the tag's code: one commit of 2026-12-25
+> adds notices to the front end (under "The front end" below), in the
+> CHANGELOG under "Unreleased". The README sentence on real use was
+> corrected on `main` the evening of 2026-12-24 (note under "Is it
+> used on a real system?").
+
 slxbps is a Go port of [XBPS](https://github.com/void-linux/xbps), the
 package system of Void Linux that Sunlight uses, plus one command of
 its own, `slxbps`. Everything below was read on 2026-12-24 (UTC) from
@@ -66,6 +73,19 @@ works over the C tools as well. Its own state is under
 `<rootdir>/var/db/slxbps/` (the history, kept package files, a lock)
 and in `<rootdir>/etc/slxbps.conf`.
 
+> **Update 2026-12-26.** On `main`, not in a release, the front end
+> also reads a third place under the root:
+> `<rootdir>/usr/share/slxbps/notices/<NAME>`
+> (`noticeDir` in `cmd/slxbps/notices.go`). Before `install` and
+> `upgrade` run `xbps-install`, it prints that file for each package
+> a dry run says is installed anew; an update prints nothing, and by
+> the code's own comment a package new to the repositories since the
+> last index is installed without its notice. It only reads there.
+> The one file a Sunlight package puts in that directory is
+> `runit-void`, installed by `slinit-services` (line 86 of its
+> template on slpkgs `next`), which is in the base whether or not
+> slxbps is installed.
+
 ### The compatibility promise
 
 The contract is [STABILITY.md][stab]; the signature and package rows
@@ -115,6 +135,15 @@ What the record shows for this code:
   workflow files, so that run tested the code of v1.54.0.
 - The tag's own commit, `96458e7`, has one status context on GitHub,
   Jenkins, whose last state is success. No Actions run for it was listed on the day of reading.
+
+  > **Update 2026-12-26.** `git diff v1.54.0 main --stat` now lists
+  > code too (`cmd/slxbps/cmd_pkgs.go`, `notices.go`,
+  > `notices_test.go`), so a run on `main` no longer tests the code of
+  > v1.54.0. The run cited above cannot be read again: the
+  > repository's list of Actions runs was cleared on 2026-12-26
+  > (`gh api repos/sunlightlinux/slxbps/actions/runs -q .total_count`
+  > prints 0), and whether the workflow ran on `f7d3132` is not
+  > recorded there. That commit's Jenkins status is `success`.
 
 Two limits of the comparison follow from how it is built, not from a
 failure:
@@ -197,6 +226,16 @@ claim and still true as far as was read: no system has been
 *installed* with the Go tools (slinstaller's changelog says no VM
 install was made for 2.11.1), and nothing puts slxbps on a system by
 default.
+
+> **Update 2026-12-26.** The README was corrected on `main`
+> (`7745241`, 2026-12-24): "Outside containers they run on one
+> machine, a test VM of the project that has had slxbps as its package
+> manager since 2026-12-10; no system has been installed with them."
+> SECURITY.md says the same beside its "have not yet installed a
+> system that boots". The contradiction is resolved in the direction
+> this document read it; the correction is not in a release. The
+> README's date and slinstaller's record (1.52.0 on that machine
+> before 00:00 UTC on 12-10) were not reconciled.
 
 The episode also shows a property of the packaging worth knowing:
 with `provides="xbps-..."`, the command `xbps-install -u xbps` on a

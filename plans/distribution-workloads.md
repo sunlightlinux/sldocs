@@ -141,6 +141,34 @@ check.
 > plans quote the `nf7` package in their own kernel rows; each has a
 > note of this date where a value moved.
 
+> **Update 2026-12-26.** The mirror now publishes
+> `linux-next-full-7.3.0_22.x86_64.xbps` (171226806 bytes, sha256
+> `95d4759d51173ce6485735641951468a66f141d0aabfc1786e1cbc210d90b112`,
+> `Last-Modified` 2026-12-25 14:54:41 GMT), built from slkernel tag
+> `nf19`; revision 21 is no longer there (HTTP 404). Its
+> `boot/config-7.3.0-lowlatency-sunlight-nf19` was read the same way.
+> Nothing in the table or in the note above changes: the header,
+> `CONFIG_PREEMPT=y` (line 162), `# CONFIG_PREEMPT_RT is not set`
+> (164) and `CONFIG_HZ=858` (581) are at the same lines, and `diff` of
+> the file on slpkgs `next` (`dcb005b`, the same blob as at `362e7f2`)
+> and this built configuration again shows four lines. `nf19` adds
+> four patches (two to ALSA, two to the AMD display and GPU drivers)
+> and no configuration symbol. The index (`x86_64-repodata`,
+> `Last-Modified` 2026-12-26 16:55:32 GMT) was not compared package by
+> package for this note; the measurement of the same day in
+> [mirror not behind next](../requirements/slpkgs-mirror-not-behind-next.md)
+> covers it.
+>
+> The other statements of 2026-12-24 in this plan and in the six
+> plans under it were run again at slinit v4.24.1 and slpkgs `next`
+> `dcb005b`. Among the template directories the plans name, `git diff
+> --name-status 362e7f2 next` prints nothing; each plan has a note of
+> this date only where something it says moved. v4.24.0's new
+> settings and tools (`restrict-network-interfaces`,
+> `bind-network-interface`, restart limits, `slinit-sysctl --save`,
+> slinit-journald serving systemd-journald's client sockets) close no
+> item a plan lists as missing.
+
 #### Packages: template, mirror, or Void
 
 An installed Sunlight system searches the Sunlight mirror first and

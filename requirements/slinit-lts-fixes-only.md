@@ -26,6 +26,17 @@ bound. No automated check enforces the rule; it is kept by review.
 > Whether a 3.22 setup works unchanged on the feature releases after
 > v4.1.0, the rest of (2) below, was not assessed for this update.
 
+> **Update 2026-12-26.** For the feature line: at v4.24.1, its newest
+> tag,
+> [`pkg/control/protocol.go`](https://github.com/sunlightlinux/slinit/blob/v4.24.1/pkg/control/protocol.go) still has
+> `CPVersion` 7 and `MinCompatVersion` 1 (lines 66-67). On the second
+> half of (2), [STABILITY.md's History](https://github.com/sunlightlinux/slinit/blob/v4.24.1/STABILITY.md#history) at
+> that tag now has entries for v4.24.0 and v4.24.1, each a change of
+> behaviour that by its own words waits for a major by the letter of
+> the rules; they are the project's record of where a setup from an
+> earlier 4.x may see a difference. The assessment itself was still
+> not made.
+
 > **Update 2026-12-25.** This covers the releases, and the newest is
 > still v4.0.6. The branch is no longer where the note above has it:
 > `lts/v4.0` took 161 fixes from `main` that day, unreleased, and six

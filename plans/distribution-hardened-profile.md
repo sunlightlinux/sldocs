@@ -127,6 +127,19 @@ the kernel as built, read from the published `linux-next-full`
 > `apparmor-load` and `apparmor-switch` in slinit-service(5) and
 > `analyze security` in slinitctl(8) at v4.23.1.
 
+>
+> **Update 2026-12-26.** `slinit-services` is 20261108_20 on `next`
+> (`dcb005b`); its `conflicts` line is the same, and `git grep -n -i
+> apparmor next -- srcpkgs/slinit-services srcpkgs/sunlight-base
+> srcpkgs/slinit` still prints nothing. The transaction was again not
+> run. v4.24.0 adds two hardening settings, `restrict-network-interfaces`
+> and `bind-network-interface` (slinit-service(5) at v4.24.1, "since
+> 4.24.0"); Goal 2 asks for a reason for each hardening directive a
+> service lacks, so the set it ranges over grew by two. No Sunlight
+> service uses them. The LSM and keyring values quoted here are the
+> same in the published `nf19` configuration
+> ([the workloads plan](distribution-workloads.md)).
+
 So, on a system installed with the *Hardened* profile today: if the
 kernel arguments do make AppArmor active, it is active with no profile
 loaded. The profile does not install `apparmor`; a user who tries is

@@ -110,6 +110,14 @@ Kernel symbols are from the configuration of the published
 > runtime and oneAPI beyond the absence of templates named
 > `level-zero*`, `oneapi*` and `intel-compute*`.
 
+> **Update 2026-12-26.** Run again at slinit v4.24.1 and slpkgs `next`
+> `dcb005b`: nothing this plan says about what exists today moved.
+> No framework, CUDA or ROCm template was added, and
+> `linux-next-full-headers` follows the kernel at 7.3.0_22.
+> The kernel package is now `linux-next-full-7.3.0_22` (tag `nf19`);
+> the values quoted here are at the same lines of its configuration
+> ([the workloads plan](distribution-workloads.md)).
+
 So the kernel side is in place for AMD and Intel, the NVIDIA kernel
 module has a build path that has not been run, and above the driver
 there is nothing GPU-specific except Vulkan and OpenCL.

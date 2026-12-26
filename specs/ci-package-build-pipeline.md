@@ -5,6 +5,19 @@
 was built or run for this document, and the path from a built package
 to the mirror is not in the public repositories.
 
+> **Update 2026-12-26.** Read again in ci at `0c8c1fc`, slpkgs `main`
+> at `e5b1c26` and `next` at `dcb005b`. slpkgs' workflows and scripts
+> are the same files (`compare/7b445e3...e5b1c26` lists only the
+> `Jenkinsfile`, a comment), and ci's `Jenkinsfile` and
+> `bin/slpkgs-build` are unchanged; ci's README gained one passage,
+> noted under the open questions. The statements below that were read
+> from GitHub's list of Actions runs (start times of scheduled runs,
+> the run of 2026-12-24 20:48 UTC, the three runs with no "Sync next"
+> after them) can no longer be read there: the run lists of the
+> organization's repositories were cleared on 2026-12-26
+> (`gh api repos/sunlightlinux/slpkgs/actions/runs -q .total_count`
+> prints 0). They stand as read on 2026-12-24.
+
 The scripts and workflows below were read, not executed. What Jenkins
 did on a given day is visible from outside only as commit statuses and
 workflow runs on GitHub; where the document uses those, it says so.
@@ -75,6 +88,10 @@ of reading, `next` was therefore 7 commits behind `mainline-check`
 (`gh api .../compare/24bf391...0a8f65a`: `behind_by` 7) until the next
 sync.
 
+> **Update 2026-12-26.** `next` is no longer behind:
+> `gh api .../compare/mainline-check...next` gives `behind_by` 0
+> (`ahead_by` 579), after the sync of 2026-12-26 16:35 UTC.
+
 The README's sections ["What is public today" and "How the mirror
 works"][slpkgs-readme] describe the same steps at more length; the
 workflow file is the source for the table above.
@@ -94,6 +111,11 @@ The tag is made only when the old tip is not an ancestor of the new
 one, is not made twice, and is never moved or deleted by the
 workflow. `git ls-remote` listed 46 such tags on 2026-12-24, the
 earliest dated 2026-11-29 (two tags).
+
+> **Update 2026-12-26.** 49 such tags. The three added are
+> `next-2026-12-25-0a8f65ab16ec`, `next-2026-12-26-63de9f927240` and
+> `next-2026-12-26-40d3d59ccb6a`; the first is what keeps the commit
+> this document's links to `next` are pinned to.
 
 Cite the commit, not the tag: the tag only keeps the commit alive.
 The tag is pushed before the lease is tested, so a tag can name a tip
@@ -317,6 +339,13 @@ From void-packages, whose tree and tools this pipeline uses:
   is on `next`, not before. `next` carries no `Jenkinsfile`, and ci's
   pipeline builds only from ci's `main`.
 
+  > **Update 2026-12-26.** Five pull requests now
+  > (`gh api "repos/sunlightlinux/slpkgs/pulls?state=all"`), all opened
+  > by the sync. #1 and #2 were merged; #3, #4 (2026-12-25) and #5
+  > (2026-12-26) were closed without being merged, and the `sync/`
+  > branches of #4 and #5 still exist, so the `apply` job, which deletes
+  > the branch it applies, did not apply them.
+
 From what a reader may expect of a build pipeline:
 
 - **Not everything that changed is built** (the limit of 15, and
@@ -369,6 +398,17 @@ Not known from the public side:
   (2026-12-21 11:00 and 22:40, 2026-12-22 10:37 UTC) have no "Sync
   next" run after them in GitHub's list. Whether none started or the
   records are gone was not established.
+
+  > **Update 2026-12-26.** ci's README at `0c8c1fc` now says it: after
+  > a `--changed` run that built only the tip commit's packages "the
+  > other packages that changed are not built by a later run of this
+  > mode: they have to be built some other way (`slpkgs-build
+  > <package>...`)", and a change outside `srcpkgs/` "starts no build".
+  > So the route is named, a build by hand; who runs it and when is
+  > still not public. The measurement of 2026-12-26 in
+  > [the requirement](../requirements/slpkgs-mirror-not-behind-next.md#the-measurement-of-2026-12-26)
+  > shows the case: 382 packages behind their templates 100 minutes
+  > after a sync.
 
 Decisions not made, as far as the files show:
 

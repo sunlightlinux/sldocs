@@ -109,6 +109,19 @@ Three roles, each with an end state someone can check.
 > the VirtualBox additions, `swtpm`, `virtiofsd`, `edk2-ovmf`,
 > `virt-manager`, and the service counts of Xen, Incus, LXC and LXD.
 
+>
+> **Update 2026-12-26.** At v4.24.1 `tests/container/cases` has 38
+> files (`38-writable-cgroup.sh` is new: slinit as PID 1 of a
+> container whose cgroup it may write) and `tests/k8s/cases` 10. The
+> search for conmon gives the same answer (`git grep -il conmon
+> v4.24.1 -- tests doc README.md` prints nothing). v4.24.0 lets
+> `slinit-journald` serve systemd-journald's client sockets, off by
+> default, which podman's `journald` log driver can write to
+> (slinit-journald(8) at v4.24.1); that is logging, not the conmon
+> and readiness item this plan lists. The kernel values this plan
+> quotes are the same in the published `nf19` configuration
+> ([the workloads plan](distribution-workloads.md)).
+
 Two slinit tools have names that suggest more than they do.
 
 - `slinit-nspawn` launches a root filesystem as a slinit container in

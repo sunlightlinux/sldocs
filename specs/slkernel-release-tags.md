@@ -20,6 +20,17 @@ or the contents of the patches ([PATCHES.md][patches]).
 > tag up to `n5` and `nf18` with its date, and
 > [PATCHES.md][patches-main] gives its hashes "as of" `nf18`.
 
+> **Update 2026-12-26.** There is a tag the two files do not know:
+> `7.3.0-lowlatency-sunlight-nf19`, on a commit of 2026-12-25. slkernel
+> `main` is at `c68149a` (two commits after `5d64fdd`, both to the
+> README), and `git show main:README.md | grep -c nf19` and the same on
+> `PATCHES.md` both print 0: the README's list ends at `nf18` and
+> PATCHES.md still gives its hashes "as of" `nf18`. `nf19` is five
+> commits past `nf18` (`git rev-list --count nf18..nf19`): four
+> `SUNLIGHT:` patches (two to ALSA, two to the AMD display and GPU
+> drivers) and the `localversion` commit. What the patches are is for
+> PATCHES.md to say, and it does not yet.
+
 ## The specification
 
 Tags are `7.3.0-lowlatency-sunlight-n<N>` on `next` (package
@@ -68,6 +79,16 @@ Checked against the repository:
   "next-full" is the reading the README's branch table supports; treat it
   as that, not as a definition.
 
+  > **Update 2026-12-26.** With `nf19` the reachable range is
+  > `nf14`..`nf19`: `git merge-base --is-ancestor <tag> next-full`
+  > succeeds for `nf14` and `nf19` and fails for `nf13`, on a checkout
+  > whose branches equal `git ls-remote --heads`. `nf19` is the tip of
+  > `next-full` (`36cd320`). The README at `main` `c68149a` now says
+  > what follows for the thirteen older tags: "no branch contains
+  > them, so deleting one of those tags would let the source of a
+  > kernel that was shipped be collected." Only `next-full` was tested
+  > here, not the repository's other branches.
+
   > **Update 2026-12-02.** `next` has now been tagged three times and
   > `next-full` six (`git ls-remote --tags` lists `n1`..`n3` and
   > `nf1`..`nf6`); `n3` and `nf6` share a date, and the numbers still
@@ -82,6 +103,14 @@ Checked against the repository:
   > dated 2026-12-22 (`n4`), 2026-12-24 (`n5`), 2026-12-23 (`nf17`) and
   > 2026-12-24 (`nf18`). `nf7`..`nf16` were not checked for this
   > update.
+
+  > **Update 2026-12-26.** `git ls-remote --tags` lists 24 tags,
+  > `n1`..`n5` and `nf1`..`nf19`: `next-full` has been tagged nineteen
+  > times. None of the 24 has a peeled (`^{}`) line, so all are
+  > lightweight. `nf19` was checked like the others: `git cat-file -t`
+  > prints `commit`, `localversion` is `-lowlatency-sunlight-nf19`,
+  > and its commit ("SUNLIGHT: Update next keyword at localversion") is
+  > dated 2026-12-25.
 
 ### Tags are the only stable name
 
@@ -163,6 +192,16 @@ that lookup does not apply and the suffix comes from the file alone.
   > unaffected: in both templates `_kernver` equals the tag the tarball
   > was made from. Where the counts parted was not traced.
 
+  > **Update 2026-12-26.** At slpkgs `next`
+  > [`dcb005b`][tpl-next-full-nf19] `linux-next-full` has
+  > `revision=22`, `...-nf19.tar.gz` and
+  > `_kernver="7.3.0-lowlatency-sunlight-nf19"`; `linux-next` is
+  > unchanged (`revision=6`, `n5`). The offsets are as the note above
+  > gives them, and the invariant holds. slpkgs `next` was rebased
+  > since: `362e7f2` is no longer an ancestor of it and is kept by the
+  > tag `next-2026-12-24-362e7f2fbaea`, which the links above rely
+  > on.
+
   > **Update 2026-12-24.** "as the README says" is true of the README
   > at the pinned `199ffbb` only ("The package version stays `7.3.0`
   > and its revision follows `<N>`"). The [README][readme-main] at
@@ -171,6 +210,11 @@ that lookup does not apply and the suffix comes from the file alone.
   > and its build steps say only to "bump `revision`".
 - Responsibility, not implementation: who decides when `7.3.0` becomes
   the next Linux version, and whether old tags are kept installable.
+
+  > **Update 2026-12-26.** The README at `main` `c68149a` still gives
+  > the two revisions as "On 2026-12-24 ... `nf18` (`linux-next-full`
+  > 7.3.0, revision 21)". It dates the statement itself, but it is one
+  > tag and one revision behind the template (previous note).
 
 [readme]: https://github.com/sunlightlinux/slkernel/blob/199ffbb2262230be3186607e14f647cd2af80b06/README.md
 [patches]: https://github.com/sunlightlinux/slkernel/blob/199ffbb2262230be3186607e14f647cd2af80b06/PATCHES.md
@@ -182,3 +226,4 @@ that lookup does not apply and the suffix comes from the file alone.
 [tpl-next-full-nf6]: https://github.com/sunlightlinux/slpkgs/blob/d0816728815e1ab09aa555af2d94d74696159e9e/srcpkgs/linux-next-full/template
 [tpl-next-n5]: https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/linux-next/template
 [tpl-next-full-nf18]: https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/linux-next-full/template
+[tpl-next-full-nf19]: https://github.com/sunlightlinux/slpkgs/blob/dcb005bf8cc8072d5d839319e0cb388df2264488/srcpkgs/linux-next-full/template
