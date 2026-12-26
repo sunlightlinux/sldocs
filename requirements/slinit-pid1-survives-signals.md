@@ -5,6 +5,17 @@ for the boot-failure window (the recovery prompts) exists but is **run
 by hand only**, and the repository keeps no record of when it last
 ran.
 
+Re-read on 2026-12-26 (UTC) at slinit v4.24.1: the checks below are
+the files they were at v4.1.0, where the links point. `git diff --stat
+v4.1.0 v4.24.1` over `pkg/eventloop/signals.go`, the two test files
+and case 225 prints nothing, and `cad-recovery-test.sh` differs in one
+redirection. The four unit tests pass on `main` at `0c1dd79e`, one
+test-only commit after the tag (`go test ./pkg/eventloop`). The
+recovery-prompt script is still called by nothing (`git grep -n
+cad-recovery v4.24.1 -- .github Makefile tests/functional/run-tests.sh`
+prints nothing), so "run by hand only" stands. Neither it nor case 225
+was run for this re-read.
+
 ## What is required
 
 From the first instruction of `main` onwards, every signal a local

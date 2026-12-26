@@ -1,16 +1,36 @@
 # Open work across the Sunlight projects
 
-**Status:** active · **Horizon:** none set. A snapshot on 2026-11-28.
+**Status:** active · **Horizon:** none set.
 
-This page indexes what is open, not a schedule. It lists only items with
-a recorded public source, and each item links to that source rather
-than restating it. When an item closes, it moves to "Closed" with its
-evidence; it is not deleted. Items that exist only in private working
-notes are left out on purpose. An item whose source moves on goes
-stale; check the linked file at its current tag before acting on it.
+Re-read on 2026-12-26 (UTC) against the refs in the table below. It
+was done by reading the linked files, the package templates and the
+mirror's index and image manifests. Nothing was installed, built,
+booted or logged into for this page, and no test suite was run.
+
+This page indexes what is open, not a schedule. It lists only items
+with a recorded public source, and each item links to that source
+rather than restating it. When an item closes, it moves to
+[Closed](#closed) with its evidence; it is not deleted. Items that
+exist only in private working notes are left out on purpose. An item
+whose source moves on goes stale; check the linked file at its current
+tag before acting on it.
 
 For slinit's release rules and branch workflow, see
 [release-slinit-4x-lts.md](release-slinit-4x-lts.md).
+
+| Project | Ref read | How the ref was found |
+|---|---|---|
+| slinit | `v4.24.1`, `v4.0.7` | newest tags, `git tag --sort=-creatordate` |
+| slpam | `v1.16.0` | newest tag; `TODO.md` is the same on `main` `c22fbb5` |
+| slinstaller | `v2.12.0`, `main` `f2121f6` | newest tag; `main` is one docs commit on for the guide |
+| slxbps | `v1.54.0`, `main` `f7d3132` | newest tag; `README.md` differs on `main` |
+| sldist | `main` `7e2f141` | no tags (`git ls-remote --tags` prints nothing) |
+| slkernel | `main` `c68149a8`, tag `nf19` | `git ls-remote` |
+| slpkgs | `next` `dcb005bf8cc`, `main` `e5b1c26` | `git ls-remote --heads` |
+
+`nf19` is short for `7.3.0-lowlatency-sunlight-nf19`. slpkgs' `next`
+is force-pushed; a commit cited here stays reachable through a
+`next-<date>-<12 hex>` tag only.
 
 ## Goal
 
@@ -20,292 +40,352 @@ and an init whose known gaps are written down.
 
 ## Items
 
-| # | Item | Status |
-|---|------|--------|
-| 2 | [slinstaller on the ISO as a package](#2-slinstaller-on-the-iso-as-a-package) | open |
-| 4 | [Drop the elogind package](#4-drop-the-elogind-package) | open |
-| 5 | [slpam on real logins](#5-slpam-on-real-logins) | open |
-| 6 | [slinit's own open items](#6-slinits-own-open-items) | open |
+| # | Item | Project | Status |
+|---|------|---------|--------|
+| 2 | [slinstaller on the ISO as a package](#2-slinstaller-on-the-iso-as-a-package) | slinstaller, sldist | open; looks done, owner to close |
+| 4 | [Drop the elogind package](#4-drop-the-elogind-package) | slpam, slpkgs | open; done on one machine, owner to close |
+| 5 | [slpam on real logins](#5-slpam-on-real-logins) | slpam | open |
+| 6 | [slinit's own open items](#6-slinits-own-open-items) | slinit | open, three entries |
+| 7 | [slkernel's documents stop at nf18](#7-slkernels-documents-stop-at-nf18) | slkernel | open |
+| 8 | [The mirror is behind slpkgs next](#8-the-mirror-is-behind-slpkgs-next) | slpkgs | open when measured |
+| 9 | [slinit 4.0 LTS: what is still to bring](#9-slinit-40-lts-what-is-still-to-bring) | slinit, slpkgs | open |
+| 10 | [Does the elogind requirement cover the LTS base?](#10-does-the-elogind-requirement-cover-the-lts-base) | sldocs | owner decision |
+| 11 | [slpam: the rest of its TODO](#11-slpam-the-rest-of-its-todo) | slpam | open |
+| 12 | [slinstaller: portable, not done](#12-slinstaller-portable-not-done) | slinstaller | open |
+| 13 | [slxbps: use on real systems](#13-slxbps-use-on-real-systems) | slxbps | open |
+| 14 | [slpkgs: build repairs for 37 packages](#14-slpkgs-build-repairs-for-37-packages) | slpkgs | not verified |
 
-Items 1 and 3 are closed; see [Closed](#closed). Numbers are kept stable so
-that a reference to "item 4" elsewhere stays correct.
-
-> **Update 2026-12-24.** Each open item below was looked up again in
-> the projects' repositories as they are today, and carries a note of
-> this date saying what was found. The Status column above was not
-> changed: none of the items could be shown closed from the
-> repositories alone, and for items 2 and 4 closing is the maintainer's
-> call. What the projects' own documents list as open beyond these four
-> is in [a note after item 6](#what-the-projects-own-documents-list-as-open).
+Items 1 and 3 are closed; see [Closed](#closed). Numbers are kept
+stable so that a reference to "item 4" elsewhere stays correct. Items
+7 to 14 were added on 2026-12-26. No item was closed on that date:
+where the repositories suggest an item is done, the evidence is given
+and closing is left to the maintainer.
 
 ### 2. slinstaller on the ISO as a package
 
-**Open; template published, ISO not switched.** The packaging guide
-still has the binary built by hand with `go build` and dropped into the
-ISO.
+**Open; the repositories suggest it is done. Closing is the
+maintainer's call.**
 
-Until 2026-11-28 no `srcpkgs/slinstaller` existed on a pushed
-slpkgs branch (`main` at `99cb146`, `mainline-check` at `6dcf0aa`);
-since then slpkgs' `next` branch has
-[`srcpkgs/slinstaller`](https://github.com/sunlightlinux/slpkgs/blob/21a8fc38ba87061cb9328e69643749ba6e5f66a6/srcpkgs/slinstaller/template) (2.3.1_1, `build_style=go`,
-`CGO_ENABLED=0`).
+The item was: the ISO carries slinstaller as a package from slpkgs,
+not as a binary built by hand with `go build`. What can be read today:
 
-What remains is the ISO build using that package. The
-ISO script the guide names is not in a public repository, so whether it
-does cannot be checked.
+- The package exists. On slpkgs `next`,
+  [`srcpkgs/slinstaller/template`](https://github.com/sunlightlinux/slpkgs/blob/dcb005bf8cc8072d5d839319e0cb388df2264488/srcpkgs/slinstaller/template)
+  has `version=2.12.0`, `revision=1`, `build_style=go`, and the
+  mirror's index has `slinstaller-2.12.0_1`.
+- The ISO build is public and uses it. sldist's two live definitions,
+  [`live-minimal`](https://github.com/sunlightlinux/sldist/blob/7e2f141b03696523cd7c4e3ff223eeaef92b92bc/images/live-minimal/image.yaml)
+  and
+  [`live-kde-minimal`](https://github.com/sunlightlinux/sldist/blob/7e2f141b03696523cd7c4e3ff223eeaef92b92bc/images/live-kde-minimal/image.yaml),
+  list `slinstaller` under `packages` (`git grep -n slinstaller
+  main -- images`).
+- The guide says so, on `main` only. In
+  [doc/packaging.md](https://github.com/sunlightlinux/slinstaller/blob/f2121f635d157a28a6864ef943d0bd90961a26c9/doc/packaging.md),
+  section 1 still gives the `go build` command first and then says
+  that installing the package "is what Sunlight's own images do";
+  section 3a says "Sunlight's ISO build is public since 2026-12-12: it
+  is sldist". The newest tag, v2.12.0, does not have either sentence.
+- The published images carry the package. The manifests of the two
+  images under `https://repo-default.ionutnechita.ro/iso/` (version
+  2026.12.2, `built` 2026-12-19) each list `slinstaller` 2.12.0_1
+  (fetched and read with `python3`, 2026-12-26).
 
-Source:
-[doc/packaging.md @ v2.3.1](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/doc/packaging.md),
-section 1.
-
-> **Update 2026-12-24.** Partly done: an ISO build that uses the
-> package is now public, and the guide has not followed.
->
-> - The organization now has a public image builder,
->   [sldist](https://github.com/sunlightlinux/sldist/blob/0ea77f32c09cc491ff5c80aa5c0830123736371b/README.md)
->   (its first commit is dated 2026-12-12).
->   Its two live ISO definitions,
->   [`live-minimal`](https://github.com/sunlightlinux/sldist/blob/0ea77f32c09cc491ff5c80aa5c0830123736371b/images/live-minimal/image.yaml)
->   and
->   [`live-kde-minimal`](https://github.com/sunlightlinux/sldist/blob/0ea77f32c09cc491ff5c80aa5c0830123736371b/images/live-kde-minimal/image.yaml),
->   name `slinstaller` under `packages`, installed with `xbps-install`
->   from the repositories the definition lists; nothing in them builds
->   the installer with `go build`.
-> - The template is still on slpkgs' `next`: at `362e7f2`,
->   [`srcpkgs/slinstaller`](https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/slinstaller/template)
->   has `version=2.12.0`, `revision=1`, `build_style=go`.
-> - The guide is unchanged on this point.
->   [doc/packaging.md @ v2.12.0](https://github.com/sunlightlinux/slinstaller/blob/v2.12.0/doc/packaging.md),
->   section 1, still gives the `go build` command first and calls
->   installing the package "the alternative"; its section 3a still says
->   that Sunlight's own ISO build script "is not in a public
->   repository", and it does not mention sldist.
->
-> Could not be established from the repositories: which tool built the
-> ISO images Sunlight offers for download, and whether an ISO built
-> from these definitions was installed from in a VM (sldist's README
-> says its Jenkins job "builds no image"). The item stays open on that.
->
-> Read later the same day: the two images on the mirror each come with
-> a manifest whose fields are the ones sldist writes, and both list the
-> `slinstaller` package (2.12.0_1). That fits sldist and the package
-> route; it does not prove which tool or commit built them. See
-> [the sldist spec](../specs/sldist-image-builder.md).
+Not established: which sldist commit built those images (the manifest
+does not name one; sldist's
+[README](https://github.com/sunlightlinux/sldist/blob/7e2f141b03696523cd7c4e3ff223eeaef92b92bc/README.md)
+says its Jenkins job "builds no image"), and whether an install from
+one of them is recorded. The manifest fields are described in
+[the sldist spec](../specs/sldist-image-builder.md).
 
 ### 4. Drop the elogind package
 
-**Open, steps 1-4 done on one machine.**
+**Open; done on one machine. Closing is the maintainer's call.**
 
-> **Update 2026-12-01.** The plan's steps 1-4 were published on
-> 2026-11-29 and `xbps-remove elogind` succeeded on a demo VM (see
-> [the plan](slpam-dropping-the-elogind-package.md)); whether to close
-> this item is the maintainer's call.
+The steps, what was done for each and on which machine are in
+[the plan](slpam-dropping-the-elogind-package.md), whose status is
+still "active"; how far the login path is off elogind is in
+[the requirement](../requirements/slpam-login-without-elogind.md),
+"partially met". This page adds only what its own sources say today:
 
-Listed as blocked until 2026-11-28, because no pushed slpkgs
-ref carried the Sunlight packages; slpkgs' `next` branch now does, so
-the plan's steps have a tree to land in.
+- [slpam TODO.md @ v1.16.0](https://github.com/sunlightlinux/slpam/blob/v1.16.0/TODO.md),
+  section 6, begins "Done on slpkgs' `next` since 2026-11-29".
+- [slpam README.md @ v1.16.0](https://github.com/sunlightlinux/slpam/blob/v1.16.0/README.md),
+  "Status", says "the elogind package is no longer needed; a demo VM
+  ran SDDM, GDM and LightDM sessions without it".
+- On slpkgs `next` at `dcb005bf8cc` the `gnome-shell`, `xfce4` and
+  `kde-plasma` templates have `slpam` in `depends`. Among the 43
+  templates that contain the word `elogind`, one names it in a
+  run-time `depends`: `xorg-server`, behind its `elogind` build
+  option, which is not in a `build_options_default` there. Five more
+  name it among build or check dependencies. (`git grep -l -w
+  elogind`, then each `*depends*=` assignment read by a script.)
+- The `elogind` template is still in the tree and `elogind-252.39_2`
+  is still in the mirror's index.
 
-How far the login path
-is off elogind today is in
-[the requirement](../requirements/slpam-login-without-elogind.md); the
-packages that still depend on elogind, and the order of work, are in
-[the plan](slpam-dropping-the-elogind-package.md).
-
-Sources:
-[slpam TODO.md @ v1.11.0](https://github.com/sunlightlinux/slpam/blob/v1.11.0/TODO.md),
-section 6;
-[slpam README.md @ v1.11.0](https://github.com/sunlightlinux/slpam/blob/v1.11.0/README.md),
-"Status";
-[slinit roadmap @ v4.1.0](https://github.com/sunlightlinux/slinit/blob/v4.1.0/doc/roadmap.md).
-
-> **Update 2026-12-24.** Unchanged as an item; its sources now say
-> "done" for the packaging half.
-> [slpam TODO.md @ v1.16.0](https://github.com/sunlightlinux/slpam/blob/v1.16.0/TODO.md),
-> section 6, begins "Done on slpkgs' `next` since 2026-11-29", and
-> [slpam README.md @ v1.16.0](https://github.com/sunlightlinux/slpam/blob/v1.16.0/README.md),
-> "Status", says "the elogind package is no longer needed". Read at
-> slpkgs `next` `362e7f2`: the `gnome-shell`, `xfce4` and `kde-plasma`
-> templates have `slpam` in `depends` and no `elogind` there
-> (`gnome-shell` still has `elogind-devel` among its build
-> dependencies). Whether any other template still depends on elogind,
-> and whether a newly installed system has the package, was not
-> checked for this update; [the plan](slpam-dropping-the-elogind-package.md)
-> is where that is tracked, and its status is still "active".
+What the sources do not record: the same logins checked on a second
+machine, and an automated check.
 
 ### 5. slpam on real logins
 
-**Open, one gap left.** Two gaps were described in the session spec:
+**Open.** Read at
+[TODO.md @ v1.16.0](https://github.com/sunlightlinux/slpam/blob/v1.16.0/TODO.md),
+sections 5 and 8 (the file is the same on `main`; `git diff --stat
+v1.16.0 main -- TODO.md` prints nothing). Two things are left:
 
-- limits that are sent but not applied (closed: slinit-logind applies
-  them since v4.9.0, and slpam's CI runs the limit cases against it)
+- **No test of a real login path.** "Still not covered anywhere: a
+  display manager itself (its stacks, its VT switch), a console login
+  on a real VT, and the X display path against a server that is in
+  fact on a VT." CI does cover the VT hand-off a display manager asks
+  of slinit-logind. The spec lists the same under
+  [Open questions](../specs/slpam-login-session-architecture.md#open-questions).
+- **No login on a real system with a limit set.** The limits
+  themselves are applied: slinit-logind does it from v4.9.0
   ([Resource limits](../specs/slpam-login-session-architecture.md#resource-limits)),
-- and no automated test of a display-manager login, a console login on a
-  real VT or the X display path
-  ([Open questions](../specs/slpam-login-session-architecture.md#open-questions)).
-
-slpam records the same in
-[TODO.md @ v1.11.0](https://github.com/sunlightlinux/slpam/blob/v1.11.0/TODO.md),
-section 5.
-
-> **Update 2026-12-02.** Re-read at slpam v1.14.0: the gap is the same.
-> [TODO.md @ v1.14.0](https://github.com/sunlightlinux/slpam/blob/v1.14.0/TODO.md),
-> section 5, adds that CI now covers the VT hand-off a display manager
-> asks of slinit-logind, and still lists a display manager itself, a
-> console login on a real VT and the X display path as covered nowhere.
-> The same section still calls moving the `RealDaemon` pin for the
-> limit cases a to-do, but
-> [tests.yml @ v1.14.0](https://github.com/sunlightlinux/slpam/blob/v1.14.0/.github/workflows/tests.yml)
-> already runs them against `SLINIT_TAG: v4.9.0`; the TODO is behind
-> its own CI, not the other way round. slpam's main corrected the TODO
-> after the tag (`4ce6e5b`), so this holds for v1.14.0 only.
-
-> **Update 2026-12-24.** Unchanged: re-read at slpam v1.16.0, the
-> newest tag, the gap is the same.
-> [TODO.md @ v1.16.0](https://github.com/sunlightlinux/slpam/blob/v1.16.0/TODO.md),
-> section 5, still says "Still not covered anywhere: a display manager
-> itself (its stacks, its VT switch), a console login on a real VT, and
-> the X display path against a server that is in fact on a VT", and
-> its section 8 repeats the first of the three. On the limits, the
-> same section 5 still has "Still to do: a login on a real system with
-> a limit set"; its section 7 records the CI pin as done, and
-> [tests.yml @ v1.16.0](https://github.com/sunlightlinux/slpam/blob/v1.16.0/.github/workflows/tests.yml)
-> has `SLINIT_TAG: v4.11.0`.
+  and slpam's
+  [tests.yml @ v1.16.0](https://github.com/sunlightlinux/slpam/blob/v1.16.0/.github/workflows/tests.yml)
+  runs the limit cases against `SLINIT_TAG: v4.11.0`.
 
 ### 6. slinit's own open items
 
-**Open.** Three things:
+**Open, three entries.** Source:
+[doc/roadmap.md @ v4.24.1, "Open now"](https://github.com/sunlightlinux/slinit/blob/v4.24.1/doc/roadmap.md#open-now).
+The section has four entries; the same text is on `main` `0c1dd79e`
+(`diff` of the section at the two refs prints nothing).
 
-- a `VirtualTTY` close hang seen once in CI and not reproduced
-  since (the other two intermittent failures are recorded as resolved),
-- more transition-harness scenarios (restart and pin paths),
-- and a start failure seen once, only after a soft reboot.
+| Entry | State in the roadmap |
+|---|---|
+| `VirtualTTY` close that hung once in CI | not reproduced; wants a goroutine dump if it recurs |
+| Transition harness: restart and pin scenarios | done 2026-12-02, 26 scenarios, in v4.14.0 and later |
+| Start failure seen once after a soft reboot | open; three explanations ruled out |
+| `private-users` beside `protect-proc` | refused today; the entry says what lifting it takes |
 
-Source:
-[doc/roadmap.md @ v4.1.0, "Open now"](https://github.com/sunlightlinux/slinit/blob/v4.1.0/doc/roadmap.md#open-now).
+The second entry names no further scenarios as wanted, so three of the
+four are open. Its scenarios are in
+`pkg/service/transition_restart_pin_test.go`, added by slinit
+`51c17a9` (`git tag --contains` gives v4.14.0 first). The fourth entry
+is in the roadmap from v4.21.0 on (first tag whose "Open now" has it).
 
-> **Update 2026-12-02.** The "Open now" section is unchanged, word for
-> word, at
-> [v4.13.0](https://github.com/sunlightlinux/slinit/blob/v4.13.0/doc/roadmap.md#open-now).
+### 7. slkernel's documents stop at nf18
 
-> **Update 2026-12-24.** Re-read at
-> [v4.23.1](https://github.com/sunlightlinux/slinit/blob/v4.23.1/doc/roadmap.md#open-now),
-> the newest tag (`diff` of the section at v4.13.0 and v4.23.1; the
-> section is the same on `main` today):
->
-> - The `VirtualTTY` close hang: unchanged, the same words.
-> - The restart and pin scenarios: done. The entry has a paragraph
->   dated 2026-12-02 saying that more scenarios now cover them, in
->   `pkg/service/transition_restart_pin_test.go`, and that one of them
->   found a defect, since fixed. The file was added by slinit `51c17a9`
->   (2026-12-02); `git tag --contains` gives v4.14.0 first. The entry
->   names no further scenarios as wanted.
-> - The start failure after a soft reboot: unchanged, the same words.
-> - The section has a fourth entry that v4.13.0 did not have,
->   "`private-users` beside `protect-proc`": what needs privilege
->   over the host is refused beside `private-users`, and the entry
->   says what doing it in systemd's order would take.
+**Open.** slpkgs `next` packages the tag `nf19`: the
+[`linux-next-full` template](https://github.com/sunlightlinux/slpkgs/blob/dcb005bf8cc8072d5d839319e0cb388df2264488/srcpkgs/linux-next-full/template)
+is 7.3.0 revision 22 and fetches `linux-next-full-7.3.0-nf19.tar.gz`,
+and the mirror's index has `linux-next-full-7.3.0_22`. slkernel's
+[README](https://github.com/sunlightlinux/slkernel/blob/c68149a8ea8ca428e9a71d22f9046dc424472ae5/README.md)
+and
+[PATCHES.md](https://github.com/sunlightlinux/slkernel/blob/c68149a8ea8ca428e9a71d22f9046dc424472ae5/PATCHES.md)
+on `main` give `nf18` as the latest `linux-next-full` release and do
+not contain the string `nf19` (`grep -c nf19` prints 0 for both).
+`main` was last committed on 2026-12-24; the tag is of 2026-12-25.
 
-> **Update 2026-12-26.** Re-read at
-> [v4.24.1](https://github.com/sunlightlinux/slinit/blob/v4.24.1/doc/roadmap.md#open-now), the newest tag: the "Open
-> now" section is the same text as at v4.23.1 (`diff` of the section
-> at the two tags prints nothing), with the same four entries. The
-> item stays open.
+### 8. The mirror is behind slpkgs next
 
-### What the projects' own documents list as open
+**Open when last measured.** On 2026-12-26, 382 of the 14939 packages
+on the mirror were older than their template on `next`. The
+measurement, its method and what it does not show are in
+[the requirement](../requirements/slpkgs-mirror-not-behind-next.md);
+it was not repeated for this page. The mirror's index still had 14939
+packages when fetched at 18:34 UTC that day.
 
-> **Update 2026-12-24.** This page was written when the organization
-> had fewer public repositories, and items 2 to 6 come from three of
-> them. For a reader who wants the whole of what is recorded as open
-> today, these are the projects' own lists, each read at the tag or
-> commit linked; nothing here is this page's judgement, and none of it
-> was checked beyond reading the document.
->
-> - **slinit:** the "Open now" section of
->   [doc/roadmap.md @ v4.23.1](https://github.com/sunlightlinux/slinit/blob/v4.23.1/doc/roadmap.md#open-now)
->   (item 6 above, with its fourth entry).
-> - **slpam:**
->   [TODO.md @ v1.16.0](https://github.com/sunlightlinux/slpam/blob/v1.16.0/TODO.md),
->   sections 7 and 8. Besides item 5's gap: `pam_systemd_loadkey` is
->   not ported; a `connect()` that can block after the probe; per-user
->   limits from user records ("A layout decision, not taken"); a user
->   record's `homeDirectory` is not used, which the document calls
->   deliberate.
-> - **slinstaller:** "What's left" in
->   [doc/port-status.md @ v2.12.0](https://github.com/sunlightlinux/slinstaller/blob/v2.12.0/doc/port-status.md#whats-left)
->   lists three things as portable and not done: installing into an
->   image file, clr-installer's advanced validation mode, and a
->   temporary PAM configuration during account creation.
-> - **slxbps:**
->   [doc/roadmap.md @ v1.54.0](https://github.com/sunlightlinux/slxbps/blob/v1.54.0/doc/roadmap.md)
->   gives all seven phases of the port as done and, under "After the
->   port", every addition as done but one it marks "not planned"
->   (components and delta packages). Its "Proposed" table has one
->   entry: one multicall binary for the tools and `slxbps`.
-> - **sldist:** no tag yet; its
->   [README](https://github.com/sunlightlinux/sldist/blob/0ea77f32c09cc491ff5c80aa5c0830123736371b/README.md)
->   at `0ea77f3` has no list of open work.
-> - **slpkgs:** no list as such. Its
->   [README](https://github.com/sunlightlinux/slpkgs/blob/7b445e362bb7f8ec27bbd8e70cb9ec770b06b591/README.md)
->   ("What is public today") names one branch of unfinished work,
->   `fix/build-repairs-20261212`, which "holds build repairs for 37
->   packages that are still to be checked before they go onto `next`".
->   What is behind on the mirror is
->   [a requirement](../requirements/slpkgs-mirror-not-behind-next.md).
-> - **slkernel** is out of scope here (see below).
+### 9. slinit 4.0 LTS: what is still to bring
+
+**Open.** v4.0.7 is tagged and packaged: slpkgs `next` has
+`slinit-lts` (4.0.7_1), `slinit-lts-openrc-shims`,
+`slinit-lts-services` and `sunlight-base-lts`, and the mirror's index
+has `slinit-lts-4.0.7_1`, `slinit-lts-services-20261226_1` and
+`sunlight-base-lts-0.1_1`. What its sources list as not done:
+
+- The fixes still to bring to the line after 4.0.7 are listed in
+  [the backport plan](release-slinit-lts-4.0-backports.md).
+- The package is not the tag unmodified:
+  [`srcpkgs/slinit-lts`](https://github.com/sunlightlinux/slpkgs/tree/dcb005bf8cc8072d5d839319e0cb388df2264488/srcpkgs/slinit-lts)
+  carries `patches/sunlight-log-type-journal-as-buffer.patch`.
+  Whether that change goes into a 4.0.8 is recorded as open in the
+  same plan. An owner decision.
+- slinstaller and sldist do not know the LTS stack (`git grep -i -E
+  'slinit-lts|base-lts'` on each `main` prints nothing).
+- Two templates ask to be kept in step by hand:
+  [`sunlight-base-lts`](https://github.com/sunlightlinux/slpkgs/blob/dcb005bf8cc8072d5d839319e0cb388df2264488/srcpkgs/sunlight-base-lts/template)
+  with `sunlight-base`'s `depends`, and
+  [`slinit-lts-services`](https://github.com/sunlightlinux/slpkgs/blob/dcb005bf8cc8072d5d839319e0cb388df2264488/srcpkgs/slinit-lts-services/template)
+  with the boot scripts of `slinit-services`.
+
+### 10. Does the elogind requirement cover the LTS base?
+
+**Undecided; an owner decision.** `sunlight-base-lts` depends on
+neither `slpam` nor `libslinit-login-elogind`, and its template says
+slpam cannot be installed beside slinit 4.0.x, so nothing on such a
+system registers a session or declares a conflict with the elogind
+package.
+[The requirement](../requirements/slpam-login-without-elogind.md)
+was written for the base on slinit's feature line. Its section "Open:
+the LTS base" (as that page stood on 2026-12-26) gives the two
+choices, scope it to the feature-line base or have it cover the LTS
+base and be unmet there by design, and says no document decides it.
+Items 4 and 5 are about the feature-line base only until that is
+settled.
+
+### 11. slpam: the rest of its TODO
+
+**Open.** Besides item 5,
+[TODO.md @ v1.16.0](https://github.com/sunlightlinux/slpam/blob/v1.16.0/TODO.md),
+sections 7 and 8, lists:
+
+- `pam_systemd_loadkey` is not ported ("Port it with whatever starts
+  to" put the key in root's keyring).
+- A `connect()` that can block after the probe; closing the window
+  means connecting without libdbus.
+- Per-user limits from user records are applied by neither the module
+  nor the daemon: "A layout decision, not taken."
+
+The same section says a user record's `homeDirectory` is not used and
+calls that deliberate; it is not open work.
+
+### 12. slinstaller: portable, not done
+
+**Open.**
+["What's left" in doc/port-status.md @ v2.12.0](https://github.com/sunlightlinux/slinstaller/blob/v2.12.0/doc/port-status.md#whats-left)
+lists three things under "Portable, not done": installing into an
+image file, clr-installer's advanced validation mode, and a temporary
+PAM configuration during account creation. The list is the same on
+`main` `f2121f6` (`git diff v2.12.0 main -- doc/port-status.md`
+changes the snapshot line only).
+
+### 13. slxbps: use on real systems
+
+**Open.** The
+[README on `main`](https://github.com/sunlightlinux/slxbps/blob/f7d31325b5019e4c177c32fdb494f43f6a3f2520/README.md)
+has a paragraph "Not there yet: use on real systems": outside
+containers the tools run on one test VM, and "no system has been
+installed with them". (At v1.54.0 the paragraph said none had been
+used outside containers.)
+
+[doc/roadmap.md @ v1.54.0](https://github.com/sunlightlinux/slxbps/blob/v1.54.0/doc/roadmap.md)
+gives all seven phases of the port as done. Its "Proposed" table has
+one entry, one multicall binary for the tools and `slxbps`; a proposal
+is not committed work. One addition is marked "not planned"
+(components and delta packages).
+
+### 14. slpkgs: build repairs for 37 packages
+
+**Not verified.** slpkgs'
+[README on `main`](https://github.com/sunlightlinux/slpkgs/blob/e5b1c26006691ea1b25de3da2d64a55b77753ecb/README.md),
+"What is public today", says the branch `fix/build-repairs-20261212`
+"holds build repairs for 37 packages that are still to be checked
+before they go onto `next`". On 2026-12-26 the repository has no
+branch of that name (`git ls-remote --heads` lists `main`,
+`mainline-check`, `next` and two `sync/next-*` branches). Whether the
+repairs went onto `next` or the README is behind was not established.
+
+### Projects with no list of open work
+
+sldist has no tag and its
+[README](https://github.com/sunlightlinux/sldist/blob/7e2f141b03696523cd7c4e3ff223eeaef92b92bc/README.md)
+at `7e2f141` has no section on open work (its headings, by `grep -n
+'^#'`). It does say that the images are not signed and that the
+container and WSL images are not published on the mirror; it does not
+call either a to-do.
 
 ### Closed
 
 - **1. slinstaller: install in a VM.** Listed as open because the
-  changelogs of 2.2.0 and 2.3.0 say no VM install was made before the
-  cut. That was wrong about what had been done: the maintainer makes VM
-  installs routinely, including with 2.3.x, and installed an Intel NUC
-  on bare metal with v2.1.0 on 2026-11-21 (reported 2026-11-28). What
-  remains is recording each install with its release; see
+  changelog entries of 2.2.0 and 2.3.0 say no VM install was made
+  before the cut. That was wrong about what had been done; the
+  maintainer's report of manual installs, and what is still missing,
+  are in
   [the requirement](../requirements/slinstaller-installed-system-boots-slinit.md#how-it-is-verified).
+  What remains is recording each install with its release:
+  [CHANGELOG.md @ v2.12.0](https://github.com/sunlightlinux/slinstaller/blob/v2.12.0/CHANGELOG.md)
+  has the same kind of sentence under 2.10.0 to 2.10.3, 2.11.0 and
+  2.11.1 (`grep -n -i 'no vm install\|no install in a vm'`).
 - **3. Installed systems update from the Sunlight mirror.** slinstaller
-  writes the mirror into the target's `/etc/xbps.d/10-sunlight.conf`,
-  so an installed system no longer sees only Void's repository. Done in
-  slinstaller v2.1.0
-  ([`8b2a18f`](https://github.com/sunlightlinux/slinstaller/commit/8b2a18fafdea448451cc9722976fb1bcd5986724);
-  `git tag --contains` gives v2.1.0 first). It closed before this page
+  writes the mirror into the target's `/etc/xbps.d/10-sunlight.conf`
+  (`pkg/controller/controller.go` at v2.12.0), so an installed system
+  no longer sees only Void's repository. Done in
+  [`8b2a18f`](https://github.com/sunlightlinux/slinstaller/commit/8b2a18fafdea448451cc9722976fb1bcd5986724);
+  `git tag --contains` gives v2.1.0 first. It closed before this page
   existed; the
   [requirement](../requirements/slinstaller-target-updates-from-sunlight-mirror.md)
   records what is still partial.
 
 ## Order of work, and why that order
 
-Item 2 changes what is on the medium, so it wants a VM install of the
-resulting ISO to check it, as item 1's manual installs do today.
+Only the dependencies between items are given; no item has a date.
 
-4 depended on slpkgs carrying the Sunlight packages at all; since
-2026-11-28 its `next` branch does, and the elogind dependency changes
-there.
-
-Item 5 can run in parallel; it is about the module, not the package.
+1. **Items 2 and 4 wait on a decision, not on work.** Both have their
+   evidence above. Item 2 changes what is on the medium, so the check
+   that would settle it is an install in a UEFI VM from a published
+   image, recorded with the image's version.
+2. **Item 10 comes before more work on items 4 and 5 for the LTS
+   base.** Until it is decided, "no elogind code at login" has no
+   stated meaning there.
+3. **Item 9's four points depend on each other in one place:** teaching
+   slinstaller and sldist about the LTS stack is worth doing once the
+   4.0.8 question is settled, since that decides whether the package
+   keeps its patch.
+4. **Item 8 follows every sync of `next`.** A rebase onto a newer Void
+   opens the lag; it is closed by building and publishing, and shown
+   closed only by the measurement.
+5. **Items 5, 6, 7, 11, 12 and 13 are independent** of the others and
+   of each other. Item 5 is about the module's tests, not the package.
+6. **Item 14 needs a look, not work:** find where the repairs went,
+   then correct the README or this page.
 
 ## What is deliberately not in scope
 
-- Kernel work. slkernel's state is described in its own
-  [README](https://github.com/sunlightlinux/slkernel/blob/199ffbb2262230be3186607e14f647cd2af80b06/README.md)
-  and
-  [PATCHES.md](https://github.com/sunlightlinux/slkernel/blob/199ffbb2262230be3186607e14f647cd2af80b06/PATCHES.md)
-  (pinned to `main` on 2026-11-28) and is not repeated here.
-
-  > **Update 2026-12-24.** Both files have changed a great deal since
-  > that pin; read them at slkernel `main` `5d64fdd` (2026-12-24):
-  > [README](https://github.com/sunlightlinux/slkernel/blob/5d64fdd0ae4dfd9675d166b02aa617a045414c79/README.md),
-  > [PATCHES.md](https://github.com/sunlightlinux/slkernel/blob/5d64fdd0ae4dfd9675d166b02aa617a045414c79/PATCHES.md).
-- New slinit features. They follow the 4.1 rules in the release plan.
+- Kernel work: patches, configuration, releases. slkernel's state is
+  in its own README and PATCHES.md, linked under item 7, and is not
+  repeated here. Item 7 is only that those two files lag the packaged
+  tag.
+- New slinit features. They follow the rules in
+  [the release plan](release-slinit-4x-lts.md).
+- Proposals and deliberate omissions in the projects' documents
+  (slxbps' multicall binary, slpam's `homeDirectory`). They are
+  mentioned beside the item they sit next to, not counted as items.
+- Anything recorded only in private notes.
 
 ## Known risks
 
-- **Item 1 needs a machine that can run a UEFI VM**; none was made for
-  2.2.0 or 2.3.0.
-
-  > **Update 2026-12-02.** Item 1 is closed, and the second half of
-  > this risk was wrong for the same reason it was (see
-  > [Closed](#closed)). The need for a UEFI VM now falls on item 2,
-  > whose ISO wants a VM install to check it.
+- **This page copies status from other documents.** Each item is as
+  current as its source at the ref cited. Items 4, 8, 9 and 10 lean on
+  other sldocs pages, which have their own dates.
+- **Items 2 and 4 rest on one machine or on none.** Item 4's logins
+  were made on one demo VM; for item 2 no install from a published
+  image is recorded. Closing either on the repositories alone would
+  repeat the mistake item 1 records, in the other direction.
 - **Item 4 is two pieces of work in two repositories.** slpam's TODO
-  says so: "Plan both halves or elogind stays installed regardless of
-  how good the module is."
+  (section 6, v1.16.0) says so: "Plan both halves or elogind stays
+  installed regardless of how good the module is."
+- **slpkgs `next` is force-pushed.** Every template fact above is of
+  `dcb005bf8cc`; a rebase can change a revision without changing the
+  item.
+- **A list that only grows.** Eight items were added in one day from
+  the projects' own lists. If none is closed or dropped, the page
+  stops showing what matters; the Status column is the part to keep
+  true.
+
+## What changed in this page
+
+The statements of earlier versions that stopped holding or were wrong.
+The earlier text and its dated notes are in the file's git history up
+to sldocs commit `8ab6441`.
+
+| Statement | Was | Now | Since |
+|---|---|---|---|
+| Header | "A snapshot on 2026-11-28" | re-read 2026-12-26 at the refs listed | 2026-12-26 |
+| Item 2: the ISO build | "not in a public repository", cannot be checked | sldist is public; its live definitions list `slinstaller` | sldist's first commit, 2026-12-12 |
+| Item 2: the guide | builds by hand, does not mention sldist | says the images install the package; on `main`, not in a tag | slinstaller `f2121f6`, 2026-12-24 |
+| Item 2: the template | 2.3.1_1 | 2.12.0_1 | slpkgs `next` `dcb005bf8cc` |
+| Item 4: its sources | slpam v1.11.0: package "still installed" | v1.16.0: packaging half "Done", package "no longer needed" | slpkgs `next` of 2026-11-29 |
+| Item 4: blocked | no pushed slpkgs ref had the packages | `next` has them | 2026-11-28 |
+| Item 5: limits | sent but not applied | applied by slinit-logind; CI runs the cases | slinit v4.9.0 |
+| Item 5: slpam TODO | behind its own CI on the pin (v1.14.0) | records the pin as done | slpam v1.16.0 |
+| Item 6: entries | three, restart and pin scenarios wanted | four; scenarios done, `private-users` added | v4.14.0; v4.21.0 |
+| Known risk on item 1 | no UEFI VM install made for 2.2.0, 2.3.0 | wrong: installs were made, not recorded | corrected 2026-12-02 |
+| Kernel | wholly out of scope; files pinned at `199ffbb` | document lag is item 7; files read at `c68149a8` | 2026-12-26 |
+| slpkgs repairs branch | quoted from the README as existing | not on the remote; item 14 | 2026-12-26 |
+
+Two structural changes. The section "What the projects' own documents
+list as open", a note of 2026-12-24, is gone: its contents are items
+7 to 14 and "Projects with no list of open work". The table of items
+gained a Project column and eight rows.

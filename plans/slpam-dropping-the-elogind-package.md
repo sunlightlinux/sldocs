@@ -329,6 +329,6 @@ and slim were not tried, and no machine other than that VM.
 >   `libslinit-login-elogind`, so the conflict with the elogind
 >   package is declared by nothing on a system built from it. What
 >   that means for the requirement is noted
->   [there](../requirements/slpam-login-without-elogind.md#how-it-is-verified).
+>   [there](../requirements/slpam-login-without-elogind.md#open-the-lts-base).
 > - **Step 4.** Unchanged: slpam has no release after v1.16.0 and its
 >   README on `main` still cites the demo VM only.
