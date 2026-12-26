@@ -35,6 +35,14 @@ left out and why, and the order in which the rest could follow.
 > has six batches. GitHub Actions run 51861690028 on `54bbd7eb`
 > passed in every job. Still nothing released.
 
+> **Update 2026-12-26, afternoon.** `lts/v4.0` is at `24e33be5`, 279
+> commits over v4.0.6, after a seventh batch of 25 commits: the
+> sandbox mounts of `slinit-runner`, which step 4 had left out. See
+> the note under step 4. The line's
+> [CHANGELOG.md](https://github.com/sunlightlinux/slinit/blob/24e33be531aab1aa78aecb5747f882b037038cd9/CHANGELOG.md)
+> has seven batches. GitHub Actions run 51939090535 on `24e33be5`
+> passed in every job. Still nothing released.
+
 The rules for the line are in slinit's own STABILITY.md and SECURITY.md
 and in [the 4.0 LTS release plan](release-slinit-4x-lts.md); the
 requirement the line is held to is
@@ -329,6 +337,44 @@ read PID 1's name as "slinit" where the 4.0 line, booted through
    > one of those (`08008dcd`) is about a UID released when the cgroup
    > cannot be read. An audit of later corrections for everything on
    > the line was started the same night.
+   >
+   > **Update 2026-12-26, afternoon.** The sandbox block is on the
+   > line, at the owner's request and without the 400-line limit: 25
+   > commits, one for each commit of `main`, in `main`'s order, about
+   > 2200 lines without tests. They are `0bbe3569`, `8f59047f`,
+   > `c0ecdec0`, `2f836010`, `c7345ce3`, `d4fb905b`, `edcfd6c8`,
+   > `4db654a5` and `5ea25898` for the links; `5dd5f543`, `6d6034b5`,
+   > `1e9f2488`, `66613784`, `e1592b1c` and `5991d4ad` for the
+   > remount; and ten that a search of `main` for later corrections
+   > added (`ee43fc3a`, `2777834b`, `2a7d2d8f`, `d3358984`,
+   > `649be42c`, `fa4b6870`, `dac460f4`, `0928511e`, the runner's part
+   > of `15871e79` and of `16a28bcb`).
+   >
+   > The probe of the night, with a fifth case for a setting that
+   > hides `/proc`, fails in all five on `54bbd7eb` (the exchange left
+   > the submount writable in 49 of 300 rounds this time) and passes
+   > in all five at the tip. The two known issues named above are
+   > closed, and so is the start that failed under `protect-system`
+   > with `/proc` hidden.
+   >
+   > *Left out:* what stands on settings 4.0 lacks (`exec-paths`,
+   > `no-exec-paths`, `private-devices`, the network namespace,
+   > `private-users`), the new slinit-check warnings (`ee1cf006`,
+   > `c8345124`), `caa378ac`, and the rest of `16a28bcb` outside the
+   > runner.
+   >
+   > *Not exercised:* the rule for a user's FUSE mount ran on made-up
+   > mount tables only, its real test is skipped where it was run;
+   > the remount on kernels before 5.12 ran through its test seam
+   > only; autofs not at all, as on `main`. About half of the commits
+   > have no test of their own seen failing on the old code, because
+   > the tests need the new internals; for those the probe is the
+   > evidence.
+   >
+   > *What a 4.0.6 setup can notice* is in the seventh batch's
+   > introduction in the CHANGELOG. The widest change: a sandbox path
+   > follows only links that root owns, so a service whose path goes
+   > through a user's own link no longer starts.
 
 5. **The PID 1 fixes that need a rewrite.** Each is its own piece of
    work; grouped by what must be done as one:
@@ -441,6 +487,9 @@ standing on code 4.0 lacks:
   with a service directory, a `temporary-filesystem` or bind on
   `/proc` fails the start where 4.0.6 started the service. Read from
   the code, not run. It fails closed.
+  **Update 2026-12-26, afternoon:** brought, see the note under
+  step 4. The failed start was then shown by a test on `54bbd7eb`
+  and passes at `24e33be5`.
 - `dynamic-user`: `8a577f93` with `5ebef813`, `d9eba1f4`, `764b179e`,
   `f342ef1b`, `a19bedbb`, `c4d3896b`. On the line a start still
   re-owns a running service's nested or shared directory, a re-own
