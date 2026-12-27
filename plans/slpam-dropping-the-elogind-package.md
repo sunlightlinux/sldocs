@@ -392,6 +392,14 @@ and slim were not tried, and no machine other than that VM.
 >   carry a desktop name. The PAM files are the same, so step 1 is
 >   unaffected.
 >
+>   Later still, `next` reached
+>   [`5539538`](https://github.com/sunlightlinux/slpkgs/tree/5539538a820c45a659877f40fda2de22ee4fa0e0):
+>   sddm 0.21.0_9, gdm 48.0_6 and lightdm 1.33.1_7 wait for every
+>   graphics card before they start
+>   ([the finding](../findings/slpkgs-sddm-started-before-the-second-gpu.md)).
+>   Their PAM files are again the same (`diff -r` of the published
+>   packages), so step 1 is unaffected.
+>
 > On `libelogind`, outside this plan:
 > [LIBSLINIT-LOGIN.md at v1.17.2](https://github.com/sunlightlinux/slpam/blob/v1.17.2/docs/LIBSLINIT-LOGIN.md)
 > still leaves out sd-bus and sd-event. The same session log has

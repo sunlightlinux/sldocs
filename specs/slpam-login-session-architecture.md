@@ -624,8 +624,8 @@ Those that depend on the daemon:
   that runs again, so the status stays "partial".
 
   The laptop's session had no desktop. That was SDDM's build, which did
-  not set `XDG_SESSION_DESKTOP`, not the module; slpkgs' sddm 0.21.0_7
-  sets it
+  not set `XDG_SESSION_DESKTOP`, not the module; slpkgs' sddm sets it
+  since 0.21.0_7 (0.21.0_9 is current at this page's last edit)
   ([the requirement](../requirements/slpam-login-without-elogind.md#level-1-in-the-packages)).
 - **Should sessions be nested under the user's slice?**
   (responsibility: it decides which side can apply per-user limits, and

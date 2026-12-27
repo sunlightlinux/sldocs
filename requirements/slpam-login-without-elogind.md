@@ -22,14 +22,28 @@ Re-read on 2026-12-27 (UTC) at these refs:
 |------------|-----|
 | slpam | tag `v1.17.2` (2026-12-27), which is also `main` (`58991a4`) |
 | slinit | tag `v4.25.0` (2026-12-27) |
-| slpkgs | `next` at `981482536d50` (2026-12-27), read in two steps, see below |
+| slpkgs | `next` at `5539538a820c` (2026-12-27), read in three steps, see below |
 | slinstaller, sldist | tag `v2.12.0`; `main` at `7e2f141` (both unchanged since the last re-read) |
-| Sunlight mirror | `x86_64-repodata` last modified 2026-12-27 12:52:51 GMT |
+| Sunlight mirror | `x86_64-repodata` last modified 2026-12-27 16:00:10 GMT (12:52:51 GMT at the second step) |
 
 slpkgs was read at `55db179adc71`, and `next` moved by one commit later
 the same day. `git diff --stat 55db179adc71 981482536d50` shows two
 files, both under `srcpkgs/sddm`, so only sddm was read again; the
 links to the other templates stay at the first commit.
+
+Third step, the same day: `next` was rebased by the sync with Void and
+then got six commits of Sunlight's (slinit twice, sddm twice, gdm and
+lightdm), ending at `5539538a820c`. For the packages this page reads
+(`git diff --stat 981482536d50 5539538a820c -- srcpkgs/pam-base
+srcpkgs/sddm srcpkgs/gdm srcpkgs/lightdm srcpkgs/xdm
+srcpkgs/sunlight-base srcpkgs/slpam srcpkgs/util-linux
+srcpkgs/openssh`) the difference is eight files under `srcpkgs/sddm`,
+`srcpkgs/gdm` and `srcpkgs/lightdm`: their start scripts, lightdm's
+service, one new file and three revisions. It is about when the display
+manager starts, not about PAM;
+[the finding](../findings/slpkgs-sddm-started-before-the-second-gpu.md) has the reason. The rest of the tree was not compared, so
+the links to `55db179adc71` and `981482536d50` below stay where they
+were, and statements about other packages are as of those commits.
 
 The repositories were read with `git show` and `git grep`. From the
 public mirror the index and eleven packages were downloaded and
@@ -152,13 +166,17 @@ What the packages install on each path, read twice: from templates,
 patches and files in `srcpkgs/` on slpkgs' `next` at `981482536d50`,
 and from `/etc/pam.d` inside the packages of the same versions on the
 public mirror (`tar xf <package>.xbps './etc/pam.d/*'`). The two agree.
+The versions in the table are those at `5539538a820c`; for sddm, gdm
+and lightdm, `/etc/pam.d` in the package published at that commit is
+the same as in the one read first (`diff -r`: sddm 0.21.0_7 and
+0.21.0_9, gdm 48.0_5 and 48.0_6, lightdm 1.33.1_6 and 1.33.1_7).
 
 | Path | Package (version) | What it does to its PAM files |
 |------|-------------------|-------------------------------|
 | Console, ssh | `pam-base` 0.4_5 | `system-login` has `-session optional pam_slinit.so` |
-| SDDM | `sddm` 0.21.0_7 | rewrites the `pam_elogind.so` line of `sddm-greeter` to `pam_slinit.so` |
-| GDM | `gdm` 48.0_5 | in every file: `pam_systemd.so` becomes `pam_slinit.so`, `pam_elogind.so` lines are deleted |
-| LightDM | `lightdm` 1.33.1_6 | patch adds `pam_slinit.so` to `lightdm`, `lightdm-autologin`, `lightdm-greeter` |
+| SDDM | `sddm` 0.21.0_9 | rewrites the `pam_elogind.so` line of `sddm-greeter` to `pam_slinit.so` |
+| GDM | `gdm` 48.0_6 | in every file: `pam_systemd.so` becomes `pam_slinit.so`, `pam_elogind.so` lines are deleted |
+| LightDM | `lightdm` 1.33.1_7 | patch adds `pam_slinit.so` to `lightdm`, `lightdm-autologin`, `lightdm-greeter` |
 | xdm | `xdm` 1.1.17_3 | ships its own `xdm.pam` ending in `pam_slinit.so` |
 
 Details the table leaves out:
@@ -177,8 +195,8 @@ Details the table leaves out:
   published package, `sddm` includes `system-login` and
   `sddm-autologin` includes `system-local-login`, so the user's session
   reaches the module through `pam-base`. The files in `/etc/pam.d` are
-  the same in 0.21.0_6 and 0.21.0_7 (`diff -r` of the two published
-  packages).
+  the same in 0.21.0_6 and 0.21.0_7, and in 0.21.0_7 and 0.21.0_9
+  (`diff -r` of the published packages; 0.21.0_8 was not unpacked).
 - **SDDM and the session's desktop.** Up to 0.21.0_6 a session started
   by SDDM was registered with no desktop. SDDM v0.21.0 sets
   `XDG_SESSION_DESKTOP` only
@@ -205,7 +223,7 @@ Details the table leaves out:
   [patch](https://github.com/sunlightlinux/slpkgs/blob/55db179adc71066df403616c9b988b9fad1f37e2/srcpkgs/lightdm/patches/pam-modules.patch)
   keeps a `-session optional pam_systemd.so` line after the new one.
 - **The whole tree.** `git grep -l pam_elogind 981482536d50 -- srcpkgs`
-  lists three files: the sddm and gdm templates, where it is the text
+  lists three files, and the same three at `5539538a820c`: the sddm and gdm templates, where it is the text
   being replaced, and a gdm patch whose context line names it. None of
   the PAM files read from the published packages names it.
 - **What was not read.** Only the packages named here were unpacked;
@@ -306,7 +324,10 @@ What that login does not show:
   printed again after the reboot.
 - Logging out and in again, suspend, the screen lock and a polkit
   action were not tried on the record.
-- It was not repeated there with sddm 0.21.0_7.
+- It was not repeated there with sddm 0.21.0_7. Later that day the
+  laptop had sddm 0.21.0_8 and six logins in a row went through
+  ([the finding](../findings/slpkgs-sddm-started-before-the-second-gpu.md)); the session's properties were not printed
+  again, so the desktop name set since 0.21.0_7 was not seen there.
 - An empty search of the journal is weak evidence: no line of the
   module was shown to reach that journal.
 
@@ -324,7 +345,8 @@ November 2026, with autologin.
 ### Level 2
 
 Read from the templates on slpkgs' `next` at `55db179adc71`, unchanged
-at `981482536d50`:
+at `981482536d50`; `srcpkgs/sunlight-base` and `srcpkgs/slpam` are also
+unchanged at `5539538a820c`:
 
 - [`sunlight-base`](https://github.com/sunlightlinux/slpkgs/blob/55db179adc71066df403616c9b988b9fad1f37e2/srcpkgs/sunlight-base/template)
   0.1_8 depends on `libslinit-login-elogind`.
@@ -440,7 +462,8 @@ up to sldocs commit `8ab6441`.
 | The gdm and lightdm greeters use `pam_elogind.so` | gdm, lightdm and xdm name `pam_slinit.so` | slpkgs `next` of 2026-11-29 |
 | The elogind package is installed and required | no desktop metapackage depends on it; the base depends on a package that conflicts with it | 2026-11-29; conflict read 2026-12-24 |
 | Level 2 was not met | met once, on one demo VM | 2026-11-29 |
-| sddm is 0.21.0_3 (later 0.21.0_5, 0.21.0_6) | 0.21.0_7, same rewrite of the greeter line; new patch for `XDG_SESSION_DESKTOP` | `next` at `981482536d50`, 2026-12-27 |
+| sddm is 0.21.0_3 (later 0.21.0_5, 0.21.0_6, 0.21.0_7) | 0.21.0_9, same rewrite of the greeter line; patch for `XDG_SESSION_DESKTOP` since 0.21.0_7; since 0.21.0_8 its start script waits for every graphics card | `next` at `5539538a820c`, 2026-12-27 |
+| gdm is 48.0_5 and lightdm 1.33.1_6 | 48.0_6 and 1.33.1_7, same PAM files; their start scripts wait for every graphics card | `next` at `5539538a820c`, 2026-12-27 |
 | CI pins `SLINIT_TAG: v4.0.6` (later v4.9.0, v4.11.0) | v4.24.2 | slpam `0363b0b`, in v1.17.0 |
 | slinit-logind has 23 + 1 commits since v4.23.1 that CI does not run; later, 179 from the pin v4.11.0 to v4.24.1 | 29, from the pin v4.24.2 to v4.25.0 | slpam v1.17.0, slinit v4.25.0 |
 | Session limits are not enforced by a released slinit-logind | enforced | slinit v4.9.0, 2026-11-30 |
