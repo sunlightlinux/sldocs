@@ -8,9 +8,14 @@ package `sddm` 0.21.0_8, published on the Sunlight mirror on 2026-12-27
 at 15:26 UTC. The same wait went into gdm and lightdm later that day
 ([below](#the-other-display-managers)).
 
-**Status of the fix:** it is a way around a defect in the X server, in
-SDDM's start script. The X server is unchanged, and no report was sent
-to its authors. What was and was not observed is listed under
+**Status of the fix:** two changes. The first, above, is a way around
+a defect in the X server, in the display managers' start scripts. The
+second is a patch to the server itself, in `xorg-server` 21.1.26_2,
+published on 2026-12-27 at 16:40 UTC
+([The X server](#the-x-server)); until then this paragraph said the
+server was unchanged. No report was sent to the server's authors. The
+patched server had not been started on a machine with a display when
+this was written. What was and was not observed is listed under
 [Cause](#cause) and at [the end](#what-is-not-established).
 
 ## Symptom
@@ -75,7 +80,8 @@ Read in the source of xorg-server 21.1.26, the version on the mirror
 
 Once the table has moved, that read is of freed memory. That explains
 a server which sometimes keeps the card; the read itself was not
-caught.
+caught. The stale pointer was, later, on the built function and not in
+a running server ([The X server](#the-x-server)).
 
 Why the order varied: SDDM's start script
 ([before the fix](https://github.com/sunlightlinux/slpkgs/blob/6d52bf4f6eb0cd07d0e75ea205292485853f3087/srcpkgs/sddm/files/sddm.slinit-run#L42-L59))
@@ -137,6 +143,52 @@ reaches them was not observed. gdm is built with
 which kind of greeter it then runs was not looked at on a running
 system.
 
+## The X server
+
+Patched later the same day: slpkgs
+[`ee50cbe4633a`](https://github.com/sunlightlinux/slpkgs/commit/ee50cbe4633a31bf11f78697216eea8912632092),
+[`platform-devices-do-not-move.patch`](https://github.com/sunlightlinux/slpkgs/blob/ee50cbe4633a31bf11f78697216eea8912632092/srcpkgs/xorg-server/patches/platform-devices-do-not-move.patch),
+`xorg-server` 21.1.26_2. The table takes room for 32 devices at the
+first add and is not reallocated before the 33rd, so the pointers into
+it stay good. Past 32 it moves as before.
+
+The development branch has the same code, under another function name
+([`xf86platformBus.c` at `0da4d2480066`, line 67](https://gitlab.freedesktop.org/xorg/xserver/-/blob/0da4d2480066fb2c783325e7594902aacc23413e/hw/xfree86/common/xf86platformBus.c#L67)).
+Nothing was sent upstream.
+
+How it was tried. The server was built twice from the same template,
+with debug symbols (`xbps-src -g`), once without the patch. Each build
+was installed in a throwaway container; there `gdb` started
+`/usr/libexec/Xorg`, stopped at `main`, and called the server's own
+`xf86_add_platform_device` forty times with a `malloc(24)` between the
+calls, standing in for a server that allocates while it runs:
+
+| | Without the patch | With it |
+|---|---|---|
+| Table after the second add | moved | where it was |
+| A pointer to the first element, kept from the first add | stale | valid |
+| First move of the table | 2nd add | 33rd add |
+
+The six packages of the source have the same file lists as revision 1
+(`xbps-query -f`, both revisions), and the patched binary prints its
+version.
+
+What that does not show:
+
+- No patched server was started on a machine with a display. The VM
+  used for the other tests was being reinstalled.
+- The symptom was not reproduced at all outside the laptop. On that VM,
+  before the patch, a virtual second card (`modprobe vkms`) was added
+  under SDDM's running X server. The server logged the same
+  `config/udev: Adding drm device` line, and still gave up DRM master
+  when its VT was left (`/sys/kernel/debug/dri/0/clients`, read before
+  and after the switch). What a read of freed memory returns depends on
+  what was written there since; one run that reads a zero says nothing
+  either way.
+- The call under `gdb` reaches a clone of the function that the
+  compiler made (`xf86_add_platform_device.isra.0`); its only call to
+  `realloc` is the one in the source.
+
 ## Why it was not caught earlier
 
 - **The test machine has one graphics card.** Every SDDM test of the
@@ -177,7 +229,7 @@ its second version, after two freezes had been spent on logs.
 
 Then one `grep` over the X logs for `config/udev: Adding drm device`.
 
-No guard exists. The new wait was tried on device trees made by hand
+No guard exists, for the wait or for the server's patch. The new wait was tried on device trees made by hand
 (a second card that arrives after 0.6 s is waited for; the old script
 did not wait for it), with a throwaway harness that is in no
 repository, and on the one-card VM, where SDDM's greeter came up 0.8 s
