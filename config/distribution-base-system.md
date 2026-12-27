@@ -41,6 +41,15 @@ installed or booted; templates, image definitions and code were read on
 > boots (`nf14`, slinit 4.22.0, by its manifest) and what it installs
 > from the mirror has grown.
 
+> **Update 2026-12-27.** Only what this page says about slpam was read
+> again: the section [The login path](#the-login-path) and the two
+> sentences on `pam_slinit.so` under "Why these values", at slpam
+> v1.17.2 (which is newer than the note above knows) and slpkgs `next`
+> at [`55db179`](https://github.com/sunlightlinux/slpkgs/tree/55db179adc71066df403616c9b988b9fad1f37e2).
+> That section is rewritten in place;
+> [What changed in this page](#what-changed-in-this-page) says what it
+> said before. Everything else keeps the refs and dates above.
+
 **Status: a reading of the sources, not a tested configuration.** This
 page says which packages, which init, which login path, which package
 manager and which images make up the system, each from the file that
@@ -122,26 +131,32 @@ The stages of an install are in
 ### The login path
 
 `pam_slinit.so`, from the `slpam` package, registers each login with
-slinit-logind ([slpam README, v1.16.0][slpam-readme]). Three pieces put
-it on a system:
+slinit-logind ([slpam README, v1.17.2][slpam-readme]). This section was
+read on 2026-12-27 at slpkgs `next` `55db179`, slinstaller v2.12.0 and
+sldist `7e2f141`. Three pieces put it on a system:
 
 - `slpam` is in the installer's default set and in both live images;
   `sunlight-base` does not depend on it. The
-  [`slpam` template][tpl-slpam] (1.16.0 revision 1) depends on
-  `slinit>=4.3.0_1`.
+  [`slpam` template][tpl-slpam] (1.17.2 revision 1, since slpkgs
+  `73e5448`) depends on `slinit>=4.3.0_1`. The mirror's index has
+  `slpam-1.17.2_1`.
 - `pam-base` 0.4 revision 5 carries the line
   `-session optional pam_slinit.so` in
-  [`system-login`][tpl-pam-login]. Which dependency brings `pam-base`
-  into the base was not traced.
+  [`system-login`][tpl-pam-login]. `sunlight-base` brings it in through
+  [`shadow`][tpl-shadow], which depends on `pam`, which depends on
+  [`pam-base>=0.4_1`][tpl-pam]. In the mirror's index `pam` is the only
+  package of the base's closure that needs `pam-base`.
 - `sunlight-base` depends on `libslinit-login-elogind`, a subpackage
   of `slpam` that provides `libelogind.so.0` and declares
   `conflicts="elogind>=0 ..."`.
 
 **elogind.** No `depends` line names `elogind` in the templates read
 for this page (`sunlight-base`, `slinit-services`, `slinit`, `slpam`,
-`pam-base`, `linux-base`, `xbps`, `slxbps`). The dependencies of the
-other packages in the base were not read, so this is not a statement
-about the whole closure. How the login path works is in
+`pam-base`, `linux-base`, `xbps`, `slxbps`). The whole closure was
+followed in the mirror's index instead: from `sunlight-base`, 158
+packages counting itself, and neither `elogind` nor `libelogind` is
+among them. Those are the declared dependencies of what was published
+that day; no install was made to confirm it. How the login path works is in
 [login sessions over login1](../specs/slpam-login-session-architecture.md).
 
 ### The package manager and its repositories
@@ -271,7 +286,8 @@ By reading, on 2026-12-24 (UTC):
   `base-system` is `diff` of the two sorted `depends` lists.
 - **slinstaller** at tag `v2.12.0`: `git show v2.12.0:<file>` for the
   files linked above.
-- **slpam** README at `v1.16.0`, **slxbps** README at `v1.54.0`,
+- **slpam** README at `v1.16.0` (at `v1.17.2` on 2026-12-27, see the
+  end of this section), **slxbps** README at `v1.54.0`,
   **slkernel** README at `5d64fdd`, **slpkgs** README at `7b445e3`
   (both `main`).
 - **sldist** at `0ea77f3` (`main`; the repository has no tags): the
@@ -293,7 +309,8 @@ Not done:
   subject of
   [mirror not behind next](../requirements/slpkgs-mirror-not-behind-next.md).
 - The dependency closure of the base was not computed, so "what is
-  installed" is known here only one level deep.
+  installed" is known here only one level deep. (On 2026-12-27 it was
+  followed for the login path only, below.)
 - Which sldist commit built the published images, and which slinstaller
   version they carry, was not established.
 
@@ -306,13 +323,39 @@ Not done:
   > manifest does not name the sldist commit; see
   > [the sldist spec](../specs/sldist-image-builder.md).
 
+The login path, on 2026-12-27 (UTC), again by reading:
+
+- `git fetch` of slpkgs `next`, then `git show 55db179:srcpkgs/<pkg>/template`
+  for the eight packages named under "elogind", `shadow` and `pam`, and
+  `pam-base`'s `files/system-login`; `grep -w elogind` on the eight
+  finds comments, `conflicts` lines and the name
+  `libslinit-login-elogind`, no dependency on `elogind`.
+- `defaultPackages` in slinstaller v2.12.0 (still its newest tag) and
+  the `packages` of the four sldist definitions at `7e2f141`.
+- The mirror's index, `current/x86_64-repodata`, fetched at 12:15 UTC
+  (14939 packages): `run_depends` followed from `sunlight-base` by a
+  script, taking a provider where a name is only provided.
+
+## What changed in this page
+
+Kept from 2026-12-27, for the login path only; earlier changes are in
+the dated notes.
+
+| Statement | Was | Now | Since |
+|---|---|---|---|
+| slpam, README and template | v1.16.0; 1.16.0 revision 1 | v1.17.2; 1.17.2 revision 1, same `depends` | slpkgs `73e5448`, 2026-12-27 |
+| What brings `pam-base` into the base | "was not traced" | `shadow`, then `pam` | traced 2026-12-27; not a change in the packages |
+| elogind in the base's closure | not a statement about the whole closure | neither `elogind` nor `libelogind`, by the mirror's index | measured 2026-12-27 |
+
 [tpl-base]: https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/sunlight-base/template
 [tpl-void-base]: https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/base-system/template
 [tpl-kernel]: https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/linux-next-full/template
 [tpl-services]: https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/slinit-services/template
 [tpl-slinit]: https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/slinit/template
-[tpl-slpam]: https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/slpam/template
-[tpl-pam-login]: https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/pam-base/files/system-login
+[tpl-slpam]: https://github.com/sunlightlinux/slpkgs/blob/55db179adc71066df403616c9b988b9fad1f37e2/srcpkgs/slpam/template
+[tpl-pam-login]: https://github.com/sunlightlinux/slpkgs/blob/55db179adc71066df403616c9b988b9fad1f37e2/srcpkgs/pam-base/files/system-login
+[tpl-shadow]: https://github.com/sunlightlinux/slpkgs/blob/55db179adc71066df403616c9b988b9fad1f37e2/srcpkgs/shadow/template
+[tpl-pam]: https://github.com/sunlightlinux/slpkgs/blob/55db179adc71066df403616c9b988b9fad1f37e2/srcpkgs/pam/template
 [tpl-xbps]: https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/xbps/template
 [tpl-slxbps]: https://github.com/sunlightlinux/slpkgs/blob/362e7f2fbaea0a8687753f8f6df419d1bbf9a2d5/srcpkgs/slxbps/template
 [slpkgs-readme]: https://github.com/sunlightlinux/slpkgs/blob/7b445e362bb7f8ec27bbd8e70cb9ec770b06b591/README.md
@@ -322,7 +365,7 @@ Not done:
 [inst-config]: https://github.com/sunlightlinux/slinstaller/blob/v2.12.0/doc/config.md
 [inst-packaging]: https://github.com/sunlightlinux/slinstaller/blob/v2.12.0/doc/packaging.md
 [inst-changelog]: https://github.com/sunlightlinux/slinstaller/blob/v2.12.0/CHANGELOG.md
-[slpam-readme]: https://github.com/sunlightlinux/slpam/blob/v1.16.0/README.md
+[slpam-readme]: https://github.com/sunlightlinux/slpam/blob/v1.17.2/README.md
 [slxbps-readme]: https://github.com/sunlightlinux/slxbps/blob/v1.54.0/README.md
 [slkernel-readme]: https://github.com/sunlightlinux/slkernel/blob/5d64fdd0ae4dfd9675d166b02aa617a045414c79/README.md
 [dist-images]: https://github.com/sunlightlinux/sldist/tree/0ea77f32c09cc491ff5c80aa5c0830123736371b/images

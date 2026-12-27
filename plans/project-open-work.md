@@ -7,6 +7,11 @@ was done by reading the linked files, the package templates and the
 mirror's index and image manifests. Nothing was installed, built,
 booted or logged into for this page, and no test suite was run.
 
+On 2026-12-27 (UTC) only the parts about slpam were read again, at
+slpam v1.17.2 and slpkgs `next` `55db179`: its row below, items 4, 5
+and 11, and the lines about them in the closing sections. The rest is
+as read on 2026-12-26.
+
 This page indexes what is open, not a schedule. It lists only items
 with a recorded public source, and each item links to that source
 rather than restating it. When an item closes, it moves to
@@ -21,12 +26,12 @@ For slinit's release rules and branch workflow, see
 | Project | Ref read | How the ref was found |
 |---|---|---|
 | slinit | `v4.24.1`, `v4.0.7` | newest tags, `git tag --sort=-creatordate` |
-| slpam | `v1.16.0` | newest tag; `TODO.md` is the same on `main` `c22fbb5` |
+| slpam | `v1.17.2` | newest tag on 2026-12-27; `main` is the same commit, `58991a4` |
 | slinstaller | `v2.12.0`, `main` `f2121f6` | newest tag; `main` is one docs commit on for the guide |
 | slxbps | `v1.54.0`, `main` `f7d3132` | newest tag; `README.md` differs on `main` |
 | sldist | `main` `7e2f141` | no tags (`git ls-remote --tags` prints nothing) |
 | slkernel | `main` `c68149a8`, tag `nf19` | `git ls-remote` |
-| slpkgs | `next` `dcb005bf8cc`, `main` `e5b1c26` | `git ls-remote --heads` |
+| slpkgs | `next` `dcb005bf8cc`, `main` `e5b1c26`; for item 4 `next` `55db179` | `git ls-remote --heads`; `git fetch` on 2026-12-27 |
 
 `nf19` is short for `7.3.0-lowlatency-sunlight-nf19`. slpkgs' `next`
 is force-pushed; a commit cited here stays reachable through a
@@ -107,43 +112,75 @@ still "active"; how far the login path is off elogind is in
 [the requirement](../requirements/slpam-login-without-elogind.md),
 "partially met". This page adds only what its own sources say today:
 
-- [slpam TODO.md @ v1.16.0](https://github.com/sunlightlinux/slpam/blob/v1.16.0/TODO.md),
+- [slpam TODO.md @ v1.17.2](https://github.com/sunlightlinux/slpam/blob/v1.17.2/TODO.md),
   section 6, begins "Done on slpkgs' `next` since 2026-11-29".
-- [slpam README.md @ v1.16.0](https://github.com/sunlightlinux/slpam/blob/v1.16.0/README.md),
+- [slpam README.md @ v1.17.2](https://github.com/sunlightlinux/slpam/blob/v1.17.2/README.md#status),
   "Status", says "the elogind package is no longer needed; a demo VM
   ran SDDM, GDM and LightDM sessions without it".
-- On slpkgs `next` at `dcb005bf8cc` the `gnome-shell`, `xfce4` and
+- On slpkgs `next` at `55db179` the `gnome-shell`, `xfce4` and
   `kde-plasma` templates have `slpam` in `depends`. Among the 43
   templates that contain the word `elogind`, one names it in a
   run-time `depends`: `xorg-server`, behind its `elogind` build
   option, which is not in a `build_options_default` there. Five more
   name it among build or check dependencies. (`git grep -l -w
-  elogind`, then each `*depends*=` assignment read by a script.)
+  elogind`, then each `*depends*=` assignment read by a script, at
+  `dcb005bf8cc`; at `55db179` the same grep prints the same 43 files'
+  lines, unchanged.)
 - The `elogind` template is still in the tree and `elogind-252.39_2`
-  is still in the mirror's index.
+  is still in the mirror's index (fetched 2026-12-27, 12:15 UTC). No
+  package in that index has `elogind` in its run-time dependencies.
 
 What the sources do not record: the same logins checked on a second
-machine, and an automated check.
+machine, and an automated check. The manual test of 2026-12-27
+described under [item 5](#5-slpam-on-real-logins) was on one VM as
+well, and its record says that whether the elogind package is
+installed there was not checked that day.
 
 ### 5. slpam on real logins
 
 **Open.** Read at
-[TODO.md @ v1.16.0](https://github.com/sunlightlinux/slpam/blob/v1.16.0/TODO.md),
-sections 5 and 8 (the file is the same on `main`; `git diff --stat
-v1.16.0 main -- TODO.md` prints nothing). Two things are left:
+[TODO.md @ v1.17.2](https://github.com/sunlightlinux/slpam/blob/v1.17.2/TODO.md),
+sections 5 and 8. Between v1.16.0 and v1.17.2 neither of the two things
+left was struck off (`git diff v1.16.0 v1.17.2 -- TODO.md` changes the
+CI pin and the wording of one entry of item 11):
 
 - **No test of a real login path.** "Still not covered anywhere: a
   display manager itself (its stacks, its VT switch), a console login
   on a real VT, and the X display path against a server that is in
   fact on a VT." CI does cover the VT hand-off a display manager asks
-  of slinit-logind. The spec lists the same under
+  of slinit-logind.
+  [TESTING.md, "What none of it shows"](https://github.com/sunlightlinux/slpam/blob/v1.17.2/docs/TESTING.md#what-none-of-it-shows)
+  says the same of the suites. The spec lists the same under
   [Open questions](../specs/slpam-login-session-architecture.md#open-questions).
 - **No login on a real system with a limit set.** The limits
   themselves are applied: slinit-logind does it from v4.9.0
   ([Resource limits](../specs/slpam-login-session-architecture.md#resource-limits)),
   and slpam's
-  [tests.yml @ v1.16.0](https://github.com/sunlightlinux/slpam/blob/v1.16.0/.github/workflows/tests.yml)
-  runs the limit cases against `SLINIT_TAG: v4.11.0`.
+  [tests.yml @ v1.17.2](https://github.com/sunlightlinux/slpam/blob/v1.17.2/.github/workflows/tests.yml)
+  runs the limit cases against `SLINIT_TAG: v4.24.2`. The TODO still
+  has "Still to do: a login on a real system with a limit set."
+
+**A manual test on 2026-12-27** covered part of the first point by
+hand, on one demo VM (kernel `nf19`, slinit 4.24.2). The record is a
+session log kept outside the repositories, so a reader cannot check it
+from here. It says:
+
+| Login | slpam package | Seen |
+|---|---|---|
+| ssh | 1.17.2_1 | a session of class `user`, listed, and absent from the next listing; its details (`Service=sshd`, `Remote=yes`) were printed on 1.17.1_1 only |
+| Console, tty5 | 1.17.2_1 | a session of class `user` on seat0, VT 5; session and cgroup gone at logout |
+| Greeter, SDDM restarted | 1.17.2_1 | a new active session of class `greeter`, type `x11`; the old one released |
+
+What it changes: a login on a real VT and a real greeter have now been
+seen with this release. What it does not:
+
+- Nobody logged in through the display manager as a user, so the
+  switch from the greeter to a user's session was not seen.
+- The console login was `login -f` started on the VT by the tester, so
+  no `getty` prompt and no password were part of it.
+- No limit is mentioned, so the second point is untouched.
+- It was done by hand on one machine. The first point is about tests, and no
+  suite gained a case from it; slpam's own documents do not mention it.
 
 ### 6. slinit's own open items
 
@@ -228,13 +265,15 @@ settled.
 ### 11. slpam: the rest of its TODO
 
 **Open.** Besides item 5,
-[TODO.md @ v1.16.0](https://github.com/sunlightlinux/slpam/blob/v1.16.0/TODO.md),
-sections 7 and 8, lists:
+[TODO.md @ v1.17.2](https://github.com/sunlightlinux/slpam/blob/v1.17.2/TODO.md),
+sections 7 and 8, lists the same three entries as at v1.16.0:
 
 - `pam_systemd_loadkey` is not ported ("Port it with whatever starts
   to" put the key in root's keyring).
-- A `connect()` that can block after the probe; closing the window
-  means connecting without libdbus.
+- A `connect()` that can block after the probe. Since v1.17.0 the probe
+  waits for the bus to answer, which "narrows the window to a bus that
+  stops just then; it does not close it"; closing it means connecting
+  without libdbus.
 - Per-user limits from user records are applied by neither the module
   nor the daemon: "A layout decision, not taken."
 
@@ -327,7 +366,9 @@ Only the dependencies between items are given; no item has a date.
    opens the lag; it is closed by building and publishing, and shown
    closed only by the measurement.
 5. **Items 5, 6, 7, 11, 12 and 13 are independent** of the others and
-   of each other. Item 5 is about the module's tests, not the package.
+   of each other. Item 5 is about the module's tests, not the package;
+   by hand, at least a user's login through a display manager and a
+   login with a limit set are still to be done.
 6. **Item 14 needs a look, not work:** find where the repairs went,
    then correct the README or this page.
 
@@ -350,15 +391,16 @@ Only the dependencies between items are given; no item has a date.
   current as its source at the ref cited. Items 4, 8, 9 and 10 lean on
   other sldocs pages, which have their own dates.
 - **Items 2 and 4 rest on one machine or on none.** Item 4's logins
-  were made on one demo VM; for item 2 no install from a published
+  were made on one demo VM, and so was the manual test under item 5;
+  for item 2 no install from a published
   image is recorded. Closing either on the repositories alone would
   repeat the mistake item 1 records, in the other direction.
 - **Item 4 is two pieces of work in two repositories.** slpam's TODO
-  (section 6, v1.16.0) says so: "Plan both halves or elogind stays
+  (section 6, v1.17.2) says so: "Plan both halves or elogind stays
   installed regardless of how good the module is."
 - **slpkgs `next` is force-pushed.** Every template fact above is of
-  `dcb005bf8cc`; a rebase can change a revision without changing the
-  item.
+  `dcb005bf8cc`, item 4's of `55db179`; a rebase can change a
+  revision without changing the item.
 - **A list that only grows.** Eight items were added in one day from
   the projects' own lists. If none is closed or dropped, the page
   stops showing what matters; the Status column is the part to keep
@@ -376,10 +418,14 @@ to sldocs commit `8ab6441`.
 | Item 2: the ISO build | "not in a public repository", cannot be checked | sldist is public; its live definitions list `slinstaller` | sldist's first commit, 2026-12-12 |
 | Item 2: the guide | builds by hand, does not mention sldist | says the images install the package; on `main`, not in a tag | slinstaller `f2121f6`, 2026-12-24 |
 | Item 2: the template | 2.3.1_1 | 2.12.0_1 | slpkgs `next` `dcb005bf8cc` |
-| Item 4: its sources | slpam v1.11.0: package "still installed" | v1.16.0: packaging half "Done", package "no longer needed" | slpkgs `next` of 2026-11-29 |
+| Item 4: its sources | slpam v1.11.0: package "still installed" | v1.16.0, and still v1.17.2: packaging half "Done", package "no longer needed" | slpkgs `next` of 2026-11-29 |
 | Item 4: blocked | no pushed slpkgs ref had the packages | `next` has them | 2026-11-28 |
 | Item 5: limits | sent but not applied | applied by slinit-logind; CI runs the cases | slinit v4.9.0 |
 | Item 5: slpam TODO | behind its own CI on the pin (v1.14.0) | records the pin as done | slpam v1.16.0 |
+| Items 4, 5 and 11: refs | slpam v1.16.0, `main` `c22fbb5`; `next` `dcb005bf8cc` | slpam v1.17.2; `next` `55db179`; no entry closed by its source | 2026-12-27 |
+| Item 5: CI pin | `SLINIT_TAG: v4.11.0` | `v4.24.2` | slpam v1.17.0 |
+| Item 5: logins by hand | none cited | ssh, console and greeter on one VM; not a user through a display manager | 2026-12-27 |
+| Item 11: the probe before `connect()` | narrowed the window; the TODO called it a "full-queue probe" | waits for the bus to answer; window narrower, not closed | slpam v1.17.0 |
 | Item 6: entries | three, restart and pin scenarios wanted | four; scenarios done, `private-users` added | v4.14.0; v4.21.0 |
 | Known risk on item 1 | no UEFI VM install made for 2.2.0, 2.3.0 | wrong: installs were made, not recorded | corrected 2026-12-02 |
 | Kernel | wholly out of scope; files pinned at `199ffbb` | document lag is item 7; files read at `c68149a8` | 2026-12-26 |

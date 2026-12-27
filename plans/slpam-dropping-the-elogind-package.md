@@ -332,3 +332,55 @@ and slim were not tried, and no machine other than that VM.
 >   [there](../requirements/slpam-login-without-elogind.md#open-the-lts-base).
 > - **Step 4.** Unchanged: slpam has no release after v1.16.0 and its
 >   README on `main` still cites the demo VM only.
+
+> **Update 2026-12-27.** slpam v1.17.0, v1.17.1 and v1.17.2 were
+> released on this date, so the last sentence above, that slpam has no
+> release after v1.16.0, no longer holds. Read at slpam v1.17.2
+> (`main` is the same commit, `58991a4`) and slpkgs' `next` at
+> [`55db179`](https://github.com/sunlightlinux/slpkgs/tree/55db179adc71066df403616c9b988b9fad1f37e2).
+> `next` was not rebased since `dcb005bf8cc8`: three templates differ,
+> `slinit`, `slpam` and `slxbps` (`git diff --stat dcb005bf8cc8 next`).
+>
+> - **Step 1.** Unchanged: none of the PAM stacks and templates is
+>   among the three, and the search for `pam_elogind` prints the same
+>   three files. For whoever uses `slpam-audit` as the check this plan
+>   relies on: 1.17.0 and 1.17.1 give a false warning, "libpam cannot be
+>   read", on every Void or Sunlight system; 1.17.2 does not
+>   ([CHANGELOG, 1.17.2](https://github.com/sunlightlinux/slpam/blob/v1.17.2/CHANGELOG.md)).
+> - **Step 2.** The
+>   [`slinit` template](https://github.com/sunlightlinux/slpkgs/blob/55db179adc71066df403616c9b988b9fad1f37e2/srcpkgs/slinit/template)
+>   is 4.25.0_1 (was 4.24.1_1); its lines that install the bus
+>   policies, polkit actions and udev rules, and the
+>   `conflicts="elogind>=0"` of `slinit-loginctl`, are as before.
+>   slinit's own changes in 4.25.0 were not read for this note.
+> - **Step 3.** The seven desktop packages, `sunlight-base` and
+>   `sunlight-base-lts` are unchanged. The
+>   [`slpam` template](https://github.com/sunlightlinux/slpkgs/blob/55db179adc71066df403616c9b988b9fad1f37e2/srcpkgs/slpam/template)
+>   is 1.17.2_1 (was 1.16.0_1) with the same `depends`, and
+>   `libslinit-login-elogind` has the same `conflicts`. The mirror's
+>   index, fetched at 12:15 UTC, has 1.17.2_1 of `slpam` and its three
+>   subpackages, and no package in it depends on `elogind` at run time.
+> - **Step 4.** slpam's
+>   [README](https://github.com/sunlightlinux/slpam/blob/v1.17.2/README.md#status)
+>   still cites a demo VM only, and says that "no test suite covers a
+>   display manager or a console login on a real VT". New is a manual
+>   test on one demo VM on this date (kernel `nf19`, slinit 4.24.2),
+>   recorded in a session log outside the repositories: a console
+>   login on a VT (`login -f`, no password asked) and a restarted SDDM
+>   greeter each got a session with 1.17.2_1, and so did an ssh login:
+>   listed with class `user`, absent from the next listing (its details,
+>   `Service=sshd` and `Remote=yes`, were printed on 1.17.1_1 only).
+>   Nobody logged in through the display manager as a user, and whether
+>   the elogind package is installed on that VM was not checked that
+>   day, as the log says. So the
+>   step has a second record and still no second machine shown and no
+>   automated check. How this bears on the open items is in
+>   [open work, item 5](project-open-work.md#5-slpam-on-real-logins).
+>
+> On `libelogind`, outside this plan:
+> [LIBSLINIT-LOGIN.md at v1.17.2](https://github.com/sunlightlinux/slpam/blob/v1.17.2/docs/LIBSLINIT-LOGIN.md)
+> still leaves out sd-bus and sd-event. The same session log has
+> polkitd, restarted on 1.17.1_1 with `libelogind.so.0` linked to the
+> library, starting and answering `pkcheck`.
+>
+> The status stays "active", for the reason given on 2026-12-24.
