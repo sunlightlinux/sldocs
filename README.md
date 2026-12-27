@@ -57,7 +57,7 @@ findings about defects that have not yet shipped a fix.
 | **slpam** | [login without elogind](requirements/slpam-login-without-elogind.md) | [login sessions over login1](specs/slpam-login-session-architecture.md) | [dropping elogind](plans/slpam-dropping-the-elogind-package.md) | | [4 findings](#findings) |
 | **slinstaller** | [boots slinit](requirements/slinstaller-installed-system-boots-slinit.md), [Sunlight mirror](requirements/slinstaller-target-updates-from-sunlight-mirror.md) | [install pipeline](specs/slinstaller-install-pipeline.md) | | | [4 findings](#findings) |
 | **slkernel** | | [release tags](specs/slkernel-release-tags.md) | | [kernel config](config/slkernel-kernel-config.md) | |
-| **slpkgs** | [mirror not behind next](requirements/slpkgs-mirror-not-behind-next.md) | | | | |
+| **slpkgs** | [mirror not behind next](requirements/slpkgs-mirror-not-behind-next.md) | | | | [1 finding](#findings) |
 | **slxbps** | | [the xbps tools in Go](specs/slxbps-package-tools.md) | | | |
 | **sldist** | | [image builder](specs/sldist-image-builder.md) | | | |
 | **ci** | | [package build pipeline](specs/ci-package-build-pipeline.md) | | | |
@@ -111,6 +111,10 @@ fix is in a released tag, named in its header.
 - [pam_slinit.so passed unchecked input to libdbus: invalid UTF-8 aborted sshd, and the environment chose the bus](findings/slpam-untrusted-strings-and-bus-address.md)
 - [A dbus-daemon that stopped answering hung every login, root's included](findings/slpam-wedged-dbus-hung-every-login.md)
 - [A dbus-daemon with a full listen queue still hung every login](findings/slpam-full-bus-queue-hung-login.md)
+
+**slpkgs**
+
+- [SDDM's X server kept the display after login: it had started before the second graphics card appeared](findings/slpkgs-sddm-started-before-the-second-gpu.md)
 
 **slinstaller**
 
