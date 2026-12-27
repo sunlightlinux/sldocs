@@ -16,10 +16,11 @@ show <tag>:<path>` of those two tags unless another ref is named.
 
 Not done for this re-read: nothing was built, installed, booted or
 logged into, and no test suite was run. What the tests cover is taken
-from their source and from slpam's docs/TESTING.md. The two tags have
-not been tested together as far as this page knows: slpam's CI at
-v1.17.2 runs against slinit-logind v4.24.2 (`SLINIT_TAG` in
-`.github/workflows/tests.yml`).
+from their source and from slpam's docs/TESTING.md. No test suite is
+known to have run the two tags together: slpam's CI at v1.17.2 runs
+against slinit-logind v4.24.2 (`SLINIT_TAG` in
+`.github/workflows/tests.yml`). One login by hand with the packages of
+both is on record (see [Open questions](#open-questions)).
 
 ## Scope
 
@@ -587,7 +588,7 @@ Those that depend on the daemon:
 
 ## Open questions
 
-- **The display-manager path is untested** (implementation). Covered
+- **The display-manager path has no automated test** (implementation). Covered
   against the real daemon, per
   [TESTING.md, "What none of it shows"](https://github.com/sunlightlinux/slpam/blob/v1.17.2/docs/TESTING.md#what-none-of-it-shows):
   a greeter holding a VT of `seat0`, the user's session opening on it,
@@ -602,19 +603,30 @@ Those that depend on the daemon:
   logins against a real slinit-logind but is in no CI job, and
   `test-build` is about compiler flags.
 
-  Tried by hand on 2026-12-27 (UTC), on one VM with the slpam 1.17.2
-  packages, slinit 4.24.2 and kernel 7.3.0. The record is a session log
-  outside the repositories, so a reader cannot check it:
+  Tried by hand on 2026-12-27 (UTC) with the slpam 1.17.2 packages, on
+  one VM (slinit 4.24.2, kernel 7.3.0) and on a laptop (slinit 4.25.0).
+  The record is a session log outside the repositories, the laptop's
+  part pasted into it by the system's owner, so a reader cannot check
+  it:
 
-  | Tried | Seen |
-  |-------|------|
-  | `login -f` on tty5 | Session of class `user` on `seat0`, VT 5; session and cgroup gone after logout |
-  | sddm restarted | New active session of class `greeter`, type `x11`; the old one released |
+  | Where | Tried | Seen |
+  |-------|-------|------|
+  | VM | `login -f` on tty5 | Session of class `user` on `seat0`, VT 5; session and cgroup gone after logout |
+  | VM | sddm restarted | New active session of class `greeter`, type `x11`; the old one released |
+  | Laptop | A user's login at SDDM's greeter, into Plasma | One session, active: class `user`, type `wayland`, `seat0`, VT 3, in its own cgroup `/c2`; no greeter session left |
 
-  Nobody logged in through the display manager as a user, so the
-  hand-over from the greeter to a user's session was not seen, and
-  `login -f` asks for no password. One manual run is not a test that
-  runs again, so the status stays "partial".
+  So the result of the hand-over from the greeter to a user's session
+  has been seen once. The full output, and what that login does not
+  show, are in
+  [the requirement](../requirements/slpam-login-without-elogind.md#level-1-on-an-installed-system). Not
+  seen on the laptop: the logout, a second login, and a console login.
+  `login -f` on the VM asks for no password. Manual runs are not a test
+  that runs again, so the status stays "partial".
+
+  The laptop's session had no desktop. That was SDDM's build, which did
+  not set `XDG_SESSION_DESKTOP`, not the module; slpkgs' sddm 0.21.0_7
+  sets it
+  ([the requirement](../requirements/slpam-login-without-elogind.md#level-1-in-the-packages)).
 - **Should sessions be nested under the user's slice?**
   (responsibility: it decides which side can apply per-user limits, and
   every sd-login client has to read the new layout). slpam's
@@ -646,6 +658,13 @@ The page named slpam v1.16.0 and slinit v4.24.1 before (sldocs commit
 | A session made over Varlink is released over D-Bus if the Varlink service has gone since | Also if there is no memory for the Varlink call | slpam v1.17.0 |
 | A restarted daemon ends the sessions whose leader is gone and watches the rest | It also finishes an interrupted `TerminateSession`, stops again a scope that was being stopped, and drops a record it cannot use | slinit v4.25.0 |
 | D-Bus `ReleaseSession` from a caller that is not root must name the session | `""`, `self` and `auto` mean the caller's own | slinit v4.25.0 |
+
+Expired later the same day (they stood in sldocs commit `d4c2f78`):
+
+| Earlier statement | Now | Since |
+|-------------------|-----|-------|
+| Nobody logged in through the display manager as a user | One login on record, through SDDM on a laptop | 2026-12-27, 12:33 UTC |
+| slpam v1.17.2 and slinit v4.25.0 have not been tested together as far as this page knows | Not by a test suite; that login used the packages of both | 2026-12-27, 12:33 UTC |
 
 Statements that were wrong or incomplete when written:
 

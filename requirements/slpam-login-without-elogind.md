@@ -7,11 +7,12 @@ and the base system depends on a package that conflicts with elogind.
 What keeps the status at "partially met" is the evidence:
 
 - no automated test logs in through a display manager or on a real VT;
-- every login on an installed system that is on record was made by hand
-  on one demo VM, in November 2026 and on 2026-12-27;
-- nobody is recorded as having logged in at a display manager's
-  greeter. On 2026-12-27 only the greeter's own session was seen; the
-  user sessions of November came from autologin;
+- every login on an installed system that is on record was made by
+  hand: on one demo VM in November 2026 and on 2026-12-27, and on a
+  laptop on 2026-12-27;
+- one login by a user at a display manager's greeter is on record, on
+  that laptop, through SDDM. The console and ssh logins are not
+  recorded there, nor whether the elogind package is installed;
 - since 2026-12-26 there is a second base system the requirement may or
   may not be meant to cover.
 
@@ -21,14 +22,19 @@ Re-read on 2026-12-27 (UTC) at these refs:
 |------------|-----|
 | slpam | tag `v1.17.2` (2026-12-27), which is also `main` (`58991a4`) |
 | slinit | tag `v4.25.0` (2026-12-27) |
-| slpkgs | `next` at `55db179adc71` (2026-12-27) |
+| slpkgs | `next` at `981482536d50` (2026-12-27), read in two steps, see below |
 | slinstaller, sldist | tag `v2.12.0`; `main` at `7e2f141` (both unchanged since the last re-read) |
-| Sunlight mirror | `x86_64-repodata` last modified 2026-12-27 12:05:50 GMT |
+| Sunlight mirror | `x86_64-repodata` last modified 2026-12-27 12:52:51 GMT |
+
+slpkgs was read at `55db179adc71`, and `next` moved by one commit later
+the same day. `git diff --stat 55db179adc71 981482536d50` shows two
+files, both under `srcpkgs/sddm`, so only sddm was read again; the
+links to the other templates stay at the first commit.
 
 The repositories were read with `git show` and `git grep`. From the
-public mirror the index and ten packages were downloaded and unpacked,
-not installed. No machine was touched for this page: the logins of
-2026-12-27 are quoted from a session log (see
+public mirror the index and eleven packages were downloaded and
+unpacked, not installed. No machine was touched for this page: the
+logins of 2026-12-27 are quoted from a session log (see
 [Level 1 on an installed system](#level-1-on-an-installed-system)).
 
 ## What is required
@@ -143,14 +149,14 @@ and the `login(1)` and `sshd` cases with "Ran 8 tests" and "OK".
 ### Level 1 in the packages
 
 What the packages install on each path, read twice: from templates,
-patches and files in `srcpkgs/` on slpkgs' `next` at `55db179adc71`,
+patches and files in `srcpkgs/` on slpkgs' `next` at `981482536d50`,
 and from `/etc/pam.d` inside the packages of the same versions on the
 public mirror (`tar xf <package>.xbps './etc/pam.d/*'`). The two agree.
 
 | Path | Package (version) | What it does to its PAM files |
 |------|-------------------|-------------------------------|
 | Console, ssh | `pam-base` 0.4_5 | `system-login` has `-session optional pam_slinit.so` |
-| SDDM | `sddm` 0.21.0_6 | rewrites the `pam_elogind.so` line of `sddm-greeter` to `pam_slinit.so` |
+| SDDM | `sddm` 0.21.0_7 | rewrites the `pam_elogind.so` line of `sddm-greeter` to `pam_slinit.so` |
 | GDM | `gdm` 48.0_5 | in every file: `pam_systemd.so` becomes `pam_slinit.so`, `pam_elogind.so` lines are deleted |
 | LightDM | `lightdm` 1.33.1_6 | patch adds `pam_slinit.so` to `lightdm`, `lightdm-autologin`, `lightdm-greeter` |
 | xdm | `xdm` 1.1.17_3 | ships its own `xdm.pam` ending in `pam_slinit.so` |
@@ -166,11 +172,28 @@ Details the table leaves out:
   2.41.4_3) includes the first and `/etc/pam.d/sshd` (openssh 10.6p2_3)
   the second.
 - **SDDM.** The
-  [template](https://github.com/sunlightlinux/slpkgs/blob/55db179adc71066df403616c9b988b9fad1f37e2/srcpkgs/sddm/template)
+  [template](https://github.com/sunlightlinux/slpkgs/blob/981482536d50d231853d5f73ed14b147042838b7/srcpkgs/sddm/template)
   changes the session module only in the greeter's file. In the
   published package, `sddm` includes `system-login` and
   `sddm-autologin` includes `system-local-login`, so the user's session
-  reaches the module through `pam-base`.
+  reaches the module through `pam-base`. The files in `/etc/pam.d` are
+  the same in 0.21.0_6 and 0.21.0_7 (`diff -r` of the two published
+  packages).
+- **SDDM and the session's desktop.** Up to 0.21.0_6 a session started
+  by SDDM was registered with no desktop. SDDM v0.21.0 sets
+  `XDG_SESSION_DESKTOP` only
+  [under `#ifdef HAVE_SYSTEMD`](https://github.com/sddm/sddm/blob/v0.21.0/src/daemon/Display.cpp#L443-L445),
+  and the template builds it with `-DNO_SYSTEMD=ON -DUSE_ELOGIND=ON`,
+  which defines `HAVE_ELOGIND` instead. The module takes the desktop
+  from that variable or from its `desktop=` argument
+  ([pam_slinit(8)](https://github.com/sunlightlinux/slpam/blob/v1.17.2/man/pam_slinit.8)).
+  0.21.0_7 adds
+  [`xdg-session-desktop.patch`](https://github.com/sunlightlinux/slpkgs/blob/981482536d50d231853d5f73ed14b147042838b7/srcpkgs/sddm/patches/xdg-session-desktop.patch),
+  which sets the variable in both builds. The published binaries agree:
+  `strings -el` finds the name in 0.21.0_7 and not in 0.21.0_6. The
+  session log has both tried on the demo VM with a temporary autologin
+  into Plasma: no desktop with 0.21.0_6; `Desktop=KDE`, and
+  `XDG_SESSION_DESKTOP=KDE` in the session's processes, with 0.21.0_7.
 - **GDM.** The
   [template](https://github.com/sunlightlinux/slpkgs/blob/55db179adc71066df403616c9b988b9fad1f37e2/srcpkgs/gdm/template)'s
   comment says the user stacks reach the module through
@@ -181,7 +204,7 @@ Details the table leaves out:
 - **LightDM.** The
   [patch](https://github.com/sunlightlinux/slpkgs/blob/55db179adc71066df403616c9b988b9fad1f37e2/srcpkgs/lightdm/patches/pam-modules.patch)
   keeps a `-session optional pam_systemd.so` line after the new one.
-- **The whole tree.** `git grep -l pam_elogind 55db179adc71 -- srcpkgs`
+- **The whole tree.** `git grep -l pam_elogind 981482536d50 -- srcpkgs`
   lists three files: the sddm and gdm templates, where it is the text
   being replaced, and a gdm patch whose context line names it. None of
   the PAM files read from the published packages names it.
@@ -218,12 +241,13 @@ The check is the one in slpam's
 Run `grep -rl pam_elogind /etc/pam.d` to find any stack still naming
 the old module.
 
-One installed system is on record, a demo VM, twice.
+Two installed systems are on record: a demo VM, twice, and a laptop,
+once.
 
-**2026-12-27, the published 1.17.2_1 packages**, with slinit 4.24.2 and
-a 7.3.0 kernel. The record is the log of the session that made the
-release. It is in no repository, so a reader cannot check it, and the
-test was done by hand.
+**2026-12-27, the demo VM, the published 1.17.2_1 packages**, with
+slinit 4.24.2 and a 7.3.0 kernel. The record is the log of the session
+that made the release. It is in no repository, so a reader cannot check
+it, and the test was done by hand.
 
 | Path | What was done | What was seen |
 |------|---------------|---------------|
@@ -234,8 +258,8 @@ test was done by hand.
 
 What that test does not show:
 
-- **Nobody logged in through the display manager.** The session SDDM
-  opens for a user after a password was not exercised.
+- Nobody logged in through the display manager on the VM in that test.
+  The laptop's login, below, is the one on record.
 - `login -f` asks for no password, and it was started by hand, not by
   the getty.
 - GDM, LightDM and xdm were not started.
@@ -244,7 +268,47 @@ What that test does not show:
   1.17.1_1 only, earlier the same day.
 - Whether the elogind package is installed on the VM was not checked
   that day.
-- slinit 4.25.0, which the mirror has since, was not on the VM.
+- slinit 4.25.0, which the mirror has since, was not on the VM for
+  that test.
+
+**2026-12-27, 12:33 UTC, a laptop, a user's login through SDDM.** A
+second installed system. It was updated from the public
+mirror: `slpam`, `libslinit-login` and `libslinit-login-elogind` from
+1.16.0_1 to 1.17.2_1, `slinit` from 4.24.2_1 to 4.25.0_1; then
+rebooted. SDDM's own version was not printed; it was not 0.21.0_7,
+which reached the mirror at 12:52 UTC. The user logged in at the
+greeter, into Plasma on Wayland; how they authenticated there was not
+recorded. The record is the same
+session log, into which the system's owner pasted the output of the
+commands:
+
+| Command | What was seen |
+|---------|---------------|
+| `slinit-loginctl list-sessions` | one session, the user's: class `user`, `seat0`, `tty3`; no greeter session left |
+| `slinit-loginctl show-session` | `Service=sddm`, `Type=wayland`, `Class=user`, `Remote=no`, `Active=yes`, `State=active`, `Seat=seat0`, `VTNr=3`, `Scope=/sys/fs/cgroup/c2`; no `Desktop=` |
+| `env` in the session | `XDG_SESSION_ID=c2`, `XDG_SEAT=seat0`, `XDG_VTNR=3`, `XDG_SESSION_CLASS=user`, `XDG_SESSION_TYPE=wayland`, `XDG_RUNTIME_DIR=/run/user/1000`; no `XDG_SESSION_DESKTOP` |
+| `cat /proc/self/cgroup` | `0::/c2` |
+| `slpam-audit` | "27 services, 10 with pam_slinit.so: 0 errors, 0 warnings, 0 notes" |
+| `slinit-journalctl -b`, searched for `pam_slinit` | nothing |
+
+`Service=sddm` is what tells this login from an autologin: SDDM opens
+that one as `sddm-autologin`
+([`PamBackend.cpp` at v0.21.0](https://github.com/sddm/sddm/blob/v0.21.0/src/helper/backend/PamBackend.cpp#L220-L225)).
+The missing desktop is SDDM's, explained under
+[Level 1 in the packages](#level-1-in-the-packages).
+
+What that login does not show:
+
+- It is one login by one person, by hand; nothing repeats it.
+- No console login and no ssh login is recorded on that system.
+- Whether the elogind package is installed there was not queried.
+- The package versions are those the update printed; they were not
+  printed again after the reboot.
+- Logging out and in again, suspend, the screen lock and a polkit
+  action were not tried on the record.
+- It was not repeated there with sddm 0.21.0_7.
+- An empty search of the journal is weak evidence: no line of the
+  module was shown to reach that journal.
 
 **November 2026, slpam 1.11.0**, in
 [the plan, Progress](../plans/slpam-dropping-the-elogind-package.md#progress-2026-11-28):
@@ -252,14 +316,15 @@ ssh and `login(1)` logins got a session, and so did the greeter and a
 user under SDDM, GDM and LightDM. The user sessions were autologins.
 slpam's
 [README, Status](https://github.com/sunlightlinux/slpam/blob/v1.17.2/README.md#status)
-cites that test and not the one of 2026-12-27.
+cites that test and not those of 2026-12-27.
 
-No second machine is recorded in any of these places, and xdm was tried
-in neither test.
+xdm was tried in none of these tests, and GDM and LightDM only in
+November 2026, with autologin.
 
 ### Level 2
 
-Read from the templates on slpkgs' `next` at `55db179adc71`:
+Read from the templates on slpkgs' `next` at `55db179adc71`, unchanged
+at `981482536d50`:
 
 - [`sunlight-base`](https://github.com/sunlightlinux/slpkgs/blob/55db179adc71066df403616c9b988b9fad1f37e2/srcpkgs/sunlight-base/template)
   0.1_8 depends on `libslinit-login-elogind`.
@@ -297,9 +362,11 @@ On a running system level 2 has been met once: on the demo VM,
 made after it
 ([the plan, Step 4](../plans/slpam-dropping-the-elogind-package.md#step-4-on-one-machine)).
 On 2026-12-27 it was not checked whether the elogind package is
-installed there, so that day's logins say nothing about level 2. No
-automated check of level 2 exists, and the three logins are recorded on
-no second system.
+installed there, so that day's logins say nothing about level 2. The
+same goes for the laptop: its update installed
+`libslinit-login-elogind`, which declares the conflict above, but
+nobody asked the package database for `elogind`. No automated check of
+level 2 exists, and no second system has all three logins on record.
 
 ### Open: the LTS base
 
@@ -343,11 +410,12 @@ This does not affect logging in.
 
 ### What is still missing for "met"
 
-- A user who logs in at a display manager's greeter with a password and
-  gets a session, on record with the versions used.
 - An automated test, or a repeated and recorded one, for the display
-  manager and for a console login on a real VT.
-- The three logins on a second system, without the elogind package.
+  manager and for a console login on a real VT. A user's login at a
+  greeter is on record once, with SDDM.
+- On a second system: a console login, an ssh login, and a check that
+  the elogind package is absent. The laptop has the display-manager
+  login only.
 - The owner's decision on the [LTS base](#open-the-lts-base).
 
 ## Related
@@ -372,14 +440,15 @@ up to sldocs commit `8ab6441`.
 | The gdm and lightdm greeters use `pam_elogind.so` | gdm, lightdm and xdm name `pam_slinit.so` | slpkgs `next` of 2026-11-29 |
 | The elogind package is installed and required | no desktop metapackage depends on it; the base depends on a package that conflicts with it | 2026-11-29; conflict read 2026-12-24 |
 | Level 2 was not met | met once, on one demo VM | 2026-11-29 |
-| sddm is 0.21.0_3 (later 0.21.0_5) | 0.21.0_6, same rewrite of the greeter line | `next` at `dcb005bf8cc8` |
+| sddm is 0.21.0_3 (later 0.21.0_5, 0.21.0_6) | 0.21.0_7, same rewrite of the greeter line; new patch for `XDG_SESSION_DESKTOP` | `next` at `981482536d50`, 2026-12-27 |
 | CI pins `SLINIT_TAG: v4.0.6` (later v4.9.0, v4.11.0) | v4.24.2 | slpam `0363b0b`, in v1.17.0 |
 | slinit-logind has 23 + 1 commits since v4.23.1 that CI does not run; later, 179 from the pin v4.11.0 to v4.24.1 | 29, from the pin v4.24.2 to v4.25.0 | slpam v1.17.0, slinit v4.25.0 |
 | Session limits are not enforced by a released slinit-logind | enforced | slinit v4.9.0, 2026-11-30 |
 | slinit's roadmap records the package as still needed | it records the rest as distribution work | roadmap at v4.24.1, the same at v4.25.0 |
 | The level-1 table had seven rows, two of them "no" | nine rows, three "no": the X display lookup is its own row, the display-manager calls against the real daemon are a "yes" row | slpam v1.13.0 for the new case |
-| The only installed system on record is one demo VM in November 2026 | still one VM, but tested again on 2026-12-27 with 1.17.2_1: ssh, console and the SDDM greeter | 2026-12-27 |
-| SDDM, GDM and LightDM "logins" each got a session on that VM | the user sessions there were autologins; nobody is recorded as logging in at a greeter | was imprecise; the plan said so all along |
+| The only installed system on record is one demo VM in November 2026 | the VM was tested again with 1.17.2_1 (ssh, console, the SDDM greeter), and a laptop has one login through SDDM | 2026-12-27 |
+| SDDM, GDM and LightDM "logins" each got a session on that VM | the user sessions there were autologins | was imprecise; the plan said so all along |
+| Nobody is recorded as having logged in at a display manager's greeter; no second machine is recorded | a user did, at SDDM's, on a laptop | 2026-12-27, 12:33 UTC; the page said so for part of that day |
 | CI results could not be read (`gh run list` was empty) | read: every job succeeded on the v1.17.2 commit | 2026-12-27 |
 | `tests.yml` has nine jobs, ten on `main` | ten at the tag | slpam v1.17.0 |
 | slpam is 1.16.0_1 and slinit 4.24.1_1 on `next` | 1.17.2_1 and 4.25.0_1 | `next` at `55db179adc71` |
@@ -388,7 +457,8 @@ up to sldocs commit `8ab6441`.
 
 Added on 2026-12-26: that `sunlight-base` does not itself depend on
 `slpam`, and the per-package table of PAM files. Added on 2026-12-27:
-what the public mirror has, and the list of what is still missing.
+what the public mirror has, the list of what is still missing, and,
+later that day, the laptop's login and SDDM's missing desktop.
 Dropped on 2026-12-26: the date (2026-11-30) of the commit
 "sunlight-base: depend on libslinit-login-elogind". `next` is
 force-pushed, and at `dcb005bf8cc8` that commit carries the date of the

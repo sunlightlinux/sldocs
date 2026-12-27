@@ -130,11 +130,12 @@ still "active"; how far the login path is off elogind is in
   is still in the mirror's index (fetched 2026-12-27, 12:15 UTC). No
   package in that index has `elogind` in its run-time dependencies.
 
-What the sources do not record: the same logins checked on a second
-machine, and an automated check. The manual test of 2026-12-27
-described under [item 5](#5-slpam-on-real-logins) was on one VM as
-well, and its record says that whether the elogind package is
-installed there was not checked that day.
+What the sources do not record: all three logins (console, ssh,
+display manager) checked on a second machine, and an automated check.
+The manual logins of 2026-12-27 described under
+[item 5](#5-slpam-on-real-logins) were on one VM and, through the
+display manager only, on a laptop. Whether the elogind package is
+installed was checked that day on neither.
 
 ### 5. slpam on real logins
 
@@ -160,26 +161,30 @@ CI pin and the wording of one entry of item 11):
   runs the limit cases against `SLINIT_TAG: v4.24.2`. The TODO still
   has "Still to do: a login on a real system with a limit set."
 
-**A manual test on 2026-12-27** covered part of the first point by
-hand, on one demo VM (kernel `nf19`, slinit 4.24.2). The record is a
-session log kept outside the repositories, so a reader cannot check it
-from here. It says:
+**Manual logins on 2026-12-27** covered part of the first point by
+hand, on one demo VM (kernel `nf19`, slinit 4.24.2) and on a laptop
+(slinit 4.25.0). The record is a session log kept outside the
+repositories, the laptop's part pasted into it by the system's owner,
+so a reader cannot check it from here. It says:
 
 | Login | slpam package | Seen |
 |---|---|---|
 | ssh | 1.17.2_1 | a session of class `user`, listed, and absent from the next listing; its details (`Service=sshd`, `Remote=yes`) were printed on 1.17.1_1 only |
 | Console, tty5 | 1.17.2_1 | a session of class `user` on seat0, VT 5; session and cgroup gone at logout |
 | Greeter, SDDM restarted | 1.17.2_1 | a new active session of class `greeter`, type `x11`; the old one released |
+| Laptop: a user at SDDM's greeter, into Plasma | 1.17.2_1 | one active session of class `user`, type `wayland`, on seat0, VT 3; no greeter session left ([details](../requirements/slpam-login-without-elogind.md#level-1-on-an-installed-system)) |
 
-What it changes: a login on a real VT and a real greeter have now been
-seen with this release. What it does not:
+The first three rows are the VM's. What this changes: a login on a real
+VT, a real greeter and a user's login through a display manager have
+now been seen with this release. What it does not:
 
-- Nobody logged in through the display manager as a user, so the
-  switch from the greeter to a user's session was not seen.
+- The login through the display manager was made once, with SDDM. A
+  logout and a second login are not on record, nor is a console or ssh
+  login on the laptop.
 - The console login was `login -f` started on the VT by the tester, so
   no `getty` prompt and no password were part of it.
 - No limit is mentioned, so the second point is untouched.
-- It was done by hand on one machine. The first point is about tests, and no
+- It was all done by hand. The first point is about tests, and no
   suite gained a case from it; slpam's own documents do not mention it.
 
 ### 6. slinit's own open items
@@ -367,8 +372,8 @@ Only the dependencies between items are given; no item has a date.
    closed only by the measurement.
 5. **Items 5, 6, 7, 11, 12 and 13 are independent** of the others and
    of each other. Item 5 is about the module's tests, not the package;
-   by hand, at least a user's login through a display manager and a
-   login with a limit set are still to be done.
+   by hand, a login with a limit set is still to be done. A user's
+   login through a display manager has been made once, on 2026-12-27.
 6. **Item 14 needs a look, not work:** find where the repairs went,
    then correct the README or this page.
 
@@ -391,8 +396,9 @@ Only the dependencies between items are given; no item has a date.
   current as its source at the ref cited. Items 4, 8, 9 and 10 lean on
   other sldocs pages, which have their own dates.
 - **Items 2 and 4 rest on one machine or on none.** Item 4's logins
-  were made on one demo VM, and so was the manual test under item 5;
-  for item 2 no install from a published
+  were made on one demo VM; the manual logins under item 5 add a
+  laptop, but only for the display manager and without a check for the
+  elogind package. For item 2 no install from a published
   image is recorded. Closing either on the repositories alone would
   repeat the mistake item 1 records, in the other direction.
 - **Item 4 is two pieces of work in two repositories.** slpam's TODO
@@ -424,7 +430,7 @@ to sldocs commit `8ab6441`.
 | Item 5: slpam TODO | behind its own CI on the pin (v1.14.0) | records the pin as done | slpam v1.16.0 |
 | Items 4, 5 and 11: refs | slpam v1.16.0, `main` `c22fbb5`; `next` `dcb005bf8cc` | slpam v1.17.2; `next` `55db179`; no entry closed by its source | 2026-12-27 |
 | Item 5: CI pin | `SLINIT_TAG: v4.11.0` | `v4.24.2` | slpam v1.17.0 |
-| Item 5: logins by hand | none cited | ssh, console and greeter on one VM; not a user through a display manager | 2026-12-27 |
+| Item 5: logins by hand | none cited | ssh, console and greeter on one VM; a user through SDDM on a laptop, once (until later that day this row said no user had) | 2026-12-27 |
 | Item 11: the probe before `connect()` | narrowed the window; the TODO called it a "full-queue probe" | waits for the bus to answer; window narrower, not closed | slpam v1.17.0 |
 | Item 6: entries | three, restart and pin scenarios wanted | four; scenarios done, `private-users` added | v4.14.0; v4.21.0 |
 | Known risk on item 1 | no UEFI VM install made for 2.2.0, 2.3.0 | wrong: installs were made, not recorded | corrected 2026-12-02 |

@@ -370,12 +370,27 @@ and slim were not tried, and no machine other than that VM.
 >   greeter each got a session with 1.17.2_1, and so did an ssh login:
 >   listed with class `user`, absent from the next listing (its details,
 >   `Service=sshd` and `Remote=yes`, were printed on 1.17.1_1 only).
->   Nobody logged in through the display manager as a user, and whether
->   the elogind package is installed on that VM was not checked that
->   day, as the log says. So the
->   step has a second record and still no second machine shown and no
->   automated check. How this bears on the open items is in
+>   Whether the elogind package is installed on that VM was not checked
+>   that day, as the log says.
+>
+>   Added later the same day: this note first said that nobody logged
+>   in through the display manager as a user, and that no second
+>   machine was shown. At 12:33 UTC a user logged in at
+>   SDDM's greeter on a laptop, with slpam 1.17.2_1 and slinit
+>   4.25.0_1, and got an active session of class `user`; the output,
+>   pasted into the same log by the system's owner, is in
+>   [the requirement](../requirements/slpam-login-without-elogind.md#level-1-on-an-installed-system).
+>   It does not complete this step on a second machine: no console or
+>   ssh login is recorded there, and whether the elogind package is
+>   installed was not checked. There is still no automated check. How
+>   this bears on the open items is in
 >   [open work, item 5](project-open-work.md#5-slpam-on-real-logins).
+>
+>   Also later that day, `next` moved to
+>   [`9814825`](https://github.com/sunlightlinux/slpkgs/tree/981482536d50d231853d5f73ed14b147042838b7),
+>   which changes sddm only (0.21.0_6 to 0.21.0_7): its sessions now
+>   carry a desktop name. The PAM files are the same, so step 1 is
+>   unaffected.
 >
 > On `libelogind`, outside this plan:
 > [LIBSLINIT-LOGIN.md at v1.17.2](https://github.com/sunlightlinux/slpam/blob/v1.17.2/docs/LIBSLINIT-LOGIN.md)
