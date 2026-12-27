@@ -175,8 +175,21 @@ version.
 
 What that does not show:
 
-- No patched server was started on a machine with a display. The VM
-  used for the other tests was being reinstalled.
+- A patched server on a display shows only that it works as before.
+  Until 17:00 UTC this item said that no patched server had been
+  started on a machine with a display. After its reinstall the VM had
+  `xorg-server` 21.1.26_2 from the public repository; the running
+  `/usr/libexec/Xorg` had the SHA-256 of the published one, and SDDM's
+  greeter ran on it. The server gave up DRM master when its VT was
+  left and took it back on return, before and after a virtual second
+  card was added (`modprobe vkms`; `/sys/kernel/debug/dri/0/clients`
+  read around each switch). The unpatched server had done the same
+  there (next item), so this is not a test of the patch. After a
+  reboot the greeter came up again, with the server as DRM master.
+- That run was made while a Plasma session was open on another VT, and
+  the session's compositor aborted during it. Which of the two steps
+  did that, the VT switch or the added card, was not examined.
+- The patched server was not tried on a machine with two cards.
 - The symptom was not reproduced at all outside the laptop. On that VM,
   before the patch, a virtual second card (`modprobe vkms`) was added
   under SDDM's running X server. The server logged the same
