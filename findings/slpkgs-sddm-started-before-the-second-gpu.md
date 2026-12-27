@@ -5,7 +5,8 @@ logins that froze and a capture script left running across reboots ·
 **Fixed in:** slpkgs
 [`b1fe8fc04440`](https://github.com/sunlightlinux/slpkgs/commit/b1fe8fc04440fdc7321dc74391117309032db7fa),
 package `sddm` 0.21.0_8, published on the Sunlight mirror on 2026-12-27
-at 15:26 UTC.
+at 15:26 UTC. The same wait went into gdm and lightdm later that day
+([below](#the-other-display-managers)).
 
 **Status of the fix:** it is a way around a defect in the X server, in
 SDDM's start script. The X server is unchanged, and no report was sent
@@ -95,6 +96,47 @@ override of the script's settings, six boots in a row between 15:29
 and 15:31 UTC, none frozen, and in the X log of each no
 `config/udev: Adding drm device` line (the frozen boot's has two).
 
+## The other display managers
+
+Read later the same day, in slpkgs at
+[`b1fe8fc04440`](https://github.com/sunlightlinux/slpkgs/tree/b1fe8fc04440fdc7321dc74391117309032db7fa/srcpkgs):
+the start scripts of gdm and lightdm and the service files of lxdm,
+slim and xdm. None waited for a graphics card. gdm and lightdm had
+`waits-for: udev-trigger`, as sddm had when it froze. lightdm's service
+also started only if `/dev/dri/card0` existed, a path read once; on the
+laptop above card0 is the card that arrives last. Whether that ever
+kept lightdm from starting was not tried.
+
+Changed, and published on the mirror on 2026-12-27 at 16:00 UTC:
+
+| Package | Commit | What |
+|---|---|---|
+| `sddm` 0.21.0_9 | [`685de5aee8be`](https://github.com/sunlightlinux/slpkgs/commit/685de5aee8be8f775ee5b841bb21fa379733ef69) | the wait moves, unchanged, into one file, `srcpkgs/sddm/files/wait-for-gpus` |
+| `gdm` 48.0_6 | [`cb632f9f7183`](https://github.com/sunlightlinux/slpkgs/commit/cb632f9f7183ee76758133d82404d70c838f0175) | its start script runs the same file first |
+| `lightdm` 1.33.1_7 | [`5539538a820c`](https://github.com/sunlightlinux/slpkgs/commit/5539538a820c45a659877f40fda2de22ee4fa0e0) | the same; the service now starts if any `/dev/dri/card[0-9]*` exists |
+
+Each package installs its own copy of that one source file, as
+`/usr/libexec/slinit/<package>-wait-for-gpus`, so none depends on
+another's version. lxdm, slim and xdm were left as they were.
+
+What was checked: the functions in the file are those of sddm 0.21.0_8
+(`diff`); the file on nine device trees made by hand, with the results
+of the first trial; in each built package the file, the start script
+and the service are the committed ones, and the file list differs from
+the previous revision by that file alone; sddm 0.21.0_9 on the one-card
+VM, greeter up 0.8 s after a restart of the service; lightdm's new
+condition there with two throwaway services, one whose pattern matched
+(started) and one whose did not (skipped).
+
+What was not: gdm and lightdm were not started with it. Neither was
+tried on a machine with two cards, so for them the wait is a
+precaution taken from reading, and how far the X server's defect
+reaches them was not observed. gdm is built with
+`-Dwayland-support=true`
+([template](https://github.com/sunlightlinux/slpkgs/blob/cb632f9f7183ee76758133d82404d70c838f0175/srcpkgs/gdm/template#L11));
+which kind of greeter it then runs was not looked at on a running
+system.
+
 ## Why it was not caught earlier
 
 - **The test machine has one graphics card.** Every SDDM test of the
@@ -153,5 +195,8 @@ after a restart of the service. No test in slpkgs runs the script.
   prove it by their number.
 - The laptop's own xorg-server version was not printed; 21.1.26 is the
   mirror's.
-- GDM and LightDM also start an X server for their greeter. Their
-  start scripts were not read for the same wait.
+- This page first said here that GDM and LightDM "also start an X
+  server for their greeter" and that their start scripts had not been
+  read. The scripts were read since, and changed; see
+  [The other display managers](#the-other-display-managers). The first
+  half was written without a check and stays unchecked for GDM.
