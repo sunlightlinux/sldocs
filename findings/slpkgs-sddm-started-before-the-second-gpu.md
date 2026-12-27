@@ -143,10 +143,12 @@ after a restart of the service. No test in slpkgs runs the script.
 
 ## What is not established
 
-- The late card was seen in the X log of one frozen boot, the third.
-  The X logs of the first two were saved and not searched for it. The
-  commit message of the fix says "in each of those boots"; that is
-  more than was checked.
+- The late card was seen in the X logs of two of the three frozen
+  boots, the second and the third (two `config/udev: Adding drm device`
+  lines in each). The second was searched only after this page was
+  first published, which said "one"; the first freeze's X log was no
+  longer where it had been saved. The commit message of the fix says
+  "in each of those boots"; that is more than was checked.
 - Six boots without a freeze are consistent with the fix and do not
   prove it by their number.
 - The laptop's own xorg-server version was not printed; 21.1.26 is the
